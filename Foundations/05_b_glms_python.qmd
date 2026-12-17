@@ -1,15 +1,19 @@
-# Reserving with GLMs in Python {#f-python}
+# Reserving with GLMs in Python {#sec-glms-python}
 
-*This is a rerun of the previous chapter but with code in Python rather than in R. Add publish date and links to authors*
+*This [article](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/foundations/python-glms/) was written by Grainne McGuire and Gabriele Pittarello and originally published on 3 February 2022.*
 
 
+```{r}
+#| include: false
+# reticulate builds a Python environment with these packages (needs uv or reticulate's own installer)
+reticulate::py_require(c("numpy", "pandas", "statsmodels", "matplotlib", "seaborn"))
+```
 
-*This is a repost of our previous [Reserving with GLMs article](/mlr-blog/post/glms/) with all code in Python rather than in R. There are some minor edits due to the language swap, but essentially the article is unchanged. If this is your first time seeing this article, and you are an R user, then you may prefer to read the original article.*
-
+*This is a repost of our previous [Reserving with GLMs article](05_a_glms_r.qmd) with all code in Python rather than in R. There are some minor edits due to the language swap, but essentially the article is unchanged. If this is your first time seeing this article, and you are an R user, then you may prefer to read the original article.*
 
 ## Introduction
 
-An aim of the MLR working party is to promote the use of machine learning (ML) in reserving. So why then are we talking about using GLMs for reserving? Well, as noted in our [introductory post](/mlr-blog/post/intro-to-foundations-blog/), we consider that getting familiar with using GLMs for reserving is a good place to begin your ML journey - GLMs should already be familiar from pricing so making the switch to reserving with GLMs is a useful first step.
+An aim of the MLR working party is to promote the use of machine learning (ML) in reserving. So why then are we talking about using GLMs for reserving? Well, as noted in our [introductory post](01_getting_started.qmd), we consider that getting familiar with using GLMs for reserving is a good place to begin your ML journey - GLMs should already be familiar from pricing so making the switch to reserving with GLMs is a useful first step.
 
 The first time I did a reserving job (back in 2001) I used GLMs. Coming from a statistical background and being new to the actuarial workplace at the time, this didn't seem unusual to me. Since then, most of my reserving jobs have used GLMs - personally I find it a lot easier and less error-prone than working with excel. Also, once you know what you are doing, you can do everything with a GLM that you can do with an excel-based model, and then more.
 
@@ -17,7 +21,7 @@ However, some people reading this article may be new to the idea of using GLMs i
 
 The material is mostly based on a 2016 CAS monograph [Stochastic Loss Reserving Using Generalized Linear Models](https://www.casact.org/monograph/cas-monograph-no-3) that I co-authored with Greg Taylor.
 
-Before we begin, let's import the Python packages that we need. 
+Before we begin, let's import the Python packages that we need.
 
 ```{python}
 import numpy as np #deal with arrays in python
@@ -30,12 +34,25 @@ import seaborn as sns #nice library for plots
 
 ## Data
 
-The data used here were sourced from the Meyers and Shi (2011) database, and are the workers compensation triangle of the New Jersey Manufacturers Group. They are displayed in Section 1.3 of the monograph. We've made a CSV file of the data (in long format) available here for convenience. 
-
+The data used here were sourced from the Meyers and Shi (2011) database, and are the workers compensation triangle of the New Jersey Manufacturers Group. They are displayed in Section 1.3 of the monograph. We've made a CSV file of the data (in long format) available here for convenience.
 
 ```{python}
+#| echo: false
 msdata = pd.read_csv(
-    "https://institute-and-faculty-of-actuaries.github.io/mlr-blog/csv/glms_meyershi.csv",
+    "_glms_meyershi.csv",
+    dtype = {
+        'acc_year': int,
+        'dev_year': int,
+        'incremental': float,
+        'cumulative': float}
+    )
+print(msdata)
+```
+
+```{python}
+#| eval: false
+msdata = pd.read_csv(
+    "https://institute-and-faculty-of-actuaries.github.io/mlr-blog/documents/csv/glms_meyershi.csv",
     dtype = {
         'acc_year': int,
         'dev_year': int,
@@ -47,14 +64,12 @@ print(msdata)
 
 So we have four columns:
 
-* 'acc_year': accident year, numbered from 1 to 10
-* 'dev_year': development year, also numbered from 1 to 10
-* 'cumulative': cumulative payments to date
-* 'incremental': incremental payments for that accident year, development year combination.
-
+-   'acc_year': accident year, numbered from 1 to 10
+-   'dev_year': development year, also numbered from 1 to 10
+-   'cumulative': cumulative payments to date
+-   'incremental': incremental payments for that accident year, development year combination.
 
 We can also plot the data
-
 
 ```{python}
 
@@ -71,18 +86,16 @@ g1.set_title("Incremental payments")
 
 ```
 
-
 The data look quite well behaved - each year seems to have a similar development pattern.
 
 Before we go further, we'll add some additional variables to the data set:
 
-* Categorical (or factor) versions of 'acc_year' and 'dev_year' - these will be needed later for modelling
-* A calendar year variable, 'cal_year'
+-   Categorical (or factor) versions of 'acc_year' and 'dev_year' - these will be needed later for modelling
+-   A calendar year variable, 'cal_year'
 
 Later on we'll need to be able to apply the same categorical structure to subsets of 'acc_year' and 'dev_year' so we make an object to hold the categorisation, 'cat_type'.
 
 We'll have a look at the data and check the variable types to ensure everything is as it should be.
-
 
 ```{python}
 
@@ -97,22 +110,19 @@ print(msdata.dtypes)
 
 ```
 
-
 ## Chain ladder model
 
 ### Fitting the model
 
-Our first model will be the familiar chain ladder (volume all) model.
-The monograph (and references therein) note that certain types of GLM gives exactly the same result as the chain ladder so I'm going to use that to get the chain ladder result. 
+Our first model will be the familiar chain ladder (volume all) model. The monograph (and references therein) note that certain types of GLM gives exactly the same result as the chain ladder so I'm going to use that to get the chain ladder result.
 
 The specific model I'm using that replicates the chain ladder result is the Over-dispersed Poisson (ODP) cross classified (cc) model (Sections 3.3.2 and 3.3.3 of the monograph).
 
-To apply the model, we will use the `glm()` function from the **statsmodels.formula.api** package. The cross-classified model requires separate levels for each of accident and development year so we use the categorical versions of these variates. 
+To apply the model, we will use the `glm()` function from the **statsmodels.formula.api** package. The cross-classified model requires separate levels for each of accident and development year so we use the categorical versions of these variates.
 
 To fit an ODP model, we use the `scale='X2'` argument to `fit()` - the `X2` stands for chi-squared and tells `glm()` to use a Pearson chi-squared estimate for the scale parameter.
 
 The `-1` in the model formula instructs `glm()` to fit without an intercept. Doing this will allow us to recover parameter estimates similar to those in the monograph.
-
 
 ```{python}
 glm_fit1 = smf.glm('incremental~ -1 + acc_year_factor + dev_year_factor',
@@ -122,8 +132,6 @@ print(glm_fit1.summary())
 
 ```
 
-
-
 ### Loss reserve
 
 Now we'll have a look at the loss reserve. If you've done the chain ladder calculations, you should find this gives the same answer.
@@ -131,7 +139,6 @@ Now we'll have a look at the loss reserve. If you've done the chain ladder calcu
 Before we get there, we'll write a function to produce a data set from a vectors of `acc_year` and `dev_year` variables - this will be useful later on as well.
 
 The function below takes in numpy 1-d arrays of acc and dev and the categorisation we created above and produces a pandas dataframe with the various covariates that we have created so far.
-
 
 ```{python}
 
@@ -183,17 +190,15 @@ def CreateData(acc, dev, cat_type):
 
 ```
 
-
 We now use this function and give it:
 
-* An accident array that repeats the numbers 1-10 10 times each
-* A development array that repeats the sequence 1-10 10 times
-* Our previously defined `cat_type`
+-   An accident array that repeats the numbers 1-10 10 times each
+-   A development array that repeats the sequence 1-10 10 times
+-   Our previously defined `cat_type`
 
 This outputs the full reserving data set (upper and lower triangles) in long form.
 
 We then subset this to keep only the future (lower triangle) data and reindex (number the rows). Finally we create a column that holds the fitted values from our first model.
-
 
 ```{python}
 
@@ -217,18 +222,16 @@ print(futdata.head())
 
 ```
 
-
 Now we can look at the OCL by accident year and in total.
 
 ```{python}
 
 # now get ocl by accident year
-ocl_year = futdata.groupby(by="acc_year").sum()
+ocl_year = futdata.groupby(by="acc_year").sum(numeric_only=True)
 print(ocl_year['fitted1'])
 
 
 ```
-
 
 ```{python}
 
@@ -238,49 +241,40 @@ print(ocl_total)
 
 ```
 
-
 ### Model diagnostics
-
 
 #### Calculations
 
-So far, we've fitted a model and have calculated the loss reserve.
-We can do all this with the chain ladder algorithm.
-Now we start looking at some of the extras that using a GLM gives us - for a start the statistical model structure means that we can calculate residuals with known properties, assuming the assumptions underlying the model are valid. 
+So far, we've fitted a model and have calculated the loss reserve. We can do all this with the chain ladder algorithm. Now we start looking at some of the extras that using a GLM gives us - for a start the statistical model structure means that we can calculate residuals with known properties, assuming the assumptions underlying the model are valid.
 
-If the model assumptions are satisfied by the data, then the residuals should not have any remaining structure. 
-Plots of residuals can therefore be useful to detect violations of model assumptions.
-Note that we need to be careful to use the right types of residuals - in many cases we want to use standardised deviance residuals:
+If the model assumptions are satisfied by the data, then the residuals should not have any remaining structure. Plots of residuals can therefore be useful to detect violations of model assumptions. Note that we need to be careful to use the right types of residuals - in many cases we want to use standardised deviance residuals:
 
-* Deviance residuals because the more recognisable Pearson residuals (based on actual - fitted) are difficult to interpret for non-normal models.
-* Standardised because the raw residuals are on different scales depending on the scale of the underlying values.
+-   Deviance residuals because the more recognisable Pearson residuals (based on actual - fitted) are difficult to interpret for non-normal models.
+-   Standardised because the raw residuals are on different scales depending on the scale of the underlying values.
 
 Some more details may be found in Chapter 6 of the monograph and also in Chapter 5 of [A Practitioner's Introduction to Stochastic Reserving](http://mages.github.io/PSRWP/IFoA_PSRWP-PDF.pdf).
 
 Here we look at the following:
 
-* Residual Scatterplots
-   + by linear predictor
-   + by accident, development and calendar years
-   + if the model assumptions are satisfied then the residuals should look homogeneous (or in layperson's language, like a random cloud), centred around zero)
-   
-* Heat map of actual vs fitted laid out in triangular form
-   + In this we get the actual/fitted ratio in each (acc, dev) cell (subject to lower and upper bounds of [0.5, 2]) and then plot the colour-coded triangle of the actual/fitted values
-   + heat maps are helpful to check for model fit and may help to identify missing interactions.
+-   Residual Scatterplots
+    -   by linear predictor
+    -   by accident, development and calendar years
+    -   if the model assumptions are satisfied then the residuals should look homogeneous (or in layperson's language, like a random cloud), centred around zero)
+-   Heat map of actual vs fitted laid out in triangular form
+    -   In this we get the actual/fitted ratio in each (acc, dev) cell (subject to lower and upper bounds of \[0.5, 2\]) and then plot the colour-coded triangle of the actual/fitted values
+    -   heat maps are helpful to check for model fit and may help to identify missing interactions.
 
+We have to prepare the data by adding the fitted values and residuals.
 
-We have to prepare the data by adding the fitted values and residuals. 
+-   Because this model has a lot of parameters, there are two observations where the fitted is exactly equal to the actual -- (acc_year=1, dev_year=10) and (acc_year=10, dev_year=1). This is because these observations have a unique parameter.
 
-* Because this model has a lot of parameters, there are two observations where the fitted is exactly equal to the actual -- (acc_year=1, dev_year=10) and (acc_year=10, dev_year=1). This is because these observations have a unique parameter.
+-   **statsmodels** returns unstandardised deviance residuals, so we've included a function to calculate the standardised versions.
 
-* **statsmodels** returns unstandardised deviance residuals, so we've included a function to calculate the standardised versions.
+-   The deviance calculations below return `nan` (not a number) and `inf` for these points, but the residual should really be 0 so this adjustment is made manually.
 
-* The deviance calculations below return `nan` (not a number) and `inf` for these points, but the residual should really be 0 so this adjustment is made manually. 
+-   Also add actual/fitted ratios and the log of these (restricted to the range \[log(0.5), log(2)\]) - these will be used for a heatmap later.
 
-* Also add actual/fitted ratios and the log of these (restricted to the range [log(0.5), log(2)]) - these will be used for a heatmap later. 
-  + The restricted range is used to generate easier to read shadings in the heat-map, while the conversion to log means that the shading scales will be similar intensity for $x$% and $1/x$ % 
-
-
+    -   The restricted range is used to generate easier to read shadings in the heat-map, while the conversion to log means that the shading scales will be similar intensity for $x$% and $1/x$ %
 
 First, here's a function to calculate standardised deviance residuals.
 
@@ -319,25 +313,22 @@ def StdDevResids(df, glm_obj, resid_colname = 'std_dev_resid'):
     df[resid_colname] = glm_obj.resid_deviance / (np.sqrt(glm_obj.scale * (1 - glm_obj.get_hat_matrix_diag())))
     
     # when actual=fitted can get nans and infs in results so replace these with zero
-    df[resid_colname].replace(np.nan,0, inplace = True)
-    df[resid_colname].replace(np.inf,0, inplace = True)
+    df[resid_colname] = df[resid_colname].replace(np.nan, 0)
+    df[resid_colname] = df[resid_colname].replace(np.inf, 0)
     
     return(df)
 
 
 ```
 
-
-
 Now calculate the residuals, and add fitted values and the AvsF values as well.
 
 There will be a warning message from the residual calculation function - this relates to the cells where actual == fitted and can be ignored.
 
-
 ```{python}
 msdata = StdDevResids(msdata, glm_fit1, 'residuals1')
 msdata['fitted1'] = glm_fit1.predict(msdata)
-msdata['linear_predictor1'] = glm_fit1.predict(msdata, linear=True)
+msdata['linear_predictor1'] = glm_fit1.predict(msdata, which="linear")
 msdata['AvsF1'] = msdata['incremental'] / msdata['fitted1']
 msdata['AvsF_restricted1'] = np.log(np.maximum(0.5, np.minimum(2, msdata['AvsF1'])))
 
@@ -345,12 +336,9 @@ msdata.head(10)
 
 ```
 
-
 #### Plotting
 
-Now let's look at the residual scatterplots.
-In the linear predictor scatterplot, the points are colour coded by development year.
-
+Now let's look at the residual scatterplots. In the linear predictor scatterplot, the points are colour coded by development year.
 
 ```{python}
 
@@ -366,22 +354,18 @@ sns.scatterplot(x='cal_year', y='residuals1', data=msdata,palette=sns.color_pale
 
 ```
 
-These results are quite good - bear in mind there are only a small number of points so plots must be interpreted in relation to this. 
-In particular:
+These results are quite good - bear in mind there are only a small number of points so plots must be interpreted in relation to this. In particular:
 
-* The residuals do not appear to fan out or fan in (once you take into account that later development years have small number of points)
-* They appear centred around 0
-
+-   The residuals do not appear to fan out or fan in (once you take into account that later development years have small number of points)
+-   They appear centred around 0
 
 Now construct and draw the heat map. Note that the colours are:
 
-* blue (A/F = 50%)
-* white (A/F = 100%)
-* red (A/F = 200%)
+-   blue (A/F = 50%)
+-   white (A/F = 100%)
+-   red (A/F = 200%)
 
 with shading for in-between values
-
-
 
 ```{python}
 
@@ -389,7 +373,7 @@ fig, axs = plt.subplots(1)
 
 cmap = sns.diverging_palette(255,0,sep=16, as_cmap=True)  
 
-sns.heatmap(data = msdata.pivot('acc_year','dev_year','AvsF_restricted1'),
+sns.heatmap(data = msdata.pivot(index='acc_year', columns='dev_year', values='AvsF_restricted1'),
             linewidths = .5, 
             cmap = cmap, 
             center=0,
@@ -398,29 +382,20 @@ sns.heatmap(data = msdata.pivot('acc_year','dev_year','AvsF_restricted1'),
 
 ```
 
-
-In a heat map for a reserving triangle, we look for a random scattering of red and blue points. 
-This plot looks quite good (though we'll revisit this shortly).
-
-
+In a heat map for a reserving triangle, we look for a random scattering of red and blue points. This plot looks quite good (though we'll revisit this shortly).
 
 ## Refining the model
 
-We could stop here - and just use the results from this model, which match those produced by the chain ladder. 
-The diagnostics suggest that the model fits quite well.
-However, because this is a GLM, we have more options than just replicating the chain ladder.
+We could stop here - and just use the results from this model, which match those produced by the chain ladder. The diagnostics suggest that the model fits quite well. However, because this is a GLM, we have more options than just replicating the chain ladder.
 
 In particular, can we:
 
-* identify simplifications to the model to make it more parsimonious (i.e. reduce the number of parameters)?
-* identify any areas of poorer fit that may suggest missing model terms including interactions?
-
+-   identify simplifications to the model to make it more parsimonious (i.e. reduce the number of parameters)?
+-   identify any areas of poorer fit that may suggest missing model terms including interactions?
 
 ### Simplifying the model
 
-First we consider if we can use a parametric shape for the accident and development year parameters.
-The end result should be something similar to the chain ladder approach but with far fewer parameters.
-
+First we consider if we can use a parametric shape for the accident and development year parameters. The end result should be something similar to the chain ladder approach but with far fewer parameters.
 
 #### Accident year
 
@@ -428,39 +403,33 @@ First plot the accident year parameters. We could access the parameters directly
 
 We therefore use the `CreateData()` function we wrote earlier to make a data set in suitable form and then add the linear predicted values to this.
 
-
 ```{python}
 
 acc_fit = CreateData(acc = np.arange(1,11), dev=np.array(1), cat_type = cat_type)
-acc_fit['fitted1'] = glm_fit1.predict(acc_fit, linear = True)
+acc_fit['fitted1'] = glm_fit1.predict(acc_fit, which="linear")
 
 print(acc_fit)
 
 
 ```
 
-
-
-
 ```{python}
 
 sns.lineplot(x = 'acc_year', y = 'fitted1', marker = 'o', data=acc_fit)
 ```
 
-
 Note that the shape of the accident parameters closely resembles that of a parabola.
 
 This suggests that we can replace the 10 accident year parameters by
 
-* the overall intercept
-* an `acc_year` term
-* an `acc_year` squared term (we'll need to add this to the dataframe)
+-   the overall intercept
+-   an `acc_year` term
+-   an `acc_year` squared term (we'll need to add this to the dataframe)
 
 So refit the model on this basis:
 
-* Drop the -1 from the `glm_fit1` formula to allow the model to have an intercept
-* Replace the `acc_year_factor` term with the parabola terms.
-
+-   Drop the -1 from the `glm_fit1` formula to allow the model to have an intercept
+-   Replace the `acc_year_factor` term with the parabola terms.
 
 ```{python}
 
@@ -474,9 +443,7 @@ print(glm_fit2.summary())
 
 ```
 
-
 Now let's compare the previous and current fit. We go back to the `acc_fit` dataframe and add the linear predicted values from the `glm_fit2` model (and hopefully it now becomes clearer why it can be convenient to use a data set with the `predict()` method rather than accessing parameter estimates directly.
-
 
 ```{python}
 
@@ -486,13 +453,11 @@ Now let's compare the previous and current fit. We go back to the `acc_fit` data
 acc_fit["acc_year_2"] = np.power(acc_fit["acc_year"], 2)
 
 # add glm_fit2 linpred
-acc_fit['fitted2'] = glm_fit2.predict(acc_fit, linear = True)
+acc_fit['fitted2'] = glm_fit2.predict(acc_fit, which="linear")
 
 print(acc_fit)
 
 ```
-
-
 
 ```{python}
 
@@ -505,19 +470,16 @@ sns.lineplot(x = 'acc_year',
 
 ```
 
-
 This looks very good - the fit is very similar, but we have 7 fewer parameters.
-
 
 #### Development year
 
 Now we do the same thing for development year - we build a dataset with all `dev_year` levels and `acc_year` set the the same value (I've chosen 1) and then we calculate the linear predicted values and plot these.
 
-
 ```{python}
 dev_fit = CreateData(acc = np.array(1), dev=np.arange(1,11), cat_type = cat_type)
 dev_fit["acc_year_2"] = np.power(dev_fit["acc_year"] ,2)
-dev_fit['fitted2'] = glm_fit2.predict(dev_fit, linear = True)
+dev_fit['fitted2'] = glm_fit2.predict(dev_fit, which="linear")
 
 sns.lineplot(x = 'dev_year', y = 'fitted2', marker = 'o', data=dev_fit)
 
@@ -526,8 +488,6 @@ sns.lineplot(x = 'dev_year', y = 'fitted2', marker = 'o', data=dev_fit)
 Looking at this plot, it appears that a straight line would fit quite well. However, this fit would be improved by allowing the straight line to bend (have a knot) at dev_year = 7. So let's try this below.
 
 Note we actually fit `dev_year - 1` rather than `dev_year`. This means that the parameter estimate at `dev_year` = 1 is 0, just as it is in the `glm_fit2` model.
-
-
 
 ```{python}
 
@@ -546,15 +506,13 @@ Assuming the fit is satisfactory, our original model with 19 parameters has now 
 
 Let's check the fit by dev_year to see.
 
-
-
 ```{python}
 # check fit by dev_year
 
 dev_fit['dev_year_m1'] = dev_fit["dev_year"] - 1
 dev_fit['dev_year_ge_7'] = np.maximum(dev_fit["dev_year"] - 7.5, 0)
 
-dev_fit['fitted3'] = glm_fit3.predict(dev_fit, linear = True)
+dev_fit['fitted3'] = glm_fit3.predict(dev_fit, which="linear")
 
 sns.lineplot(x = 'dev_year', 
              y = 'value', 
@@ -565,8 +523,6 @@ sns.lineplot(x = 'dev_year',
 ```
 
 This looks good. However `dev_year` = 2 is a bit underfit in the latest model, so we can add something to improve this fit (a term at `dev_year`=2). Refit and replot.
-
-
 
 ```{python}
 
@@ -581,15 +537,13 @@ print(glm_fit4.summary())
 
 ```
 
-
-
 ```{python}
 
 # check fit by dev_year
 
 dev_fit['dev_year_eq_2'] = 1 * (dev_fit["dev_year"] == 2)
 
-dev_fit['fitted4'] = glm_fit4.predict(dev_fit, linear = True)
+dev_fit['fitted4'] = glm_fit4.predict(dev_fit, which="linear")
 
 sns.lineplot(x = 'dev_year', 
              y = 'value', 
@@ -599,17 +553,13 @@ sns.lineplot(x = 'dev_year',
 
 ```
 
-
-Looks good! Fitting `dev_year`=2 better has also improved the tail fitting (`dev_year`>7).
-
+Looks good! Fitting `dev_year`=2 better has also improved the tail fitting (`dev_year`\>7).
 
 ### Identifying missing structure
 
 The second part of the model refining process involves checking for missing structure.
 
 Let's have a better look at the heat map, as it stands after the model simplification process.
-
-
 
 ```{python}
 
@@ -621,7 +571,7 @@ msdata['AvsF_restricted4'] = np.log(np.maximum(0.5, np.minimum(2, msdata['AvsF4'
 
 fig, axs = plt.subplots(1)
 
-sns.heatmap(data = msdata.pivot('acc_year', 'dev_year', 'AvsF_restricted4'),
+sns.heatmap(data = msdata.pivot(index='acc_year', columns='dev_year', values='AvsF_restricted4'),
             linewidths = .5, 
             cmap = cmap, 
             center=0,
@@ -631,28 +581,23 @@ sns.heatmap(data = msdata.pivot('acc_year', 'dev_year', 'AvsF_restricted4'),
 
 Let's refer to the annotated version of this plot from the previous version of this article in R. Note that the heatmap colours are a little different, but the underlying values are the same.
 
-![annotated heat map](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/f-05-glms/index_files/figure-html/unnamed-chunk-21-1.png)
-
-
+![annotated heat map](Images/python-glms/heatmap_annotated.png)
 
 We see:
 
-* development year 1, a distinct area of blue in the earlier accident years (A < F), followed by red (A > F)
-* development year 2, a distinct area of red in the earlier accident years (A > F), followed by blue (A < F)
-* development year 3, a possible progression from red to blue with increasing accident year (F increasing relative to A)
-* development year 4, nearly all red (A > F)
+-   development year 1, a distinct area of blue in the earlier accident years (A \< F), followed by red (A \> F)
+-   development year 2, a distinct area of red in the earlier accident years (A \> F), followed by blue (A \< F)
+-   development year 3, a possible progression from red to blue with increasing accident year (F increasing relative to A)
+-   development year 4, nearly all red (A \> F)
 
 This suggests the payment pattern has altered and can be accommodated by (mostly) interaction terms within the GLM. Consider adding the following terms:
 
-* (development year = 1) * (accident year is between 1 and 6)
-* (development year = 2) * (accident year is between 1 and 6)
-* (development year = 3) * (accident year linear trend)
-* (development year = 4) 
-
+-   (development year = 1) \* (accident year is between 1 and 6)
+-   (development year = 2) \* (accident year is between 1 and 6)
+-   (development year = 3) \* (accident year linear trend)
+-   (development year = 4)
 
 So, let's refit the model with terms to capture these and have a look at the heat map again
-
-
 
 ```{python}
 # fit model with interactions
@@ -672,12 +617,9 @@ print(glm_fit5.summary())
 
 ```
 
-
 This model should match that displayed in Table 7-5 of the monograph - and indeed it does (some very minor differences in parameter values - the model in the monograph was fitted in SAS).
 
 Look at the updated heat map again - has the model resolved the identified issues?
-
-
 
 ```{python}
 
@@ -690,7 +632,7 @@ fig, axs = plt.subplots(1)
 
 
 
-sns.heatmap(data = msdata.pivot('acc_year', 'dev_year', 'AvsF_restricted5'),
+sns.heatmap(data = msdata.pivot(index='acc_year', columns='dev_year', values='AvsF_restricted5'),
             linewidths = .5, 
             cmap = cmap,
             center=0,
@@ -698,23 +640,20 @@ sns.heatmap(data = msdata.pivot('acc_year', 'dev_year', 'AvsF_restricted5'),
 
 ```
 
-
 Here's the annotated R plot which helps show the impact of the interactions
 
-![updated annotated heat map](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/f-05-glms/index_files/figure-html/unnamed-chunk-23-1.png)
+![updated annotated heat map](05_a_glms_r_files/figure-html/unnamed-chunk-26-1.png)
 
 This looks much better.
 
 We should also look at the residual plots again
-
-
 
 ```{python}
 
 # look at residual plots again
 
 msdata = StdDevResids(msdata, glm_fit5, 'residuals5')
-msdata['linear_predictor5'] = glm_fit5.predict(msdata, linear = True)
+msdata['linear_predictor5'] = glm_fit5.predict(msdata, which="linear")
 
 fig, axs = plt.subplots(2, 2)
 plt.subplots_adjust(wspace=1, hspace=1)
@@ -728,21 +667,16 @@ sns.scatterplot(x='cal_year', y='residuals5', data=msdata,palette=sns.color_pale
 
 ```
 
-
-These residuals do look better than those from the chain ladder model. 
-
+These residuals do look better than those from the chain ladder model.
 
 ### Loss reserve
 
 Now that we have a model, let's produce the estimate of the outstanding claims by accident year and in total.
 
-* Take the lower triangle data [futdata] created above
-* Add on the new variates we created
-* Score the model on this data
-* Summarise the results
-
-
-
+-   Take the lower triangle data \[futdata\] created above
+-   Add on the new variates we created
+-   Score the model on this data
+-   Summarise the results
 
 ```{python}
 
@@ -762,16 +696,14 @@ print(futdata.head(6))
 
 ```
 
-
 **Reserves by accident year**
 
 ```{python}
 
-ocl_year = futdata.groupby(by='acc_year').sum()
+ocl_year = futdata.groupby(by='acc_year').sum(numeric_only=True)
 print(ocl_year['fitted5'])
 
 ```
-
 
 **Total reserves**
 
@@ -782,13 +714,11 @@ print(ocl_total)
 
 ```
 
-
 ## Reviewing this example
 
-Looking back over this example, what we have done is started with a chain ladder model and then shown how we can use a GLM to fit a more parsimonious model (i.e. fewer parameters).
-It may then be possible to reconcile the shape of the parametric fit by accident year to underlying experience in the book - here we saw higher payments in the middle accident years. Is this due to higher claims experience or higher premium volumes? Does this give us an insight that allows us to better extrapolate into the future when setting reserves?
+Looking back over this example, what we have done is started with a chain ladder model and then shown how we can use a GLM to fit a more parsimonious model (i.e. fewer parameters). It may then be possible to reconcile the shape of the parametric fit by accident year to underlying experience in the book - here we saw higher payments in the middle accident years. Is this due to higher claims experience or higher premium volumes? Does this give us an insight that allows us to better extrapolate into the future when setting reserves?
 
-We have also used model diagnostics to identify areas of misfit and then used GLM interactions to capture these changes. 
+We have also used model diagnostics to identify areas of misfit and then used GLM interactions to capture these changes.
 
 <br>
 
@@ -796,70 +726,41 @@ We have also used model diagnostics to identify areas of misfit and then used GL
 
 ### Modelling
 
-The ideas in this simple example extend to more complex traditional scenarios. By traditional I mean that the data you have available to you are classified by accident (or underwriting), development and calendar periods only. 
+The ideas in this simple example extend to more complex traditional scenarios. By traditional I mean that the data you have available to you are classified by accident (or underwriting), development and calendar periods only.
 
 First decide what you are going to model. Here we had a single model of incremental payments. However you could fit a *Payments Per Claim Finalised (PPCF)* model which consists of 3 submodels - numbers of claims incurred by accident period, number of claims finalised by (accident, development period) and payments per claim finalised by (accident, development period). Each of these could then be fitted by a GLM.
 
-For whatever you're modelling, you then pick the two triangle directions that you think are most critical for that experience. 
-You can't include all 3 at the start since they are correlated. 
+For whatever you're modelling, you then pick the two triangle directions that you think are most critical for that experience. You can't include all 3 at the start since they are correlated.
 
 So, for PPCF submodels:
 
-* for number of claims incurred models, accident and development period effects are likely to be where you start.
-* numbers of claims finalised will usually depend on development period (type of claim) and calendar period (to take account of changes in claim settlement processes)
-* for claim size models, you will probably want development and calendar period effects. For these models you could use operational time instead of development period to avoid changes in the timing of claims finalisations impacting your model.
+-   for number of claims incurred models, accident and development period effects are likely to be where you start.
+-   numbers of claims finalised will usually depend on development period (type of claim) and calendar period (to take account of changes in claim settlement processes)
+-   for claim size models, you will probably want development and calendar period effects. For these models you could use operational time instead of development period to avoid changes in the timing of claims finalisations impacting your model.
 
-Then fit the models by starting with the modelled effects as factors and use methods such as those outlined above to reduce the number of parameters by using parametric shapes.
-Look for missing structure and consider adding interactions or (carefully) adding limited functions of the third triangular direction.
-Take advantage of GLM tools to refine your model. Use what you know about the portfolio to inform your model - if you know that there was a period of rapid claims inflation, then include that in your model.
-
+Then fit the models by starting with the modelled effects as factors and use methods such as those outlined above to reduce the number of parameters by using parametric shapes. Look for missing structure and consider adding interactions or (carefully) adding limited functions of the third triangular direction. Take advantage of GLM tools to refine your model. Use what you know about the portfolio to inform your model - if you know that there was a period of rapid claims inflation, then include that in your model.
 
 ### Setting reserves
 
-It is possible to overlay judgement onto a GLM's predictions. 
-At the end of the day, the predictions are just based on a mathematical formula.
-So, taking claims inflation as an example, if you've been seeing 5% p.a. over the last 3 years, but you think this is going to moderate going forward, then you can adjust the projections by removing the 5% p.a. rate into the future and replacing it with, say, 2% p.a.
-Once you get familiar with using GLMs, you might find it easier to incorporate judgement - the GLM can capture more granularity about past experience which in turn may make it easier to work out how things might change in future and how to numerically include these changes.
-
+It is possible to overlay judgement onto a GLM's predictions. At the end of the day, the predictions are just based on a mathematical formula. So, taking claims inflation as an example, if you've been seeing 5% p.a. over the last 3 years, but you think this is going to moderate going forward, then you can adjust the projections by removing the 5% p.a. rate into the future and replacing it with, say, 2% p.a. Once you get familiar with using GLMs, you might find it easier to incorporate judgement - the GLM can capture more granularity about past experience which in turn may make it easier to work out how things might change in future and how to numerically include these changes.
 
 ### Additional References
 
-The references below have further examples of fitting GLMs in this way, and show how to capture quite complex experience.
-Although both use individual data, the methodology can be used in a similar manner for aggregate data.
+The references below have further examples of fitting GLMs in this way, and show how to capture quite complex experience. Although both use individual data, the methodology can be used in a similar manner for aggregate data.
 
-* [Loss Reserving with GLMs: A Case Study](https://www.casact.org/sites/default/files/2021-02/pubs_dpp_dpp04_04dpp327.pdf)
-* [Individual Claim modelling of CTP data](https://actuaries.asn.au/Library/6.a_ACS07_paper_McGuire_Individual%20claim%20modellingof%20CTP%20data.pdf)
-* [Predictive modeling applications in actuarial science, Frees and Derig, 2004](https://instruction.bus.wisc.edu/jfrees/jfreesbooks/PredictiveModelingVol1/index.htm) - in particular see Chapter 18 in Volume 1 and Chapter 3 in Volume 2.
+-   [Loss Reserving with GLMs: A Case Study](https://www.casact.org/sites/default/files/2021-02/pubs_dpp_dpp04_04dpp327.pdf)
+-   [Individual Claim modelling of CTP data](https://actuaries.asn.au/Library/6.a_ACS07_paper_McGuire_Individual%20claim%20modellingof%20CTP%20data.pdf)
+-   [Predictive modeling applications in actuarial science, Frees and Derig, 2004](https://instruction.bus.wisc.edu/jfrees/jfreesbooks/PredictiveModelingVol1/index.htm) - in particular see Chapter 18 in Volume 1 and Chapter 3 in Volume 2.
 
 Please feel free to add references to other useful material in the comments.
 
+## Session information
 
+To assist with reproducibility, here are the versions of Python and the Python packages used to run the code.
 
-
-
-
-```{r, include=TRUE, echo=TRUE, collapse = TRUE}
-print("all done")
-
-print("retain_obs is")
-print(retain_obs)
-
-print("in env")
-print(ls())
-
-print("to delete")
-print(setdiff(ls(), retain_obs))
-
-```
-
-
-
-```{r, include = FALSE, message=FALSE, warning=FALSE}
-
-
-del_obs <- setdiff(ls(), retain_obs)
-
-rm(list=del_obs)
-
-
+```{python}
+import sys, matplotlib, seaborn, statsmodels
+print("Python", sys.version)
+for m in [np, pd, statsmodels, matplotlib, seaborn]:
+    print(m.__name__, m.__version__)
 ```

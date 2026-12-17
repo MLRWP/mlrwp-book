@@ -1,25 +1,19 @@
 ---
-resources: 
+resources:
   - _MLR_UKSurveyIFoA.pdf
   - _MLR_CanadaSurvey.pdf
 ---
 
-# 2020 Surveys of the use of ML in reserving
+# 2020 surveys of the use of ML in reserving {#sec-surveys-2020}
 
-In 2020 Sarah MacDonnell and Jacqueline Friedland conducted surveys on the use of ML in reserving in the UK and Canada respectively.
-
+*This chapter combines two articles: the [UK survey](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/survey/uk/), written by Sarah MacDonnell and originally published on 10 November 2020, and the [Canadian survey](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/survey/canada/), written by Jacqueline Friedland and originally published on 22 December 2020.*
 
 ## UK
 
 
-::: {.callout-note icon=false}
+**Enthusiasm from reserving actuaries but stakeholder engagement low**
 
-## Enthusiasm from reserving actuaries but stakeholder engagement low
-
-:::
-
-
-In 2020 undertook a survey to find out to what extent machine learning is currently being used in reserving in the UK.
+We recently undertook a survey to find out to what extent machine learning is currently being used in reserving in the UK.
 
 We found that there was near universal enthusiasm for developing techniques amongst reserving actuaries. This contrasts starkly with the [GIROC 2014 reserving survey](https://www.actuaries.org.uk/system/files/documents/pdf/girocreservingsurveyfinal.pdf) which found that "triangles and chain ladder and Bornhuetter-Ferguson type techniques are still the methods of choice and there is very little appetite for new methodologies to be found." There certainly appears to have been quite a sea change in attitudes towards new reserving techniques since then.
 
@@ -29,15 +23,15 @@ One of the key differentials seems to be stakeholder engagement: with a key barr
 
 It is interesting to note that many of the companies already use machine learning for pricing, so will have a lot of the skills within their organisation, but they are not necessarily turning their attention to applying these to reserving.
 
-For the fuller picture, and to see why some companies are choosing to invest in this, please see the UK write-up [here](./_MLR_UKSurveyIFoA.pdf).
+For the fuller picture, and to see why some companies are choosing to invest in this, please see the UK write-up [here](_MLR_UKSurveyIFoA.pdf).
 
 Please note, the UK survey comprised personal lines companies only.
-
 
 ## Canada
 
 
-On behalf of the working party, Jacqueline Friedland conducted a survey among Canadian actuaries on the use of machine learning (ML) in reserving. The survey respondents consisted of:
+
+On behalf of the working party, I conducted a survey among Canadian actuaries on the use of machine learning (ML) in reserving. The survey respondents consisted of:
 
 -   Nine insurers including
     -   Canadian and global companies
@@ -49,5 +43,4 @@ On behalf of the working party, Jacqueline Friedland conducted a survey among Ca
 
 Overall there was enthusiasm for the potential of ML to assist with setting reserves, with four insurers currently using ML in the reserving process. For three of these insurers, ML was used for additional insights, but, significantly, the final insurer used ML to book reserves.
 
-The full findings of the survey can be found [here](./_MLR_CanadaSurvey.pdf).
-
+The full findings of the survey can be found [here](_MLR_CanadaSurvey.pdf).

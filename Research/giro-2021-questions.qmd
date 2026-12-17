@@ -1,11 +1,12 @@
-# Machine learning: Reserving on triangles - Q & A after GIRO 2021
+# Reserving on triangles: questions and diagnostics from GIRO 2021 {#sec-giro-2021}
 
-*This blog was originally published [here](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/research/giro-2021-questions/) on 24 October 2022 and was authored by April Lu.*
+*This chapter combines two articles: the [Q&A](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/research/giro-2021-questions/), written by April Lu and originally published on 24 October 2022, and the [diagnostic appendices](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/research/giro-2021-diagnostics/), written by April Lu and Yung-Yu Chen and originally published on 6 June 2023.*
+
 
 
 ## Introduction
 
-In 2021 we presented the [results of using machine learning on a number of triangular data sets](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/talks/research/20211115_giro/). In this post we cover the Q&A session that followed the session.
+In 2021 we presented the [results of using machine learning on a number of triangular data sets](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/talks/research/20211115_giro/). In this chapter we cover the Q&A session that followed the session.
 
 ## Technical questions
 
@@ -96,3 +97,133 @@ Applying ML methods to real life data and assessing their performance to fully w
 
 At this stage we do not see ML methods be used to replace any existing reserving methods but useful extensions to the traditional actuarial toolkit. More work is certainly required to better understand the performance of ML models on real life data under different circumstances. However we believe there is benefit in adopting ML models for reserving actuaries in the long run such as: faster identification of emerging trends, increased flexibility to incorporate more features, higher efficiency in reserving large numbers of cohorts.
 
+## Diagnostic appendices {#sec-giro-2021-diagnostics}
+
+
+### Introduction
+
+In the [MLRWP's talk at GIRO 2021](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/talks/research/20211115_giro/), we used the [SynthETIC data claims data simulator](https://CRAN.R-project.org/package=SynthETIC), and four previously published [parameter sets](https://blog.kasa.ai/posts/synthetic/) to simulate 5 different claims scenarios (20 simulated datasets for each scenario) and apply the following reserving models for each scenario to compare model performance:
+
+1.  Volume all chain ladder
+2.  Lasso using Accident and Development Quarters as factors
+3.  Lasso using the basis functions per Grainne's post at <https://actuariesinstitute.github.io/cookbook/docs/MLRWP_R_Lasso>
+4.  XGBoost using Accident and Development Quarters as factors
+5.  XGBoost using the same basis functions as those used in (3).
+
+The 5 claims environments used to test different methods are:
+
+1.  Simple, short tail claims
+2.  30% uplift to incremental paid from calendar quarter 30 onwards
+3.  Superimposed inflation jumps to 20% after calendar quarter 30
+4.  Gradual increase in claims processing speed
+5.  Longer tail, more volatile claims development.
+
+IFoA members can find full details of the modelling methodology used in this exercise can be found in the MLRWP's [2021 GIRO presentation](https://vle.actuaries.org.uk/course/view.php?id=795).
+
+The aim of this blog is to showcase the result of our exercise, focusing specifically on the diagnostic plots used to compare model performance.
+
+### Four graphs used for the diagnosis of method performance
+
+The following 4 diagnostic plots are used to assess trends in the data sets under different scenarios:
+
+-   The first two diagnostic plots (ie Graph 1 and Graph 2) are applicable to all scenarios.
+-   The 3rd diagnostic plot (ie Graph 3) mainly shows the impact of calendar period effect.
+-   The last diagnostic plot (ie Graph 4) mainly shows the impact of accident period effect.
+
+##### Graph 1. Percentage of Cumulative paid to Ultimate
+
+![](Images/giro-2021-diagnostics/Graph1%20-%20Cum%20Paid%20as%20percentage.png)
+
+The graph shows cumulative payments as percentage of ultimate claims by development quarter for each accident quarter for a single simulation.
+
+This graph is useful to assess:
+
+-   The speed of claims development across all accident and development periods
+-   The volatility of claims development.
+
+#### Graph 2. Percentage Error in Forecast Reserve
+
+![](Images/giro-2021-diagnostics/Graph%202%20-%20Percentage%20Error%20in%20Forecast%20Reserve.png)
+
+The graph shows the percentage error in forecast reserve produced by the Chain Ladder method compared to the underlying simulated reserves across all accident years and simulations, summarized in the boxplot format.
+
+The percentage error in Forecast Reserve is calculated as (ie sum of the bottom triangle)
+
+$$\frac{\sum_{AQ=2}^{40}\sum_{DQ=41-AQ+1}^{40}X_{AQ,DQ}^{pred}}{\sum_{AQ=2}^{40}\sum_{DQ=41-AQ+1}^{40}X_{AQ,DQ}^{true}}$$
+
+where:
+
+-   AQ: Accident Quarter
+-   DQ: Development Quarter
+-   $X_{AQ,DQ}^{pred}$ :is the predicted incremental payment of each method which could be Chain Ladder, LASSO_basic, LASSO_extra, XGBoost_basic, XGBoost_extra.
+
+##### Graph 3. Average Incremental Payment by Calendar Quarter
+
+![](Images/giro-2021-diagnostics/Graph%203.7%20-%20Average%20Incremental%20Payment%20by%20Cal%20Quarter.png)
+
+The graph shows the average incremental payment by calendar quarters across all simulations.
+
+This diagnostic plot is able to capture the calendar period effect which may not be obvious from the first 2 diagnostic plots.
+
+-   Area A shows that a step change in environment 2 Calendar Quarter 30 is driven by the 30% uplift payment from Calendar Quarter 30 onward.
+-   Area B shows that the incremental payment pattern appears to have the second peak in environment 3 Calendar Quarter 50 and which is driven by the 20% superimposed inflation from Calendar Quarter 30
+
+##### Graph 4. Incremental Paid as Percentage of Ultimate
+
+![](Images/giro-2021-diagnostics/Graph%204%20-%20Incremental%20Paid%20as%20percentage%20of%20ultimate.png)
+
+The graph shows the incremental payment as percentage of ultimate claims by accident quarter for selected development quarters in a single simulation.
+
+This diagnostic plot mainly captures the Accident Period effect. For the data sets with no Accident Period effect, each line should appear to be roughly horizontal across different accident quarters. Where that's not the case, the Accident Period effect will be present. For example, in the environment 4 at development quarter 1 (row 4 column 1 in the graph), it's clear from the increasing line that as accident quarter increases, there is an acceleration of claims development.
+
+### Use of diagnostic plots to evaluate model performance
+
+Each of the sections below sets out the comparison of modelling results across all four Machine Learning methods against the underlying simulations.
+
+### Environment 1 - Simple, short tail claims
+
+![](Images/giro-2021-diagnostics/1.1.png)
+
+![](Images/giro-2021-diagnostics/1.2.png)
+
+In this simple scenario, claims payments appear uniform across Accident Quarters and Calendar Periods. As a result the traditional Chain Ladder method provides accurate reserve forecasts, similar to most other methods.
+
+### Environment 2 - All payments uplifted by 30% from calender 30
+
+![](Images/giro-2021-diagnostics/2.1.png)
+
+![](Images/giro-2021-diagnostics/2.2.png)
+
+In this scenario, Calendar Period has a clear effect on claims payments, where the levels of payments increase proportionately by 30% across all Accident Periods post Calendar Quarter 30. This Calendar Period effect is well captured by the Lasso method with extra features, as demonstrated in the chart below. All other methods appear to systematically underestimate reserves across the 20 simulations.
+
+![](Images/giro-2021-diagnostics/2.3.png)
+
+### Environment 3 - Superimposed inflation jumps from 0% to 20% after calendar quarter 30
+
+![](Images/giro-2021-diagnostics/3.1.png)
+
+![](Images/giro-2021-diagnostics/3.2.png)
+
+In this scenario, Calendar Period has a clear effect on claims payments, where the levels of payments inflates at a rate of 20% post Calendar Quarter 30, leading to a slow down in the cumulative claims payment pattern over Accident Quarters.This Calendar Period effect is best captured by the Lasso method with extra features, as demonstrated in the chart below. All other methods appear to systematically underestimate reserves across the 20 simulations as they do not adequately reflect the underlying claims inflation trend.
+
+![](Images/giro-2021-diagnostics/3.3.png)
+
+### Environment 4 - Gradual increase in claims processing speed
+
+![](Images/giro-2021-diagnostics/4.1.png)
+
+![](Images/giro-2021-diagnostics/4.2.png)
+
+In this scenario, Accident Period has a clear effect on claims payment patterns, where the proportions of incremental payment made in earlier Development Quarters increase over more recent Accident Quarters and those made in later Development Quarters reduce over Accident Quarters. This Accident/Development Quarter interaction is well captured by both the XG Boost and Lasso methods with extra features, as demonstrated in the chart below.
+
+![](Images/giro-2021-diagnostics/4.3.png)
+
+### Environment 5 - Long tail claims
+
+![](Images/giro-2021-diagnostics/5.1.png)
+
+![](Images/giro-2021-diagnostics/5.2.png)
+
+In this scenario, the long tailed and volatile nature of the claims payments led to significant distortions and errors in the reserve forecasts provided by the traditional Chain Ladder method (as expected).
+
+Interestingly, whilst ML methods with extra features appear to capture the volatility in the claims payment patterns, they produces less accurate reserve forecasts compared to those without extra features. The XG Boost and Lasso methods without extra features on the other hand appear to provide reasonable accurate reserve forecasts over most seeds whilst capturing less volatility in the claims payment patterns.

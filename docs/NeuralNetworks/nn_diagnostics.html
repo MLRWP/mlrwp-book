@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>23&nbsp; Neural Network Diagnostics – Machine Learning in Non-Life Reserving</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../NeuralNetworks/nn_hyperparameters.html" rel="next">
+<link href="../NeuralNetworks/nn_explainer.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-01a495efc5497ac6e3f5457e7ed18e65.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../downloadthis.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../NeuralNetworks/neural_networks.html">Research: neural networks on individual claims</a></li><li class="breadcrumb-item"><a href="../NeuralNetworks/nn_diagnostics.html"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Neural Network Diagnostics</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Machine Learning in Non-Life Reserving</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Foundations/foundations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Foundations</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true" aria-label="Toggle section: Foundations">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/01_getting_started.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Getting started</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/02_intro_to_r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Introduction to R</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/03_top_ten_r_packages.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">My Top 10 R Packages for Data Analysis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/04_a_tidyverse.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">The tidyverse for actuaries</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/04_b_datatable.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">R’s data.table - a useful package for actuaries</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Foundations/foundations_methods.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Foundations: methods</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true" aria-label="Toggle section: Foundations: methods">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/05_a_glms_r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Reserving with GLMs in R</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/05_b_glms_python.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Reserving with GLMs in Python</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/06_lasso.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Self-assembling claim reserving models using the LASSO</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/07_mlr3example.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">ML modelling on triangles - a worked example</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/scikit_example.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">ML modelling on triangles - a Python example</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/08_intro_glm_gam_xgboost.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Getting to grips with GLM, GAM and XGBoost</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/ml_journey.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">My Machine Learning in Reserving Journey</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Data/data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Data</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true" aria-label="Toggle section: Data">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Data/simulationmachine.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">simulationmachine engine for simulating data</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Data/splice.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">SynthETIC and SPLICE</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Literature/literature.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Literature review</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true" aria-label="Toggle section: Literature review">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Literature/history_nn_papers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">A brief history of papers looking at using neural networks in reserving</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Literature/al_mudafer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Probabilistic Forecasting with Neural Networks Applied to Loss Reserving</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Research/research.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Research</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true" aria-label="Toggle section: Research">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Research/giro-2021-questions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Reserving on triangles: questions and diagnostics from GIRO 2021</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Research/model_error.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Measuring loss reserving uncertainty with machine learning models</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../NeuralNetworks/neural_networks.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Research: neural networks on individual claims</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true" aria-label="Toggle section: Research: neural networks on individual claims">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Research/chainladder_to_individual_mdn.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">From Chain Ladder to Individual Mixture Density Networks on SPLICE Data</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../NeuralNetworks/nn_framework.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Neural networks on individual claims: introduction and framework</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../NeuralNetworks/nn_explainer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">How to run a basic neural network in Python: code explainer</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../NeuralNetworks/nn_diagnostics.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Neural Network Diagnostics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../NeuralNetworks/nn_hyperparameters.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Neural Network Hyperparameters</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../NeuralNetworks/nn_data_structures.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Data Structures: Initial Findings</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../NeuralNetworks/nn_vs_gbm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">A Neural Network vs a Gradient Boosting Machines in Reserving - on a SPLICE dataset</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Practical/practical.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Practical Considerations</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true" aria-label="Toggle section: Practical Considerations">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Survey/surveys2020.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">2020 surveys of the use of ML in reserving</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Survey/surveyitaly.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Survey of the 2023 Italian Market</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Practical/time_resource.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Practical Considerations: Time &amp; Resource Limitations</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Practical/nfu_mutual.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">How One Company is Empowering its Reserving Actuaries to Learn Machine Learning</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../summary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Summary</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction"><span class="header-section-number">23.1</span> Introduction</a></li>
+  <li><a href="#section1" id="toc-section1" class="nav-link" data-scroll-target="#section1"><span class="header-section-number">23.2</span> 1. The tools</a></li>
+  <li><a href="#section2" id="toc-section2" class="nav-link" data-scroll-target="#section2"><span class="header-section-number">23.3</span> 2. Sample specific graphs and diagnostics</a></li>
+  <li><a href="#XAI" id="toc-XAI" class="nav-link" data-scroll-target="#XAI"><span class="header-section-number">23.4</span> 3. XAI - Explainable AI Examples</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../NeuralNetworks/neural_networks.html">Research: neural networks on individual claims</a></li><li class="breadcrumb-item"><a href="../NeuralNetworks/nn_diagnostics.html"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Neural Network Diagnostics</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-nn-diagnostics" class="quarto-section-identifier"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Neural Network Diagnostics</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><em>This <a href="https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/research/icnn-2026-02-diagnostics-update/">article</a> was written by Sarah MacDonnell and Davide Ruffini and originally published on 7 February 2026.</em></p>
+<p>This is the second blog in our <a href="../NeuralNetworks/nn_framework.html">Practical Introduction to Neural Networks Blog Series</a>.</p>
+<p>This blog was updated in January 2026 by <a href="https://institute-and-faculty-of-actuaries.github.io/mlr-blog/authors/druffini/">Davide Ruffini</a> to include SHAP. The original version can still be found <a href="#">here</a>.</p>
+<p>It is assumed that you have been through the <a href="../NeuralNetworks/nn_explainer.html">Explainer blog</a> and have run the accompanying code before reading this document.</p>
+<p>In our <a href="../NeuralNetworks/nn_hyperparameters.html">Hyperparameters blog</a> you can see examples of how these tools and diagnostics have been used in practice. This document is a useful reference tool to be used alongside that Hyperparameters blog.</p>
+<section id="introduction" class="level2" data-number="23.1">
+<h2 data-number="23.1" class="anchored" data-anchor-id="introduction"><span class="header-section-number">23.1</span> Introduction</h2>
+<p>Typically when evaluating the success of a machine learning model, the criteria to determine the ‘best’ model will be the one with the smallest loss value (or error term). After all, the primary goal of training a machine learning model is usually to minimize the value of the loss function.</p>
+<p>In the literature looking into machine learning models on GI claims data, we haven’t seen much analysis of the success of the model other than by comparison of the loss value.</p>
+<p>Here we look at this and other measures that we may want to use to assess how well a particular model is working compared to another model, but also to gain insight and build up knowledge about what the model is doing, and why one model might be better in certain circumstances than another.</p>
+<p>This document is split into two sections:</p>
+<ol type="1">
+<li><p>We introduce a few platforms and <a href="#section1">tools</a> (namely Tensorboard, Pyplot and Tableau) that we have found useful to produce diagnostics to compare, interpret and analyse models with, along with details of how to set them up using our <a href="../NeuralNetworks/nn_explainer.html">sample neural network model</a> as an example. Other tools, such as Streamlit, Dash and Plotly, are also available (we do not go into them here, but we do intend to cover them in a future version of this blog).</p></li>
+<li><p>We also provide a <a href="#section2">selection of specific graphs</a> and metrics that we have been using.</p></li>
+</ol>
+<p>The code provided in this document shows you how to produce the output. It is designed to be added into the code provided in the SampleNN.ipynb Jupyter notebook. How this code works is described in the <a href="../NeuralNetworks/nn_explainer.html">Explainer blog</a>. This document assumes you are already familiar with how this code runs.</p>
+<p>This is intended to just be a start, we hope others will share what diagnostics they use, or will devise new ones which we can add to a GI machine learning in reserving diagnostics library.</p>
+</section>
+<section id="section1" class="level2" data-number="23.2">
+<h2 data-number="23.2" class="anchored" data-anchor-id="section1"><span class="header-section-number">23.2</span> 1. The tools</h2>
+<p>In this section we describe some tools and platforms that you may find useful for creating graphs and metrics.</p>
+<ul>
+<li><strong>Tensorboard</strong> – a visualisation tool for Tensorflow
+<ul>
+<li>my preferred way of analyzing and comparing outputs<br>
+</li>
+<li>easy to set up and use with instant results (if using Python code)<br>
+</li>
+<li>versatile, eg can look at stages of training, ie delve into how the model is fitting<br>
+</li>
+<li>public sharing options are limited – typically someone has to have run the code on their machine to be able to see the output</li>
+</ul></li>
+<li><strong>Pyplot from matplotlib</strong>
+<ul>
+<li>produces graphs within the Python notebook that the code is run<br>
+</li>
+<li>it is difficult to compare different models and runs<br>
+</li>
+<li>but you can easily cut and paste them into documents</li>
+</ul></li>
+<li><strong>Tableau</strong>
+<ul>
+<li>good for sharing with non Python users<br>
+</li>
+<li>good for comparing diagnostics/telling a story – flexible dashboards<br>
+</li>
+<li>once the data is in, it is very easy to set up a wide selection of graphs<br>
+</li>
+<li>the free version is very limited, eg cannot update data sources easily, so have to redraw graphs for new data</li>
+</ul></li>
+</ul>
+<p>These are not the only tools that are available. We hope to build up a library of diagnostics over time and would love to hear what plots and tools you find useful.</p>
+<section id="tensorboard" class="level4" data-number="23.2.0.1">
+<h4 data-number="23.2.0.1" class="anchored" data-anchor-id="tensorboard"><span class="header-section-number">23.2.0.1</span> Tensorboard</h4>
+<p><img src="Images/icnn-2026-02-diagnostics-update/Tensorboard.png" class="img-fluid"></p>
+<p>The best way learn about this is to just try it out for yourself. Use the code instructions below, get it working and have a play with different graphs – you can pick and mix from the various ones listed in the sample graph section below.</p>
+<p>For those that are more impatient, we have also produced a Jupyter notebook that can be downloaded <a href="_DiagnosticCode.ipynb">here</a>, that already has some diagnostics set up which you can run immediately to see the output without having to think about (or learn) how to set it up – you will still need to run the instructions provided in terminal though.</p>
+<p>The best use for Tensorboard will be when you run multiple models in order to compare them. There will be some random variation each time you run this code, so you could try running the same model a few times to see how it might work to compare different outputs. Better still, try out some of the examples in the <a href="../NeuralNetworks/nn_hyperparameters.html">Hyperparameters blog</a>, or try some of your own.</p>
+<section id="how-to-set-up-tensorboard" class="level5" data-number="23.2.0.1.1">
+<h5 data-number="23.2.0.1.1" class="anchored" data-anchor-id="how-to-set-up-tensorboard"><span class="header-section-number">23.2.0.1.1</span> How to set up Tensorboard</h5>
+<p>First make sure tensorboard is installed (using terminal):<br>
+<code>$ pip install tensorboard</code></p>
+<p>Then import SummaryWriter within your code notebook</p>
+<div id="c6eb0fe1-62b3-409a-8e40-b6ddff55a4b8" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> torch.utils.tensorboard <span class="im">import</span> SummaryWriter  </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Writer will output to the current directory that you are running the code from (ie where the notebook is saved) by default.</p>
+<p>Once the model and code to produce the output has been run, you then can run Tensorboard by either:</p>
+<ul>
+<li>using an instruction from terminal (ie the command line), or</li>
+<li>within a Python notebook.</li>
+</ul>
+<p><strong>For using Tensorboard via terminal:</strong></p>
+<p>Run these 3 commands in terminal to change the output directory to “./runs/”.</p>
+<ol type="1">
+<li>$ pwd [check what current directory is]<br>
+</li>
+<li>$ cd /mydirectory/Diagnostics [changes the reference to the current directory that you are running the notebook in]<br>
+</li>
+<li>$ tensorboard –logdir=runs [runs Tensorboard, creating a new directory (called runs) to store the output of runs in]</li>
+</ol>
+<p>You will get a message in terminal like this one:<br>
+Serving TensorBoard on localhost; to expose to the network, use a proxy or pass –bind_all TensorBoard 2.11.2 at http://localhost:6006/ (Press CTRL+C to quit)</p>
+<p>Copy the link provided (here it was http://localhost:6006/) into your browser</p>
+<p><strong>For viewing Tensorboard in a Python notebook:</strong></p>
+<p>Open a new notebook in the same directory as where the directory containing the output of the models you have just run is stored. Run the following code:</p>
+<div id="5d72196a-f49d-4503-9456-b99be580640d" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="op">%</span>load_ext tensorboard</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="op">%</span>tensorboard <span class="op">--</span>logdir runs</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Tensorboard should then appear in that notebook with all the outputs that are stored in the /runs directory.</p>
+<p>For more information on Tensorboard see <a href="https://pytorch.org/tutorials/recipes/recipes/tensorboard_with_pytorch.html">here</a></p>
+</section>
+<section id="how-to-create-specific-graphs-in-tensorboard" class="level5" data-number="23.2.0.1.2">
+<h5 data-number="23.2.0.1.2" class="anchored" data-anchor-id="how-to-create-specific-graphs-in-tensorboard"><span class="header-section-number">23.2.0.1.2</span> How to create specific graphs in Tensorboard</h5>
+<p>First you create writer:</p>
+<div id="5777fce4-1fb1-4c44-b3db-4cab7f21fb71" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>writer <span class="op">=</span> SummaryWriter()  </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Where you place the graphing code within the overall code depends on what type of output you get. In our example we have graphs that:</p>
+<ol type="i">
+<li>plot the position at every epoch</li>
+<li>plot the position at every n epochs (in our example n = [total number of epochs] divided by 10)<br>
+</li>
+<li>plot the output at the end of the training, showing the results of the model</li>
+</ol>
+<p>We provide some specific examples below.</p>
+<p><strong>Scenario (i) plot the position at every epoch</strong></p>
+<p>To create the <a href="#Loss">Loss</a> graph to appear in Tensorboard, and for it to display the loss value for every epoch:</p>
+<ul>
+<li>Within the <a href="../NeuralNetworks/nn_explainer.html#trainingloop-anchor">training loop</a> add the following code.</li>
+</ul>
+<p>This adds a scalar plot in Tensorboard with an x value of epoch, and a y value of loss. It names the graph “Loss”.</p>
+<div id="c5f84436-9234-4573-aa38-065d3c783e7f" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>           writer.add_scalar(<span class="st">"Loss"</span>, loss, epoch)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Or to see, say, how the learning rate changes during the fitting of the model, you could plot <em>current_lr</em> against epoch:</p>
+<div id="13f108b3-6c16-445b-8dd5-d5bdc268d874" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>           writer.add_scalar(<span class="st">'Learning Rate'</span>, current_lr, epoch)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><strong>Scenario (ii) plot the position at every n epochs</strong></p>
+<p>To create the <a href="#RMSE">RMSE</a> graph to appear in Tensorboard, and for it to display the loss value periodically during training:</p>
+<ul>
+<li>Within the <a href="../NeuralNetworks/nn_explainer.html#trainingloop-anchor">training loop</a>. Add the following code under the if statement that reads: if (epoch % self.print_loss_every_iter == 0) and (self.verbose &gt; 0): .</li>
+</ul>
+<div id="24bb1867-1ac2-4a83-b8d2-272c99b54a1e" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>                writer.add_scalar(<span class="st">"RMSE"</span>, rmse, epoch)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Or to plot an <a href="#AvsE">AvsE</a> graph (which here would obviously use training data only) use this code:</p>
+<div id="e999af42-87c0-46c9-93db-d7556bc9e3d2" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>              fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>                ax.scatter(y_tensor_batch, expected)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>                ax.plot([<span class="dv">0</span>,<span class="dv">2500000</span>],[<span class="dv">0</span>,<span class="dv">2500000</span>])</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>                ax.set_xlabel(<span class="st">'Actual'</span>, fontsize<span class="op">=</span><span class="dv">15</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>                ax.set_ylabel(<span class="st">'Expected'</span>, fontsize<span class="op">=</span><span class="dv">15</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>                ax.set_title(<span class="st">'A vs E'</span>)               </span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>                writer.add_figure(<span class="st">'AvsE'</span>, fig, epoch)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Similarly a logged version of the AvsE graph can also be produced:</p>
+<div id="9bf918f4-7e2e-4d4e-92a4-e9c9756a02b1" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>                fig, ax <span class="op">=</span> plt.subplots()                </span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>                ax.scatter(ln_actual, ln_expected)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>                ax.plot([<span class="dv">0</span>,<span class="dv">16</span>],[<span class="dv">0</span>,<span class="dv">16</span>])</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>                ax.set_xlabel(<span class="st">'Actual'</span>, fontsize<span class="op">=</span><span class="dv">15</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>                ax.set_ylabel(<span class="st">'Expected'</span>, fontsize<span class="op">=</span><span class="dv">15</span>)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>                ax.set_title(<span class="st">'A vs E Logged'</span>)               </span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>                writer.add_figure(<span class="st">'AvsE Logged'</span>, fig, epoch)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><strong>Scenario (iii) plot the output at the end of the training</strong>, showing the results of the model</p>
+<p>Run this code after the model has been run.</p>
+<p>You could run an <a href="#AvsE">AvsE</a> graph like the one above, but by running it after the model has run, rather than within the training loop, you will just see the final position of the model.</p>
+<p>First you need to create a new variable “pred_claims” to hold the predicted results.</p>
+<div id="74b18eed-b020-49c4-9f26-e9c55692b726" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>dat[<span class="st">"pred_claims"</span>]<span class="op">=</span>model_NN.predict(dat)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>You could then create an <a href="#AvsE">AvsE</a> graph using the whole data, or just the training or test datasets.</p>
+<p>The code below first creates two sub datasets; one containing the training data and results, and the second the test data. It then creates an AvsE graph of the training data only in Tensorboard.</p>
+<div id="c4ac2785-6a86-469b-b6d6-26249cc6514b" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>datTrain<span class="op">=</span>dat.loc[dat.train_ind <span class="op">==</span> <span class="dv">1</span>]</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>datTest<span class="op">=</span>dat.loc[dat.train_ind <span class="op">==</span> <span class="dv">0</span>]</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>ax.scatter(datTrain[youtput], datTrain[<span class="st">"pred_claims"</span>])</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>ax.plot([<span class="dv">0</span>,<span class="dv">3000000</span>],[<span class="dv">0</span>,<span class="dv">3000000</span>])</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">'Actual'</span>, fontsize<span class="op">=</span><span class="dv">15</span>)</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">'Expected'</span>, fontsize<span class="op">=</span><span class="dv">15</span>)</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">'Train AvsE all history'</span>)               </span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>writer.add_figure(<span class="st">'Train AvsE all'</span>, fig)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>To create the <a href="#QQPlot">QQ plot</a> you first need to group and sort the results into percentiles. Here we have split it into 20 groupings (ie 5th percentiles), but you could easily adapt the code to use deciles instead for example.</p>
+<p>The following code:</p>
+<ul>
+<li>creates a new variable <em>pred_claims_20cile</em> that sorts the predicted values into 5th percentiles (ie 20 quantiles)</li>
+<li>creates a new dataset <em>X_sum</em> that calculates the mean of the predicted values in each 5th percentile, in this example using the training data only</li>
+<li>plots a QQ plot of the mean of the actual y variate against the expected for each 5th percentile</li>
+</ul>
+<div id="bba1c518-5346-4d7b-af05-a38b32bd007f" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>dat[<span class="st">"pred_claims_20cile"</span>] <span class="op">=</span> pd.qcut(dat[<span class="st">"pred_claims"</span>], <span class="dv">20</span>, labels<span class="op">=</span><span class="va">False</span>, duplicates<span class="op">=</span><span class="st">'drop'</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>X_sum <span class="op">=</span> dat.loc[dat.train_ind <span class="op">==</span> <span class="dv">1</span>].groupby(<span class="st">"pred_claims_20cile"</span>).agg(<span class="st">"mean"</span>).reset_index()</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>ax.scatter(X_sum.claim_size, X_sum.pred_claims)</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>ax.plot([<span class="dv">0</span>,<span class="dv">1000000</span>],[<span class="dv">0</span>,<span class="dv">1000000</span>])</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">'Actual'</span>, fontsize<span class="op">=</span><span class="dv">15</span>)</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">'Expected'</span>, fontsize<span class="op">=</span><span class="dv">15</span>)</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">' Train QQ plot 20'</span>)               </span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>writer.add_figure(<span class="st">'Train QQ plot'</span>, fig)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+</section>
+<section id="tableau" class="level4" data-number="23.2.0.2">
+<h4 data-number="23.2.0.2" class="anchored" data-anchor-id="tableau"><span class="header-section-number">23.2.0.2</span> Tableau</h4>
+<p>For <a href="https://www.tableau.com/tableau-login-hub">Tableau</a> use we have created a table to store the results in, which can then be imported into Tableau (or other data visualisation software such as PowerBI) to create whatever graphs you wish.</p>
+<p>You can take a look at sample one we have created earlier <a href="https://public.tableau.com/app/profile/mlr.wp/viz/Sample_Diagnostic_Blog/Result">here</a>. This example is relatively limited and for illustrative purposes only, as for most investigations, and the way I have approached them, I have personally found Tensorboard more useful.</p>
+<p>If you’re wanting to share the results with other people, in particular those who wouldn’t be able to access Tensorboard, then this would be very useful. It allows great flexibility and would be a good platform to put together output to ‘tell a story’.</p>
+<p>We explain here how to create tables to hold the data for importing into a Data Visualisation tool. We don’t provide instructions as to how to use eg Tableau, as this information is readily avialable elsewhere.</p>
+<p>NB: The working party only has access to the public (free) version of Tableau. This has major limitations, in particular you cannot update the data within a pre-made Viz which means you have to re-create all the graphs every time you have new data (this is not the case in the paid for version though). (For those who may be wondering why we did not use PowerBI, it is simply as it does not work on a Mac.)</p>
+<section id="how-to-produce-tables-to-import-into-tableau" class="level5" data-number="23.2.0.2.1">
+<h5 data-number="23.2.0.2.1" class="anchored" data-anchor-id="how-to-produce-tables-to-import-into-tableau"><span class="header-section-number">23.2.0.2.1</span> How to produce tables to import into Tableau</h5>
+<p>We will produce a series of different tables:</p>
+<ol type="1">
+<li>Working, temporary tables (the dat tables):</li>
+</ol>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 47%">
+<col style="width: 52%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Table Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>dat</td>
+<td>all the original data, with the position at every development period</td>
+</tr>
+<tr class="even">
+<td>datult</td>
+<td>only the final position for each claim; the ultimate value</td>
+</tr>
+<tr class="odd">
+<td>dat_qq20</td>
+<td>the data for the QQ plot (here using 5th percentiles)</td>
+</tr>
+<tr class="even">
+<td>dat_qq20ult</td>
+<td>the data for the QQ plot, but only the ultimate position rather than for all the development periods</td>
+</tr>
+</tbody>
+</table>
+<ol start="2" type="1">
+<li>From these we will get the tables that are saved to be imported into Tableau (the Tab tables):</li>
+</ol>
+<ul>
+<li>Tab = dat</li>
+<li>TabUlt = dat_ult</li>
+<li>TabQQ = dat_qq20</li>
+<li>TabQQUlt = dat_qq20ult</li>
+</ul>
+<p>The first step is to create a new variable “pred_claims” to hold the predicted results.</p>
+<div id="b63e32e1-0e7f-4c3a-83ee-0982608bc121" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>dat[<span class="st">"pred_claims"</span>]<span class="op">=</span>model_NN.predict(dat)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Next define some variables to describe the data and enable you to identify what model or scenario the results are from. Here are what we have set up, of course you can vary these as you wish.</p>
+<div id="ef38da35-ad47-44d5-989b-52911cf23c46" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>dat[<span class="st">"ID"</span>]<span class="op">=</span>ID</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>dat[<span class="st">"Who"</span>]<span class="op">=</span>who</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>dat[<span class="st">"Scenario_date"</span>]<span class="op">=</span>now</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>dat[<span class="st">"Scenario1"</span>]<span class="op">=</span>S1</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>dat[<span class="st">"Scenario2"</span>]<span class="op">=</span>S2</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>dat[<span class="st">"Scenario3"</span>]<span class="op">=</span>S3</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>dat[<span class="st">"Data1"</span>]<span class="op">=</span>D1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>To create the <em>datult</em> table:</p>
+<div id="4982a875-74b7-47b8-a4e1-d3ba664bdbf4" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>dat_ult<span class="op">=</span>dat.groupby(<span class="st">"claim_no"</span>).last()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>To produce the tables for the QQ plots:</p>
+<div id="ec5e8b06-c3d3-4908-80b0-528ca64a9493" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>dat[<span class="st">"pred_claims_20cile"</span>] <span class="op">=</span> pd.qcut(dat[<span class="st">"pred_claims"</span>], <span class="dv">20</span>, labels<span class="op">=</span><span class="va">False</span>, duplicates<span class="op">=</span><span class="st">'drop'</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>dat_qq20 <span class="op">=</span> dat.groupby(<span class="st">"pred_claims_20cile"</span>).agg(<span class="st">"mean"</span>).reset_index()</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>dat_qq20ult <span class="op">=</span> dat_ult.groupby(<span class="st">"pred_claims_20cile"</span>).agg(<span class="st">"mean"</span>).reset_index()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>You can split the data by train or test dataset using the flag ‘train’ in the data. If it is set to 1 then it is the training data, if it is set to 0 then is it the test data. You could also use this flag within Tableau.</p>
+<p>To produce the <a href="#DevPeriod">occurence and development period graphs</a>:</p>
+<div id="f96af4a2-b325-41b0-932e-f4701b3daaa1" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>dat_all_occ <span class="op">=</span> dat.assign(payment_size_pred <span class="op">=</span> model_NN.predict(dat)).groupby([<span class="st">"occurrence_period"</span>]).agg({youtput: <span class="st">"mean"</span>, <span class="st">"payment_size_pred"</span>: <span class="st">"mean"</span>})</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>dat_train_occ <span class="op">=</span> dat.assign(payment_size_pred <span class="op">=</span> model_NN.predict(dat)).loc[<span class="kw">lambda</span> df: df.train_ind].groupby([<span class="st">"occurrence_period"</span>]).agg({youtput: <span class="st">"mean"</span>, <span class="st">"payment_size_pred"</span>: <span class="st">"mean"</span>})</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>dat_test_occ <span class="op">=</span> dat.assign(payment_size_pred <span class="op">=</span> model_NN.predict(dat)).loc[<span class="kw">lambda</span> df: <span class="op">~</span>df.train_ind].groupby([<span class="st">"occurrence_period"</span>]).agg({youtput: <span class="st">"mean"</span>, <span class="st">"payment_size_pred"</span>: <span class="st">"mean"</span>})</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>dat_all_dev <span class="op">=</span> dat.assign(payment_size_pred <span class="op">=</span> model_NN.predict(dat)).groupby([<span class="st">"development_period"</span>]).agg({youtput: <span class="st">"mean"</span>, <span class="st">"payment_size_pred"</span>: <span class="st">"mean"</span>})</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>dat_train_dev <span class="op">=</span> dat.assign(payment_size_pred <span class="op">=</span> model_NN.predict(dat)).loc[<span class="kw">lambda</span> df: df.train_ind].groupby([<span class="st">"development_period"</span>]).agg({youtput: <span class="st">"mean"</span>, <span class="st">"payment_size_pred"</span>: <span class="st">"mean"</span>})</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>dat_test_dev <span class="op">=</span> dat.assign(payment_size_pred <span class="op">=</span> model_NN.predict(dat)).loc[<span class="kw">lambda</span> df: <span class="op">~</span>df.train_ind].groupby([<span class="st">"development_period"</span>]).agg({youtput: <span class="st">"mean"</span>, <span class="st">"payment_size_pred"</span>: <span class="st">"mean"</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><strong>Create the datasets to be saved</strong></p>
+<p>For the first model you run, you are creating new tables. For subsequent model runs you will want to append the temporary dat tables to the previously saved Tab tables.</p>
+<p>So for the first run, create new tables and then save them:</p>
+<div id="41f76a33-1700-49eb-acec-a842d735fb02" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>Tab <span class="op">=</span> dat</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>TabUlt <span class="op">=</span> dat_ult</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>TabQQ <span class="op">=</span> dat_qq20</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>TabQQUlt <span class="op">=</span> dat_qq20ult</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>Tab.to_csv(<span class="st">"/mydirectory/Tab.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>TabUlt.to_csv(<span class="st">"/mydirectory/TabUlt.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>TabQQ.to_csv(<span class="st">"/mydirectory/TabQQ.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>TabQQUlt.to_csv(<span class="st">"/mydirectory/TabQQUlt.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>For subsequent models that you run you want to append the temporary tables to the saved tables (that are to be imported into Tableau).<br>
+To do this, tirst read in the previously saved Tab tables.<br>
+Then append the dat dataset to it.</p>
+<div id="38dd42d6-1581-48c2-82d1-3b7a6d08ddf3" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>Tab <span class="op">=</span> pd.read_csv(<span class="st">"/mydirectory/Tab.csv"</span>)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>TabUlt <span class="op">=</span> pd.read_csv(<span class="st">"/mydirectory/TabUlt.csv"</span>)</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>TabQQ <span class="op">=</span> pd.read_csv(<span class="st">"/mydirectory/TabQQ.csv"</span>)</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>TabQQUlt <span class="op">=</span> pd.read_csv(<span class="st">"/mydirectory/TabQQUlt.csv"</span>)</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>Tab <span class="op">=</span> Tab.append(dat, ignore_index<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>TabUlt <span class="op">=</span> TabUlt.append(dat_ult, ignore_index<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>TabQQ <span class="op">=</span> TabQQ.append(dat_qq20, ignore_index<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>TabQQUlt <span class="op">=</span> TabQQUlt.append(dat_qq20ult, ignore_index<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Finally, save the latest Tab tables.</p>
+<div id="62140fde-f3bc-4705-b40a-0d83dba0d0c2" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>Tab.to_csv(<span class="st">"/mydirectory/Tab.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>TabUlt.to_csv(<span class="st">"/mydirectory/TabUlt.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>TabQQ.to_csv(<span class="st">"/mydirectory/TabQQ.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>TabQQUlt.to_csv(<span class="st">"/mydirectory/TabQQUlt.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Another approach could be to save the <em>dat</em> file for every model you run (after you have added the <em>pred_claims</em> variable to store the predicted result)s, so long as you appraoriately name each individual output so you can identify them later. You could then take whichever tables you want to use at later data, process them as appropriate depending on which graphs you want, and then combine them together in a table to import into Tableau.</p>
+</section>
+</section>
+<section id="pyplot" class="level4" data-number="23.2.0.3">
+<h4 data-number="23.2.0.3" class="anchored" data-anchor-id="pyplot"><span class="header-section-number">23.2.0.3</span> Pyplot</h4>
+<p>These are arguably the simplest to produce, but are only shown in your notebook for the particular run of code that you have just done, so it is not possible to compare different model runs easily. You can however cut and paste these graphs, or save them as a file, for example to use in a Powerpoint presentation.</p>
+<p>You will need to have imported pyplot from matplotlib:</p>
+<div id="930121f9-b2d6-4d1e-98f8-815670163bec" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> matplotlib <span class="im">import</span> pyplot <span class="im">as</span> plt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>First create a new variable <em>pred_claims</em> to hold the predicted results.</p>
+<div id="23c136c4-41a2-432e-b064-edff3caf8bf7" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>dat[<span class="st">"pred_claims"</span>]<span class="op">=</span>model_NN.predict(dat)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The process (and code) is very similar as for each of the Scenario (iii) Tensorboard examples already described above, so we just show the <a href="#AvsE">AvsE</a> graph example here.</p>
+<div id="feee0ae4-c9d3-4675-af0f-ecf56d584791" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>plt.scatter(datTrain[<span class="st">"claim_size"</span>], datTrain[<span class="st">"pred_claims"</span>])</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">'Actual'</span>)</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">'Expected'</span>)</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>plt.plot([<span class="dv">0</span>,<span class="dv">2500000</span>],[<span class="dv">0</span>,<span class="dv">2500000</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>More complicated is the <a href="#DevPeriod">plots by occurrence and development period</a>:</p>
+<div id="9b15c789-b0f8-418f-b42a-2a2495dfbe8f" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co">#You could plot mean or sum, here mean is used</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> make_model_subplots(model, dat):</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>    fig, axes <span class="op">=</span> plt.subplots(<span class="dv">3</span>, <span class="dv">2</span>, sharex<span class="op">=</span><span class="st">'all'</span>, sharey<span class="op">=</span><span class="st">'all'</span>, figsize<span class="op">=</span>(<span class="dv">15</span>, <span class="dv">15</span>))</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>    (dat</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>        .assign(payment_size_pred <span class="op">=</span> model.predict(dat))</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>        .loc[<span class="kw">lambda</span> df: df.train_ind]</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>        .groupby([<span class="st">"occurrence_period"</span>])</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>        .agg({youtput: <span class="st">"mean"</span>, <span class="st">"payment_size_pred"</span>: <span class="st">"mean"</span>})</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>    ).plot(ax<span class="op">=</span>axes[<span class="dv">0</span>,<span class="dv">0</span>], logy<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">0</span>,<span class="dv">0</span>].title.set_text(<span class="st">"Train, Occur"</span>)</span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>    (dat</span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>        .assign(payment_size_pred <span class="op">=</span> model.predict(dat))</span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>        .loc[<span class="kw">lambda</span> df: df.train_ind]</span>
+<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a>        .groupby([<span class="st">"development_period"</span>])</span>
+<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a>        .agg({youtput: <span class="st">"mean"</span>, <span class="st">"payment_size_pred"</span>: <span class="st">"mean"</span>})</span>
+<span id="cb23-19"><a href="#cb23-19" aria-hidden="true" tabindex="-1"></a>    ).plot(ax<span class="op">=</span>axes[<span class="dv">0</span>,<span class="dv">1</span>], logy<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb23-20"><a href="#cb23-20" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">0</span>,<span class="dv">1</span>].title.set_text(<span class="st">"Train, Dev"</span>)</span>
+<span id="cb23-21"><a href="#cb23-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-22"><a href="#cb23-22" aria-hidden="true" tabindex="-1"></a>    (dat</span>
+<span id="cb23-23"><a href="#cb23-23" aria-hidden="true" tabindex="-1"></a>        .assign(payment_size_pred <span class="op">=</span> model.predict(dat))</span>
+<span id="cb23-24"><a href="#cb23-24" aria-hidden="true" tabindex="-1"></a>        .loc[<span class="kw">lambda</span> df: <span class="op">~</span>df.train_ind]</span>
+<span id="cb23-25"><a href="#cb23-25" aria-hidden="true" tabindex="-1"></a>        .groupby([<span class="st">"occurrence_period"</span>])</span>
+<span id="cb23-26"><a href="#cb23-26" aria-hidden="true" tabindex="-1"></a>        .agg({youtput: <span class="st">"mean"</span>, <span class="st">"payment_size_pred"</span>: <span class="st">"mean"</span>})</span>
+<span id="cb23-27"><a href="#cb23-27" aria-hidden="true" tabindex="-1"></a>    ).plot(ax<span class="op">=</span>axes[<span class="dv">1</span>,<span class="dv">0</span>], logy<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb23-28"><a href="#cb23-28" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">1</span>,<span class="dv">0</span>].title.set_text(<span class="st">"Test, Occ"</span>)</span>
+<span id="cb23-29"><a href="#cb23-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-30"><a href="#cb23-30" aria-hidden="true" tabindex="-1"></a>    (dat</span>
+<span id="cb23-31"><a href="#cb23-31" aria-hidden="true" tabindex="-1"></a>        .assign(payment_size_pred <span class="op">=</span> model.predict(dat))</span>
+<span id="cb23-32"><a href="#cb23-32" aria-hidden="true" tabindex="-1"></a>        .loc[<span class="kw">lambda</span> df: <span class="op">~</span>df.train_ind]</span>
+<span id="cb23-33"><a href="#cb23-33" aria-hidden="true" tabindex="-1"></a>        .groupby([<span class="st">"development_period"</span>])</span>
+<span id="cb23-34"><a href="#cb23-34" aria-hidden="true" tabindex="-1"></a>        .agg({youtput: <span class="st">"mean"</span>, <span class="st">"payment_size_pred"</span>: <span class="st">"mean"</span>})</span>
+<span id="cb23-35"><a href="#cb23-35" aria-hidden="true" tabindex="-1"></a>    ).plot(ax<span class="op">=</span>axes[<span class="dv">1</span>,<span class="dv">1</span>], logy<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb23-36"><a href="#cb23-36" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">1</span>,<span class="dv">1</span>].title.set_text(<span class="st">"Test, Dev"</span>)</span>
+<span id="cb23-37"><a href="#cb23-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-38"><a href="#cb23-38" aria-hidden="true" tabindex="-1"></a>    (dat</span>
+<span id="cb23-39"><a href="#cb23-39" aria-hidden="true" tabindex="-1"></a>        .assign(payment_size_pred <span class="op">=</span> model.predict(dat))</span>
+<span id="cb23-40"><a href="#cb23-40" aria-hidden="true" tabindex="-1"></a>        .groupby([<span class="st">"occurrence_period"</span>])</span>
+<span id="cb23-41"><a href="#cb23-41" aria-hidden="true" tabindex="-1"></a>        .agg({youtput: <span class="st">"mean"</span>, <span class="st">"payment_size_pred"</span>: <span class="st">"mean"</span>})</span>
+<span id="cb23-42"><a href="#cb23-42" aria-hidden="true" tabindex="-1"></a>    ).plot(ax<span class="op">=</span>axes[<span class="dv">2</span>,<span class="dv">0</span>], logy<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb23-43"><a href="#cb23-43" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">2</span>,<span class="dv">0</span>].title.set_text(<span class="st">"All, Occ"</span>)</span>
+<span id="cb23-44"><a href="#cb23-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-45"><a href="#cb23-45" aria-hidden="true" tabindex="-1"></a>    (dat</span>
+<span id="cb23-46"><a href="#cb23-46" aria-hidden="true" tabindex="-1"></a>        .assign(payment_size_pred <span class="op">=</span> model.predict(dat))</span>
+<span id="cb23-47"><a href="#cb23-47" aria-hidden="true" tabindex="-1"></a>        .groupby([<span class="st">"development_period"</span>])</span>
+<span id="cb23-48"><a href="#cb23-48" aria-hidden="true" tabindex="-1"></a>        .agg({youtput: <span class="st">"mean"</span>, <span class="st">"payment_size_pred"</span>: <span class="st">"mean"</span>})</span>
+<span id="cb23-49"><a href="#cb23-49" aria-hidden="true" tabindex="-1"></a>    ).plot(ax<span class="op">=</span>axes[<span class="dv">2</span>,<span class="dv">1</span>], logy<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb23-50"><a href="#cb23-50" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">2</span>,<span class="dv">1</span>].title.set_text(<span class="st">"All, Dev"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="07b4435d-fd9f-48d2-a086-140f81b9f461" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>make_model_subplots(model_NN, dat)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+</section>
+<section id="section2" class="level2" data-number="23.3">
+<h2 data-number="23.3" class="anchored" data-anchor-id="section2"><span class="header-section-number">23.3</span> 2. Sample specific graphs and diagnostics</h2>
+<section id="RMSE" class="level5" data-number="23.3.0.0.1">
+<h5 data-number="23.3.0.0.1" class="anchored" data-anchor-id="RMSE"><span class="header-section-number">23.3.0.0.1</span> RMSE</h5>
+<p>This plots the measure of the loss or error term as the model is fitting. Epochs are shown on the x axis, and the size of the RMSE on the x axis. You can see how the error term is reducing as the model is being fitted<br>
+<img src="Images/icnn-2026-02-diagnostics-update/RMSEGraph.png" class="img-fluid"></p>
+</section>
+<section id="Loss" class="level5" data-number="23.3.0.0.2">
+<h5 data-number="23.3.0.0.2" class="anchored" data-anchor-id="Loss"><span class="header-section-number">23.3.0.0.2</span> Loss</h5>
+<p>This is similar to the RMSE graph, but allows you to plot an alternative loss or error term instead. In this example the PyTorch MSELoss function is plotted.<br>
+<img src="Images/icnn-2026-02-diagnostics-update/LossGraph.png" class="img-fluid"></p>
+</section>
+<section id="AvsE" class="level5" data-number="23.3.0.0.3">
+<h5 data-number="23.3.0.0.3" class="anchored" data-anchor-id="AvsE"><span class="header-section-number">23.3.0.0.3</span> AvsE</h5>
+<p>Actual y value against Expected, ie the model’s predicted value</p>
+<p>We have various subsets of this graph:</p>
+<ul>
+<li><strong>All</strong> records in the model are shown, ie there will be many points for each claim at each development period<br>
+<img src="Images/icnn-2026-02-diagnostics-update/AvsEAllGraph.png" class="img-fluid"></li>
+<li><strong>Ultimate</strong> or (Ult) – where only one point is shown for each record<br>
+<img src="Images/icnn-2026-02-diagnostics-update/AvsEAllUlt.png" class="img-fluid"></li>
+</ul>
+<p>For each of these there may be subsets:</p>
+<ul>
+<li><strong>Train</strong> – just those in the training dataset</li>
+<li><strong>Test</strong> – just those in the test dataset</li>
+<li><strong>All</strong> – both training and test datasets combined</li>
+</ul>
+<p><strong>Logged values</strong> – useful as the distribution tends to be skew [example graph] with many more smaller values than larger ones, and it will let you see what is happening with the smaller values more easily. <img src="Images/icnn-2026-02-diagnostics-update/AvsEAllLogged.png" class="img-fluid"></p>
+<p>This graph shows logged values, but just for those from the train dataset and the ultimate values (ie one value for each claim) only:<br>
+<img src="Images/icnn-2026-02-diagnostics-update/AvsEUltTrainLogged.png" class="img-fluid"></p>
+<p>You can also plot graphs at different stages of the fitting process.<br>
+Here is the AvsE graph after 100 epochs:<br>
+<img src="Images/icnn-2026-02-diagnostics-update/AvsE100Graph.png" class="img-fluid"></p>
+<p>And here after 300 epochs:<br>
+<img src="Images/icnn-2026-02-diagnostics-update/AvsE300Graph.png" class="img-fluid"><br>
+In our example you can look at the development of the AvsE graph in Tensorboard dynamically at each 100th epoch.</p>
+</section>
+<section id="QQPlot" class="level5" data-number="23.3.0.0.4">
+<h5 data-number="23.3.0.0.4" class="anchored" data-anchor-id="QQPlot"><span class="header-section-number">23.3.0.0.4</span> QQ plot</h5>
+<p>A qq or quantile-quantile plot is a measure of the goodness of fit of a model. It orders the actual y values into (in this example) 5% quantiles. It then does the same for the expected, or predicted, values from the model and plots them on a graph. The closer the points are to the straight line the better the fit is. Here there are 20 points plotted as the data was split into 5% bands.<br>
+<img src="Images/icnn-2026-02-diagnostics-update/QQPlot.png" class="img-fluid"></p>
+<p>Various subsets of this graph may be produced:</p>
+<ul>
+<li>Train – just those in the training dataset</li>
+<li>Test – just those in the test dataset</li>
+<li>All – both training and test datasets combined</li>
+</ul>
+</section>
+<section id="DevPeriod" class="level5" data-number="23.3.0.0.5">
+<h5 data-number="23.3.0.0.5" class="anchored" data-anchor-id="DevPeriod"><span class="header-section-number">23.3.0.0.5</span> Graphs by occurrence period and development period</h5>
+<p>Each row of graphs shows a different dataset; train, test and all (or both combined)</p>
+<p>The left hand column of graphs shows a plot of the total actual and expected y variates (here the ultimate claim size) against occurence period. The blue line is actual values and the orange line expected.</p>
+<p>The right hand column of graphs is the same but shows the plot against development period (rather than occurrence period).<br>
+<img src="Images/icnn-2026-02-diagnostics-update/DevGraphs.png" class="img-fluid"></p>
+</section>
+</section>
+<section id="XAI" class="level2" data-number="23.4">
+<h2 data-number="23.4" class="anchored" data-anchor-id="XAI"><span class="header-section-number">23.4</span> 3. XAI - Explainable AI Examples</h2>
+<section id="shap-shapley-additive-explanations" class="level4" data-number="23.4.0.1">
+<h4 data-number="23.4.0.1" class="anchored" data-anchor-id="shap-shapley-additive-explanations"><span class="header-section-number">23.4.0.1</span> SHAP (SHapley Additive Explanations)</h4>
+<p>A SHAP (SHapley Additive exPlanations) value represents the contribution of a single feature (characteristic) to a machine learning model’s prediction.</p>
+<p>In other words, a SHAP value explains why the model made a certain prediction by showing the importance of each variable in the final outcome. If you are comparing two models, SHAP values allow you to see which features are more important for each model and whether the two models rely on similar variables for their predictions.</p>
+<p>The calculation of the Shapley value originates from cooperative game theory and fairly distributes the ‘total gain’ (the model’s prediction) among all the ‘players’ (the features). This is achieved by calculating the marginal contribution of each feature across all possible combinations (or ‘coalitions’) of features, and then averaging them to ensure the attribution is equitable. Mathematically, the sum of all SHAP values for a given prediction equals the difference between the model’s actual prediction and the expected base value of the model.</p>
+<p>For additional details, we refer to the paper: <a href="https://arxiv.org/abs/1705.07874">A Unified Approach to Interpreting Model Predictions” by Scott Lundberg, Su-In Lee</a></p>
+<div id="e58668ec" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Lista features originale:"</span>, list_of_features)</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>model_NN.predict(dat)</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>:</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>    feature_names <span class="op">=</span> model_NN[<span class="st">"keep"</span>].list_of_features</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"Features da ColumnKeeper:"</span>, feature_names)</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> <span class="pp">AttributeError</span>:</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>        feature_names <span class="op">=</span> model_NN[<span class="st">"keep"</span>].get_feature_names_out()</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">"Features da get_feature_names_out():"</span>, feature_names)</span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span>:</span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>        feature_names <span class="op">=</span> list_of_features </span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">"Features original list:"</span>, feature_names)</span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-17"><a href="#cb25-17" aria-hidden="true" tabindex="-1"></a><span class="co"># data preparation</span></span>
+<span id="cb25-18"><a href="#cb25-18" aria-hidden="true" tabindex="-1"></a>best_nn_model <span class="op">=</span> model_NN[<span class="st">"model"</span>]</span>
+<span id="cb25-19"><a href="#cb25-19" aria-hidden="true" tabindex="-1"></a>X_processed <span class="op">=</span> model_NN[<span class="st">"zero_to_one"</span>].transform(</span>
+<span id="cb25-20"><a href="#cb25-20" aria-hidden="true" tabindex="-1"></a>    model_NN[<span class="st">"keep"</span>].transform(dat.loc[dat.train_ind <span class="op">==</span> <span class="dv">0</span>])</span>
+<span id="cb25-21"><a href="#cb25-21" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb25-22"><a href="#cb25-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-23"><a href="#cb25-23" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="bu">hasattr</span>(X_processed, <span class="st">'values'</span>):</span>
+<span id="cb25-24"><a href="#cb25-24" aria-hidden="true" tabindex="-1"></a>    X_processed <span class="op">=</span> X_processed.values</span>
+<span id="cb25-25"><a href="#cb25-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-26"><a href="#cb25-26" aria-hidden="true" tabindex="-1"></a><span class="co"># check on dimensions</span></span>
+<span id="cb25-27"><a href="#cb25-27" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="bu">len</span>(feature_names) <span class="op">!=</span> X_processed.shape[<span class="dv">1</span>]:</span>
+<span id="cb25-28"><a href="#cb25-28" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Attention: </span><span class="sc">{</span><span class="bu">len</span>(feature_names)<span class="sc">}</span><span class="ss"> features names but </span><span class="sc">{</span>X_processed<span class="sc">.</span>shape[<span class="dv">1</span>]<span class="sc">}</span><span class="ss"> columns!"</span>)</span>
+<span id="cb25-29"><a href="#cb25-29" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb25-30"><a href="#cb25-30" aria-hidden="true" tabindex="-1"></a>    feature_names <span class="op">=</span> feature_names[:X_processed.shape[<span class="dv">1</span>]]</span>
+<span id="cb25-31"><a href="#cb25-31" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"Feature names:"</span>, feature_names)</span>
+<span id="cb25-32"><a href="#cb25-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-33"><a href="#cb25-33" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> predict_fn(X):</span>
+<span id="cb25-34"><a href="#cb25-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">hasattr</span>(X, <span class="st">'values'</span>):</span>
+<span id="cb25-35"><a href="#cb25-35" aria-hidden="true" tabindex="-1"></a>        X <span class="op">=</span> X.values</span>
+<span id="cb25-36"><a href="#cb25-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">len</span>(X.shape) <span class="op">==</span> <span class="dv">1</span>:</span>
+<span id="cb25-37"><a href="#cb25-37" aria-hidden="true" tabindex="-1"></a>        X <span class="op">=</span> X.reshape(<span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>)</span>
+<span id="cb25-38"><a href="#cb25-38" aria-hidden="true" tabindex="-1"></a>       <span class="cf">return</span> np.log1p(best_nn_model.predict(X))</span>
+<span id="cb25-39"><a href="#cb25-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-40"><a href="#cb25-40" aria-hidden="true" tabindex="-1"></a><span class="co"># SHAP</span></span>
+<span id="cb25-41"><a href="#cb25-41" aria-hidden="true" tabindex="-1"></a>explainer <span class="op">=</span> shap.KernelExplainer(predict_fn, X_processed[:<span class="dv">100</span>])</span>
+<span id="cb25-42"><a href="#cb25-42" aria-hidden="true" tabindex="-1"></a>shap_values <span class="op">=</span> explainer.shap_values(X_processed[:<span class="dv">1000</span>])</span>
+<span id="cb25-43"><a href="#cb25-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-44"><a href="#cb25-44" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"=== SHAP ANALYSIS ==="</span>)</span>
+<span id="cb25-45"><a href="#cb25-45" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Observation Number: </span><span class="sc">{</span><span class="bu">len</span>(shap_values)<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb25-46"><a href="#cb25-46" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Features Number: </span><span class="sc">{</span><span class="bu">len</span>(feature_names)<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb25-47"><a href="#cb25-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-48"><a href="#cb25-48" aria-hidden="true" tabindex="-1"></a><span class="co"># Feature importance </span></span>
+<span id="cb25-49"><a href="#cb25-49" aria-hidden="true" tabindex="-1"></a>shap_df <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb25-50"><a href="#cb25-50" aria-hidden="true" tabindex="-1"></a>    <span class="st">'feature'</span>: feature_names,</span>
+<span id="cb25-51"><a href="#cb25-51" aria-hidden="true" tabindex="-1"></a>    <span class="st">'importance'</span>: np.<span class="bu">abs</span>(shap_values).mean(axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb25-52"><a href="#cb25-52" aria-hidden="true" tabindex="-1"></a>}).sort_values(<span class="st">'importance'</span>, ascending<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb25-53"><a href="#cb25-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-54"><a href="#cb25-54" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">TOP 10 FEATURES:"</span>)</span>
+<span id="cb25-55"><a href="#cb25-55" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(shap_df.head(<span class="dv">10</span>))</span>
+<span id="cb25-56"><a href="#cb25-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-57"><a href="#cb25-57" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot </span></span>
+<span id="cb25-58"><a href="#cb25-58" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">14</span>, <span class="dv">10</span>))</span>
+<span id="cb25-59"><a href="#cb25-59" aria-hidden="true" tabindex="-1"></a>shap.summary_plot(shap_values, X_processed[:<span class="dv">1000</span>], </span>
+<span id="cb25-60"><a href="#cb25-60" aria-hidden="true" tabindex="-1"></a>                 feature_names<span class="op">=</span>feature_names, show<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb25-61"><a href="#cb25-61" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">'SHAP Feature Importance - Neural Network'</span>, fontsize<span class="op">=</span><span class="dv">16</span>)</span>
+<span id="cb25-62"><a href="#cb25-62" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb25-63"><a href="#cb25-63" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb25-64"><a href="#cb25-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-65"><a href="#cb25-65" aria-hidden="true" tabindex="-1"></a><span class="co"># Bar plot</span></span>
+<span id="cb25-66"><a href="#cb25-66" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="dv">8</span>))</span>
+<span id="cb25-67"><a href="#cb25-67" aria-hidden="true" tabindex="-1"></a>shap.summary_plot(shap_values, X_processed[:<span class="dv">1000</span>], </span>
+<span id="cb25-68"><a href="#cb25-68" aria-hidden="true" tabindex="-1"></a>                 feature_names<span class="op">=</span>feature_names, plot_type<span class="op">=</span><span class="st">"bar"</span>, show<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb25-69"><a href="#cb25-69" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">'SHAP Feature Importance (Bar Plot)'</span>, fontsize<span class="op">=</span><span class="dv">16</span>)</span>
+<span id="cb25-70"><a href="#cb25-70" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">'mean(|SHAP value|) average impact on model output magnitude'</span>)</span>
+<span id="cb25-71"><a href="#cb25-71" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb25-72"><a href="#cb25-72" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><img src="Images/icnn-2026-02-diagnostics-update/SHAP1.png" class="img-fluid"> <img src="Images/icnn-2026-02-diagnostics-update/SHAP2.png" class="img-fluid"></p>
+<p>Below a short description of the two plots is given:</p>
+<p><strong>SHAP Feature Importance - Neural Network</strong></p>
+<ul>
+<li><strong>log1_paid_cumulative</strong>: <strong>High</strong> values (<strong>red dots</strong>) of this feature drive the model’s prediction <strong>strongly positive</strong> (to the right of the central axis), indicating a significant increase in the predicted output. Low values have a weaker, but mostly negative, impact.</li>
+<li><strong>max_paid_dev_factor</strong>: <strong>High</strong> values (<strong>red dots</strong>) push the output in a <strong>negative</strong> direction (to the left of the central axis), whereas <strong>low</strong> values (<strong>blue dots</strong>) tend to push the output positively. This feature shows an interesting inverse correlation with the output compared to the top feature.</li>
+</ul>
+<p><strong>SHAP Feature Importance (Bar Plot)</strong></p>
+<ul>
+<li><strong>log1_paid_cumulative</strong>: This is clearly the <strong>most globally important feature</strong>, with an <strong>average absolute impact</strong> on the model’s output higher than any other variable.</li>
+<li><strong>max_paid_dev_factor</strong>: It is the <strong>second most relevant feature</strong> in terms of <strong>average absolute impact</strong>, confirming that, along with the first, it constitutes the core set of variables driving the model’s decisions.</li>
+</ul>
+<p>An updated notebook with the SHAP code may be downloaded <a href="_DiagnosticCode_SHAP.ipynb">here</a>.</p>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../NeuralNetworks/nn_explainer.html" class="pagination-link" aria-label="How to run a basic neural network in Python: code explainer">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">How to run a basic neural network in Python: code explainer</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../NeuralNetworks/nn_hyperparameters.html" class="pagination-link" aria-label="Neural Network Hyperparameters">
+        <span class="nav-page-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Neural Network Hyperparameters</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

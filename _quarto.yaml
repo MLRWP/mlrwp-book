@@ -12,8 +12,6 @@ book:
     - index.qmd
     - intro.qmd
 
-    # workstreams
-    # foundations
     - part: Foundations/foundations.qmd
       chapters:
         - Foundations/01_getting_started.qmd
@@ -21,55 +19,58 @@ book:
         - Foundations/03_top_ten_r_packages.qmd
         - Foundations/04_a_tidyverse.qmd
         - Foundations/04_b_datatable.qmd
+
+    - part: Foundations/foundations_methods.qmd
+      chapters:
         - Foundations/05_a_glms_r.qmd
-        # # - Foundations/05_b_glms_python.qmd
+        - Foundations/05_b_glms_python.qmd
         - Foundations/06_lasso.qmd
         - Foundations/07_mlr3example.qmd
+        - Foundations/scikit_example.qmd
         - Foundations/08_intro_glm_gam_xgboost.qmd
+        - Foundations/ml_journey.qmd
 
-    # data
     - part: Data/data.qmd
       chapters:
         - Data/simulationmachine.qmd
         - Data/splice.qmd
 
-    # Literature review
     - part: Literature/literature.qmd
       chapters:
-        - Literature/baudry.qmd
+        # - Literature/baudry.qmd   # not re-run yet: waiting on a decision
         - Literature/history_nn_papers.qmd
         - Literature/al_mudafer.qmd
 
-    # Research
     - part: Research/research.qmd
       chapters:
         - Research/giro-2021-questions.qmd
-        - Research/giro-2021-diagnostics.qmd
-        - Research/chainladder_to_individual_mdn.qmd
+        - Research/model_error.qmd
 
-    # Practical considerations
-    - part: Practical/practical.qmd
+    - part: NeuralNetworks/neural_networks.qmd
       chapters:
-        - Practical/time_resource.qmd
+        - Research/chainladder_to_individual_mdn.ipynb
+        - NeuralNetworks/nn_framework.qmd
+        - NeuralNetworks/nn_explainer.ipynb
+        - NeuralNetworks/nn_diagnostics.ipynb
+        - NeuralNetworks/nn_hyperparameters.ipynb
+        - NeuralNetworks/nn_data_structures.ipynb
+        - NeuralNetworks/nn_vs_gbm.qmd
 
-
-      # Practical considerations
-    - part: Survey/survey.qmd
+    - part: Practical/practical.qmd
       chapters:
         - Survey/surveys2020.qmd
         - Survey/surveyitaly.qmd
+        - Practical/time_resource.qmd
+        - Practical/nfu_mutual.qmd
 
-
-    # concluding material
     - summary.qmd
-    # - references.qmd
 
-# bibliography: references.bib
-
-freeze: true
+# Re-run code only when a chapter's source changes. Results are stored in _freeze/,
+# which is committed, so the book can be rendered without running any code.
+execute:
+  freeze: auto
 
 format:
   html:
     theme: cosmo
-
-# embed-resources: true   # trning this on makes the files massive so dn't do it.
+    css: downloadthis.css

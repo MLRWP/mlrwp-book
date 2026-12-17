@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>26&nbsp; A Neural Network vs a Gradient Boosting Machines in Reserving - on a SPLICE dataset – Machine Learning in Non-Life Reserving</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../Practical/practical.html" rel="next">
+<link href="../NeuralNetworks/nn_data_structures.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-01a495efc5497ac6e3f5457e7ed18e65.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../downloadthis.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../NeuralNetworks/neural_networks.html">Research: neural networks on individual claims</a></li><li class="breadcrumb-item"><a href="../NeuralNetworks/nn_vs_gbm.html"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">A Neural Network vs a Gradient Boosting Machines in Reserving - on a SPLICE dataset</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Machine Learning in Non-Life Reserving</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Foundations/foundations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Foundations</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true" aria-label="Toggle section: Foundations">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/01_getting_started.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Getting started</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/02_intro_to_r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Introduction to R</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/03_top_ten_r_packages.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">My Top 10 R Packages for Data Analysis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/04_a_tidyverse.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">The tidyverse for actuaries</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/04_b_datatable.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">R’s data.table - a useful package for actuaries</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Foundations/foundations_methods.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Foundations: methods</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true" aria-label="Toggle section: Foundations: methods">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/05_a_glms_r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Reserving with GLMs in R</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/05_b_glms_python.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Reserving with GLMs in Python</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/06_lasso.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Self-assembling claim reserving models using the LASSO</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/07_mlr3example.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">ML modelling on triangles - a worked example</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/scikit_example.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">ML modelling on triangles - a Python example</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/08_intro_glm_gam_xgboost.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Getting to grips with GLM, GAM and XGBoost</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/ml_journey.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">My Machine Learning in Reserving Journey</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Data/data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Data</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true" aria-label="Toggle section: Data">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Data/simulationmachine.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">simulationmachine engine for simulating data</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Data/splice.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">SynthETIC and SPLICE</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Literature/literature.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Literature review</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true" aria-label="Toggle section: Literature review">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Literature/history_nn_papers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">A brief history of papers looking at using neural networks in reserving</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Literature/al_mudafer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Probabilistic Forecasting with Neural Networks Applied to Loss Reserving</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Research/research.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Research</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true" aria-label="Toggle section: Research">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Research/giro-2021-questions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Reserving on triangles: questions and diagnostics from GIRO 2021</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Research/model_error.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Measuring loss reserving uncertainty with machine learning models</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../NeuralNetworks/neural_networks.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Research: neural networks on individual claims</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true" aria-label="Toggle section: Research: neural networks on individual claims">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Research/chainladder_to_individual_mdn.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">From Chain Ladder to Individual Mixture Density Networks on SPLICE Data</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../NeuralNetworks/nn_framework.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Neural networks on individual claims: introduction and framework</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../NeuralNetworks/nn_explainer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">How to run a basic neural network in Python: code explainer</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../NeuralNetworks/nn_diagnostics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Neural Network Diagnostics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../NeuralNetworks/nn_hyperparameters.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Neural Network Hyperparameters</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../NeuralNetworks/nn_data_structures.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Data Structures: Initial Findings</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../NeuralNetworks/nn_vs_gbm.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">A Neural Network vs a Gradient Boosting Machines in Reserving - on a SPLICE dataset</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Practical/practical.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Practical Considerations</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true" aria-label="Toggle section: Practical Considerations">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Survey/surveys2020.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">2020 surveys of the use of ML in reserving</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Survey/surveyitaly.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Survey of the 2023 Italian Market</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Practical/time_resource.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Practical Considerations: Time &amp; Resource Limitations</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Practical/nfu_mutual.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">How One Company is Empowering its Reserving Actuaries to Learn Machine Learning</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../summary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Summary</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction"><span class="header-section-number">26.1</span> Introduction</a></li>
+  <li><a href="#summary-of-findings" id="toc-summary-of-findings" class="nav-link" data-scroll-target="#summary-of-findings"><span class="header-section-number">26.2</span> Summary of Findings</a></li>
+  <li><a href="#the-dataset" id="toc-the-dataset" class="nav-link" data-scroll-target="#the-dataset"><span class="header-section-number">26.3</span> The Dataset</a></li>
+  <li><a href="#testtrain-splits" id="toc-testtrain-splits" class="nav-link" data-scroll-target="#testtrain-splits"><span class="header-section-number">26.4</span> Test/Train Splits</a>
+  <ul class="collapse">
+  <li><a href="#data-augmentation-strategy---backdating" id="toc-data-augmentation-strategy---backdating" class="nav-link" data-scroll-target="#data-augmentation-strategy---backdating"><span class="header-section-number">26.4.1</span> Data Augmentation Strategy - Backdating</a></li>
+  </ul></li>
+  <li><a href="#models" id="toc-models" class="nav-link" data-scroll-target="#models"><span class="header-section-number">26.5</span> Models</a>
+  <ul class="collapse">
+  <li><a href="#feed-forward-neural-network-ffnn" id="toc-feed-forward-neural-network-ffnn" class="nav-link" data-scroll-target="#feed-forward-neural-network-ffnn"><span class="header-section-number">26.5.1</span> Feed-Forward Neural Network (FFNN)</a></li>
+  <li><a href="#gradient-boosting-machine-gbm" id="toc-gradient-boosting-machine-gbm" class="nav-link" data-scroll-target="#gradient-boosting-machine-gbm"><span class="header-section-number">26.5.2</span> Gradient Boosting Machine (GBM)</a></li>
+  <li><a href="#key-differences-in-strategy" id="toc-key-differences-in-strategy" class="nav-link" data-scroll-target="#key-differences-in-strategy"><span class="header-section-number">26.5.3</span> Key Differences in Strategy</a></li>
+  </ul></li>
+  <li><a href="#findings" id="toc-findings" class="nav-link" data-scroll-target="#findings"><span class="header-section-number">26.6</span> ## Findings</a>
+  <ul class="collapse">
+  <li><a href="#comparative-model-performance" id="toc-comparative-model-performance" class="nav-link" data-scroll-target="#comparative-model-performance"><span class="header-section-number">26.6.1</span> Comparative Model Performance</a></li>
+  <li><a href="#analysis-of-test-dataset-quantile-based-ave-plots" id="toc-analysis-of-test-dataset-quantile-based-ave-plots" class="nav-link" data-scroll-target="#analysis-of-test-dataset-quantile-based-ave-plots"><span class="header-section-number">26.6.2</span> Analysis of Test Dataset: Quantile-based AvE Plots</a></li>
+  <li><a href="#feature-importance-shap-analysis" id="toc-feature-importance-shap-analysis" class="nav-link" data-scroll-target="#feature-importance-shap-analysis"><span class="header-section-number">26.6.3</span> Feature Importance: SHAP Analysis</a></li>
+  <li><a href="#sensitivity-analysis-alternative-training-strategies" id="toc-sensitivity-analysis-alternative-training-strategies" class="nav-link" data-scroll-target="#sensitivity-analysis-alternative-training-strategies"><span class="header-section-number">26.6.4</span> Sensitivity Analysis: Alternative Training Strategies</a></li>
+  </ul></li>
+  <li><a href="#conclusions" id="toc-conclusions" class="nav-link" data-scroll-target="#conclusions"><span class="header-section-number">26.7</span> Conclusions</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../NeuralNetworks/neural_networks.html">Research: neural networks on individual claims</a></li><li class="breadcrumb-item"><a href="../NeuralNetworks/nn_vs_gbm.html"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">A Neural Network vs a Gradient Boosting Machines in Reserving - on a SPLICE dataset</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-nn-vs-gbm" class="quarto-section-identifier"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">A Neural Network vs a Gradient Boosting Machines in Reserving - on a SPLICE dataset</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><em>This <a href="https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/research/20261115-gbm-vs-nn/">article</a> was written by Davide Ruffini and originally published on 16 November 2026.</em></p>
+<section id="introduction" class="level2" data-number="26.1">
+<h2 data-number="26.1" class="anchored" data-anchor-id="introduction"><span class="header-section-number">26.1</span> Introduction</h2>
+<p>This analysis compares the predictive power of a Feed-Forward Neural Network and a Gradient Boosting Machine against the industry-standard Chain Ladder model. The core of this work is to showcase how these modern algorithms can offer improvements in performance and to provide a clear understanding of their mechanics, thereby encouraging their wider adoption in actuarial science.</p>
+<p>This work is based on the Neural Network and GBM models as set out in our <a href="../Research/chainladder_to_individual_mdn.html">previous blog by Jacky Poon</a>, with sincere appreciation to <a href="https://institute-and-faculty-of-actuaries.github.io/mlr-blog/authors/ncarpenter/">Nigel Carpenter</a> for reviewing this post.</p>
+<p>The code for this analysis is available in the <a href="_NNvsGBM.ipynb">Jupyter Notebook</a> and can be run in a local environment or on Google Colab. The notebook contains all the necessary steps to replicate the results, including data preprocessing, model training, and evaluation.</p>
+</section>
+<section id="summary-of-findings" class="level2" data-number="26.2">
+<h2 data-number="26.2" class="anchored" data-anchor-id="summary-of-findings"><span class="header-section-number">26.2</span> Summary of Findings</h2>
+<p>The empirical results of this comparative study indicate that the Feed-Forward Neural Network (FFNN) and the Gradient Boosting Machine (GBM) outperform the traditional Chain Ladder (CL) method. This superiority is particularly evident in higher, more recent, occurrence periods, where the CL method suffers from increased estimation error due to the inherent scarcity of mature data.</p>
+<p>Specifically, the Feed-Forward Neural Network achieves better performance than the Gradient Boosting Machine, yielding smoother predictions, whereas the GBM output is more discontinuous due to its stepwise optimization.</p>
+<p>Throughout the exercise, both algorithms were tested using various preprocessing techniques to explore how data structures influence their behavior. These tests revealed that data preparation significantly affects each model’s performance in distinct ways, reflecting their underlying learning mechanisms.</p>
+</section>
+<section id="the-dataset" class="level2" data-number="26.3">
+<h2 data-number="26.3" class="anchored" data-anchor-id="the-dataset"><span class="header-section-number">26.3</span> The Dataset</h2>
+<hr>
+<p>The dataset used is SPLICE (Synthetic Paid Loss and Incurred Cost Experience), which is based on the R data simulation package SynthETIC (<a href="https://cran.rstudio.com/web/packages/SynthETIC/index.html">Synthetic</a>). An introduction to the package can be found here (<a href="../Data/splice.html#sec-synthetic">SynthETIC intro</a>).</p>
+<p>The analysis is conducted using the Splice 5 dataset, which is specifically characterized by long-tailed claims and highly volatile development patterns. Unlike simpler datasets, this version provides a more granular view of the claims process, featuring a dedicated record for every transaction across each development period. This level of detail, combined with the inherent instability of the claims’ evolution, presents a challenging benchmark for testing the predictive capabilities of both the FFNN and the GBM.</p>
+<p>In terms of feature richness, the SPLICE dataset is relatively parsimonious, relying primarily on a combination of temporal indicators and monetary amounts. The input space is essentially defined by date-based features and historical payment information, requiring the models to extract meaningful patterns from a limited set of predictors. The table below provides a detailed breakdown of the variables utilized in the final model training:</p>
+<p><strong>Variables</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variables included</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">notidel</td>
+<td style="text-align: left;">Reporting delay from occurrence</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">occurrence_time</td>
+<td style="text-align: left;">Time of accident</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">development_period</td>
+<td style="text-align: left;">Time of payment from occurrence</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">payment_period</td>
+<td style="text-align: left;">Absolute time period of the transaction</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">has_payment_to_prior_period</td>
+<td style="text-align: left;">Binary indicator of payments made prior to the current period</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">log1_payment_to_prior_period</td>
+<td style="text-align: left;">Natural logarithm of (1 + cumulative payments) up to the prior period</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">payment_count_to_prior_period</td>
+<td style="text-align: left;">Total count of payment transactions up to the prior period</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">transaction_count_to_prior_period</td>
+<td style="text-align: left;">Total count of all transactions up to the prior period</td>
+</tr>
+</tbody>
+</table>
+<p>While features related to outstanding claims were initially considered, they were ultimately excluded to maintain consistency with previous analyses in this series. The underlying rationale is that outstanding-based features are heavily influenced by a company’s specific claims-handling procedures and internal valuation policies. Including them could yield results that are difficult to generalize or potentially inconsistent when applied to different real-world operational frameworks.</p>
+</section>
+<section id="testtrain-splits" class="level2" data-number="26.4">
+<h2 data-number="26.4" class="anchored" data-anchor-id="testtrain-splits"><span class="header-section-number">26.4</span> Test/Train Splits</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 8%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td>A fundamental challenge in actuarial modeling is ensuring that a model’s predictive power is evaluated under conditions that mimic real-world forecasting. Unlike standard machine learning tasks where data points are often treated as independent, insurance claims development is inherently chronological. To maintain the integrity of this exercise, our splitting strategy focuses on the following pillars:</td>
+</tr>
+<tr class="even">
+<td><strong>Time-based Cutoff</strong> The primary objective of this split is to prevent “look-ahead bias” — the accidental use of future information to predict past events. By partitioning the data based on the <code>payment_period</code>, we simulate a true valuation date. All transactions occurring after this cutoff are withheld during the training phase, forcing the models to project future developments using only the information that would have been available to an actuary at that specific point in time.</td>
+</tr>
+<tr class="odd">
+<td><strong>Rolling Origin Cross-validation</strong> To improve our trained models effectiveness at predicting future time periods we implemented a rolling origin cross-validation strategy via a custom <code>RollinOriginSplit</code> function. This function partitions the data into train and evaluation folds where the train partition data will always be from time periods that precede the evaluation data. This ensures we assess the training performance of the FFNN and GBM across future temporal segments, thereby selecting hyperparameters that are tuned for generalizability across future time periods rather than simply optimizing for historic trends.</td>
+</tr>
+<tr class="even">
+<td>The following table summarizes the implementation details of these methods:</td>
+</tr>
+</tbody>
+</table>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Split Method</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Time-based Cutoff</strong></td>
+<td style="text-align: left;">Data is partitioned based on the <code>payment_period</code>. Transactions up to the <strong>cutoff</strong> are used for training.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Cross-validation</strong></td>
+<td style="text-align: left;">A <code>RollingOriginSplit</code> function is defined and used for cross validation in model training.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<section id="data-augmentation-strategy---backdating" class="level3" data-number="26.4.1">
+<h3 data-number="26.4.1" class="anchored" data-anchor-id="data-augmentation-strategy---backdating"><span class="header-section-number">26.4.1</span> Data Augmentation Strategy - Backdating</h3>
+<p>Traditional reserving approaches typically involve a recursive prediction loop. This arises because in the training data the response at time t is structured to be a function of variates up to time t-1, ie it is a one-step ahead prediction process.</p>
+<p>We make use of backdating, an approach that augments the training and test data so that the resulting model can predict ahead across the full range of steps required. The model can be trained in a single training pass and the predictions made for all future steps in a single prediction pass. This approach was first introduced in the paper by Maximilien Baudry “Non-parametric individual claim reserving in insurance” which we covered in our <a href="../Literature/baudry.qmd">2020 blog post series</a>. Our implementation of backdating is an enhanced version developed by Jacky Poon and used in our <a href="../Research/chainladder_to_individual_mdn.html">2023 blog post</a>.</p>
+<section id="generating-historical-snapshots" class="level4" data-number="26.4.1.1">
+<h4 data-number="26.4.1.1" class="anchored" data-anchor-id="generating-historical-snapshots"><span class="header-section-number">26.4.1.1</span> Generating Historical Snapshots</h4>
+<ul>
+<li><strong>Backdating</strong> consists of generating multiple versions of the historic claim training data, each simulating a different historical “as-of” date. By providing these varied temporal snapshots, we enable the model to predict forward across the full range of future steps.</li>
+<li><strong>Temporal Shifting</strong>: The <code>development_period</code> is adjusted by the <code>backdate_periods</code> factor, effectively “sliding” the claim’s history to create new training samples.</li>
+<li><strong>Data Enrichment</strong>: This allows the model to “see” the same claim at different stages of its life cycle, significantly increasing the diversity of the training signals.</li>
+</ul>
+<p>The backdating approach is illustrated in an animation taken from the notebook referenced in our <a href="../Literature/baudry.qmd">2020 blog post</a></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Images/20261115-gbm-vs-nn/backdating.gif" class="img-fluid figure-img"></p>
+<figcaption>Backdating animation</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Augmentation Feature</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>backdate_periods</strong></td>
+<td style="text-align: left;">Number of periods to shift back the “as-at” date for simulation.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>data_as_at_dev_period</strong></td>
+<td style="text-align: left;">Adjusted development period used as the model’s reference point.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>payment_period_as_at</strong></td>
+<td style="text-align: left;">Original payment period, preserved to link back to actual transaction time.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="dataset-construction-and-sampling" class="level4" data-number="26.4.1.2">
+<h4 data-number="26.4.1.2" class="anchored" data-anchor-id="dataset-construction-and-sampling"><span class="header-section-number">26.4.1.2</span> Dataset Construction and Sampling</h4>
+<p>While backdating simplifies the training and prediction process it introduces a bias in the training data which, due to backdating augmentation, will contain more observations from older occurrence periods. It also significantly increases the volume of training data which can adversely affect model training times. To handle the increase in data volumes and the bias to older occurrence periods, we have used a <strong>dynamic sampling strategy</strong> during training instead of feeding the full dataset in all at once.</p>
+<p>We implemented this dynamic logic through a custom function called <code>claim_sampler</code>, which introduces a stochastic element into the FFNN model workflow. For any given epoch or batch, it samples a single historical snapshot for each unique <code>(claim_no, development_period)</code> pair. This both reduces the size of the training dataset and reduces the bias from older occurrence periods. We used this logic exclusively for the Neural Network when training on the <code>nn_train_full</code> dataset, giving the model a fresh “perspective” on each claim’s history with every pass. This sampling approach doesn’t fit with the Gradient Boosting workflow, so we achieved a similar effect for the GBM using a weighting scheme. That way, despite their structural differences, both models digest an equivalent distribution of information, keeping our benchmark comparison fair and rigorous.</p>
+<p>This setup continually exposes the model to varied temporal angles across epochs, making it much better at generalizing from incomplete data. At the same time, dynamic sampling keeps computational costs down and stops the model from overfitting to static snapshots while still squeezing value out of the full augmented dataset.</p>
+<p>To benchmark how data layout influences overall performance, we built a control dataset (<code>nn_train</code>) that skips dynamic sampling entirely. Instead, it relies on a representative sampling method, picking exactly <strong>one record</strong> per <code>claim_no</code> and <code>development_period</code> pair. This delivers a clean, balanced look across the entire claim lifecycle, letting us test how both models adapt to a traditional static dataset versus a more dynamic setup.</p>
+<p>Finally, we added a dedicated feature for “backdated” periods to help the algorithms separate and process historical records correctly. Giving the models this explicit temporal context ensures they accurately map the timeline between transaction dates and the original claim events.</p>
+</section>
+</section>
+</section>
+<section id="models" class="level2" data-number="26.5">
+<h2 data-number="26.5" class="anchored" data-anchor-id="models"><span class="header-section-number">26.5</span> Models</h2>
+<p>In this study, we evaluate and compare different modeling architectures to project claim payments. The primary focus is on a customized Feed-Forward Neural Network (FFNN) designed to handle the specific distribution of insurance losses and the “long-tail” nature of the SPLICE 5 dataset.</p>
+<section id="feed-forward-neural-network-ffnn" class="level3" data-number="26.5.1">
+<h3 data-number="26.5.1" class="anchored" data-anchor-id="feed-forward-neural-network-ffnn"><span class="header-section-number">26.5.1</span> Feed-Forward Neural Network (FFNN)</h3>
+<p>The FFNN is implemented as a regression model with a single hidden layer, specifically tuned to emulate the behavior of a Generalized Linear Model (GLM) with a log-link function, while allowing for non-linear interactions through its architecture.</p>
+<section id="architecture-hyperparameters" class="level4" data-number="26.5.1.1">
+<h4 data-number="26.5.1.1" class="anchored" data-anchor-id="architecture-hyperparameters"><span class="header-section-number">26.5.1.1</span> Architecture &amp; Hyperparameters</h4>
+<p>To build an effective predictive engine, we must consider how the data is transformed at each stage of the network. The process begins at the <strong>Input Layer</strong>, where we address the model’s sensitivity to data magnitudes. By applying a <code>MinMaxScaler</code>, we normalize all features into a [0, 1] range; this ensures that no single variable dominates the learning process simply because of its scale, allowing for more stable and uniform gradient updates.</p>
+<p>Once the data is normalized, it passes into the <strong>Hidden Layer</strong>. This is the core of the architecture where the “learning” of non-linear patterns happens. By employing a dense layer with a ReLU activation, the network is able to identify complex interactions between the claim features—such as the relationship between reporting delays and payment volatility—that traditional linear frameworks might overlook. To ensure that this learning remains robust, we integrate <strong>Regularization</strong> techniques like Dropout and Batch Normalization, which stabilize the optimization landscape and prevent the model from overfitting on noisy insurance data.</p>
+<p>We have utilized a <strong>Poisson Loss</strong> function in the model training process. A <strong>Tweedie Loss</strong> function would better reflect the distribution of the underlying training data, however the tweedie loss is not natively available in the scikit-learn python packages commonly used to train the neural networks and would require a custom loss function to be written. We use a log link function so that the model predicts the logarithm of the target variable, useful for such a skewed distribution as this where there are a lot of small claims, and far fewer very large claims. This means that later on we use an exponential function <span class="math inline">\(Y = \exp(XB)\)</span> to convert the values back to normal claim sizes, this process means predictions are strictly non-negative.</p>
+<p>Finally, the <strong>Output Layer</strong> starts from a controlled baseline, using weights initialized to zero and a pre-calculated bias to ensure rapid and stable convergence.</p>
+<p>The following table summarizes the implementation details of this architecture:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Component</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Input Layer</strong></td>
+<td style="text-align: left;">Feature scaling via <code>MinMaxScaler</code> [0, 1].</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Hidden Layer</strong></td>
+<td style="text-align: left;">Single dense layer with ReLU activation.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Loss Function</strong></td>
+<td style="text-align: left;"><strong>Poisson Loss</strong>, selected as best alternative in absence of the availability of tweedie loss.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Regularization</strong></td>
+<td style="text-align: left;">Dropout and Batch Normalization for stability.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Output Layer</strong></td>
+<td style="text-align: left;">Linear layer with zero-weights and <code>init_bias</code>.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Output Activation</strong></td>
+<td style="text-align: left;">Exponential (Log Link).</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="hyperparameter-tuning-space" class="level4" data-number="26.5.1.2">
+<h4 data-number="26.5.1.2" class="anchored" data-anchor-id="hyperparameter-tuning-space"><span class="header-section-number">26.5.1.2</span> Hyperparameter Tuning Space</h4>
+<p>Finding the optimal balance between model complexity and generalization requires a systematic search through the hyperparameter space. For this purpose, we utilized a <code>RandomizedSearchCV</code> approach. Unlike a traditional Grid Search, which exhaustively tests every possible combination, Randomized Search samples a fixed number of configurations from specified distributions. This is often more efficient, as it allows for a broader exploration of the parameter space within a reasonable computational timeframe, focusing on the variables that most significantly impact model performance.</p>
+<p>Crucially, this search was guided by a <strong>Rolling Origin Split</strong> (5 folds). By using a walk-forward validation strategy, we ensured that the selected hyperparameters were robust across different time horizons, effectively mimicking how an actuary would update the model as new calendar periods emerge. The following table details the search space explored:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Parameter</th>
+<th style="text-align: left;">Search Space / Range</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>n_hidden</strong></td>
+<td style="text-align: left;">[5, 10, 20] nodes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Dropout rate</strong></td>
+<td style="text-align: left;">[0, 0.25, 0.5]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>L1 Penalty</strong></td>
+<td style="text-align: left;">[0.0, 0.001, 0.01, 0.1]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Weight Decay (L2)</strong></td>
+<td style="text-align: left;">[0.0, 0.001, 0.01, 0.1]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Max Learning Rate</strong></td>
+<td style="text-align: left;">0.05</td>
+</tr>
+</tbody>
+</table>
+<p>In practical application you may wish to search a wider range of values in each parameter as well as a wider range of parameters. This will slow down the model training in which case it may be helpful to use a <code>HalvingRandomSearchCV</code> approach.</p>
+</section>
+<section id="refitting-logic" class="level4" data-number="26.5.1.3">
+<h4 data-number="26.5.1.3" class="anchored" data-anchor-id="refitting-logic"><span class="header-section-number">26.5.1.3</span> Refitting Logic</h4>
+<p>Once the best parameters from the selected searched space are identified, the model is refit using the full training pool with the following enhancements:</p>
+<ul>
+<li><strong>Dynamic Resampling</strong>: The <code>claim_sampler</code> is triggered every few iterations (<code>rebatch_every_iter</code>) to expose the model to different “backdated” snapshots of the same claim.</li>
+<li><strong>Feature Preservation</strong>: The <code>ColumnKeeper</code> ensures only the relevant features (including the <code>backdate_periods</code> indicator) are fed into the network.</li>
+<li><strong>Rolling Origin CV</strong>: Validation is performed on chronological “future” periods, ensuring the model’s predictive power is tested in a realistic reserving scenario.</li>
+</ul>
+<p>This model has been tested using different training data sets, but the best performance was achieved using the nn_train_full dataset with the sampling techniques previously mentioned.</p>
+</section>
+</section>
+<section id="gradient-boosting-machine-gbm" class="level3" data-number="26.5.2">
+<h3 data-number="26.5.2" class="anchored" data-anchor-id="gradient-boosting-machine-gbm"><span class="header-section-number">26.5.2</span> Gradient Boosting Machine (GBM)</h3>
+<p>As a benchmark for the neural network, we implemented a <strong>Gradient Boosting Regressor</strong>. This model is particularly effective at capturing complex, non-linear relationships and interactions without requiring the extensive feature scaling (like normalization) needed by deep learning architectures.</p>
+<p>The core logic of a GBM lies in its ensemble nature: it builds a series of decision trees sequentially rather than in isolation. Each new tree is designed to predict the “residuals”—or the errors—left behind by the previous ones. By moving in the direction that minimizes the loss function, the model iteratively refines its estimates. Using a histogram-based approach further optimizes this by binning continuous features into discrete intervals, which significantly accelerates the training process and reduces memory usage without sacrificing accuracy.</p>
+<section id="model-configuration" class="level4" data-number="26.5.2.1">
+<h4 data-number="26.5.2.1" class="anchored" data-anchor-id="model-configuration"><span class="header-section-number">26.5.2.1</span> Model Configuration</h4>
+<p>In order to provide a meaningful benchmark the configuration of the Gradient Boosting Machine was setup to be consistent with the Neural Network architecture, particularly regarding the underlying distribution of the target variable. So the GBM also uses an exponential link function and a <strong>Poisson Loss</strong> function, even though tweedie loss is natively available for the scikit-learn GBM.</p>
+<p>This choice mirrors the log link and the loss function used in the FFNN, allowing both models to operate under the same assumption: that claim payments are strictly non-negative and follow a distribution where the variance is proportional to the mean. By synchronizing the loss function across both architectures, we create a more controlled benchmark, ensuring that any performance differences arise from the models’ structural abilities to capture patterns rather than from differing statistical objectives.</p>
+<p>The following table summarizes the core components of the GBM configuration:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Component</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Model Type</strong></td>
+<td style="text-align: left;"><code>HistGradientBoostingRegressor</code>, chosen for its efficiency in handling large datasets through feature binning.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Loss Function</strong></td>
+<td style="text-align: left;"><strong>Poisson Loss</strong>, selected for consistency with the the FFNN constrained approach.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Feature Selection</strong></td>
+<td style="text-align: left;">Managed via <code>ColumnKeeper</code> to ensure strict consistency with the FFNN feature set.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="hyperparameter-tuning-space-1" class="level4" data-number="26.5.2.2">
+<h4 data-number="26.5.2.2" class="anchored" data-anchor-id="hyperparameter-tuning-space-1"><span class="header-section-number">26.5.2.2</span> Hyperparameter Tuning Space</h4>
+<p>Similarly to the FFNN, we tuned the GBM using a <code>RandomizedSearchCV</code> with a <strong>Rolling Origin Split</strong> (5 folds) to identify the optimal configuration. The tuning process specifically focuses on controlling the model’s complexity to avoid overfitting.</p>
+<p>A key parameter in this search is <strong>L2 Regularization</strong>, which adds a penalty proportional to the square of the weights (or leaf values) to the loss function. In the context of Gradient Boosting, this “shrinks” the influence of individual trees, preventing the model from becoming overly sensitive to specific noise in the training data and ensuring more stable, conservative predictions across the claims’ development.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Parameter</th>
+<th style="text-align: left;">Search Space / Range</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>max_iter</strong></td>
+<td style="text-align: left;">[500, 1000, 2000, 5000] (Number of boosting rounds)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>learning_rate</strong></td>
+<td style="text-align: left;">[0.03, 0.07, 0.1]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>l2_regularization</strong></td>
+<td style="text-align: left;">[0, 0.001, 0.01, 0.1, 0.3]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Validation</strong></td>
+<td style="text-align: left;"><strong>Rolling Origin Split</strong> (5 folds) based on <code>payment_period</code>.</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="key-differences-in-strategy" class="level3" data-number="26.5.3">
+<h3 data-number="26.5.3" class="anchored" data-anchor-id="key-differences-in-strategy"><span class="header-section-number">26.5.3</span> Key Differences in Strategy</h3>
+<p>The most significant distinction between the two approaches lies in their approach to mitigating data bias arising from backdating. While the <strong>FFNN</strong> leverages a dynamic sampler to observe diverse “perspectives” of the claims’ history in each iteration, this cannot be used in the <strong>GBM</strong> algorithm. Instead our tests revealed that the <strong>GBM</strong> can achieve comparable results when trained on a backdated dataset, provided a <strong>weighting approach</strong> is implemented.</p>
+<p>We conducted extensive sensitivity analyses across various data structures and preprocessing techniques to evaluate how each algorithm adapts to different levels of granularity and sampling frequencies. These tests revealed that the GBM’s learning mechanism becomes most effective when processing the full historical trajectory, as long as we assign weights—specifically <span class="math inline">\(1/n\)</span> for repeated claim numbers to reduce the disproportionate influence of long duration claims. By tailoring the data input to these specific strengths, we ensure that the subsequent comparison reflects both models in their most effective operational states, providing a more rigorous assessment of their true predictive potential.</p>
+</section>
+</section>
+<section id="findings" class="level2" data-number="26.6">
+<h2 data-number="26.6" class="anchored" data-anchor-id="findings"><span class="header-section-number">26.6</span> ## Findings</h2>
+<p>In this section, we evaluate and compare the out-of-sample performance of our two primary architectures. Having identified the optimal training strategies for both—leveraging dynamic sampling for the FFNN and a weighted augmented structure for the GBM—we now test their predictive power on the <strong>SPLICE 5</strong> test set using a realistic temporal split.</p>
+<section id="comparative-model-performance" class="level3" data-number="26.6.1">
+<h3 data-number="26.6.1" class="anchored" data-anchor-id="comparative-model-performance"><span class="header-section-number">26.6.1</span> Comparative Model Performance</h3>
+<p>We compare the ultimate estimates produced by the <strong>FFNN</strong> and the optimized <strong>GBM</strong> against the traditional <strong>Chain Ladder</strong> method. The performance is evaluated by measuring the deviation from the <strong>True Ultimate</strong> values across all occurrence periods. We tested different seeds in order to asses the impact of the algorithms’ volatility.</p>
+<section id="average-error-metrics" class="level4" data-number="26.6.1.1">
+<h4 data-number="26.6.1.1" class="anchored" data-anchor-id="average-error-metrics"><span class="header-section-number">26.6.1.1</span> Average Error Metrics</h4>
+<p>The following table summarizes the <strong>Average Error Percentage (AV Error%)</strong> across the entire development history using 5 different seeds. This metric provides a high-level view of model reliability, measured as the deviation of the total estimated reserve (Ultimate) from the actual value at claim closure.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Seed</th>
+<th style="text-align: left;">Chain Ladder</th>
+<th style="text-align: left;">FFNN</th>
+<th style="text-align: left;">GBM</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>N1</strong></td>
+<td style="text-align: left;">16.70%</td>
+<td style="text-align: left;">8.31%</td>
+<td style="text-align: left;">9.88%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>N2</strong></td>
+<td style="text-align: left;">16.70%</td>
+<td style="text-align: left;">7.90%</td>
+<td style="text-align: left;">10.16%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>N3</strong></td>
+<td style="text-align: left;">16.70%</td>
+<td style="text-align: left;">10.79%</td>
+<td style="text-align: left;">10.13%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>N4</strong></td>
+<td style="text-align: left;">16.70%</td>
+<td style="text-align: left;">12.76%</td>
+<td style="text-align: left;">14.12%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>N5</strong></td>
+<td style="text-align: left;">16.70%</td>
+<td style="text-align: left;">9.94%</td>
+<td style="text-align: left;">15.46%</td>
+</tr>
+</tbody>
+</table>
+<p>Both FFNN and GBM outperform the traditional Chain Ladder—which obviously always produces the same results because it is deterministic—effectively reducing the average error by a substantial margin. While the <strong>FFNN</strong> achieves the lowest average absolute percentage error, the <strong>GBM</strong> also demonstrates competitive performance, especially considering its different structural approach to the data.</p>
+<p>The results have been run across a range of seed values and produce consistent results, showing that while deep learning and tree-based models use different internal logic, they both reach a superior level of precision compared to legacy methods when supported by specialized data augmentation and a robust weighting strategy.</p>
+</section>
+<section id="analysis-of-ultimate-projections" class="level4" data-number="26.6.1.2">
+<h4 data-number="26.6.1.2" class="anchored" data-anchor-id="analysis-of-ultimate-projections"><span class="header-section-number">26.6.1.2</span> Analysis of Ultimate Projections</h4>
+<p>The following visualizations illustrate how each model tracks the “True Ultimate” values across different occurrence periods, these findings are related to the first seed.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Images/20261115-gbm-vs-nn/Variation_Percentage_.png" class="img-fluid figure-img"></p>
+<figcaption>Paid-to-Date vs Ultimate Estimates</figcaption>
+</figure>
+</div>
+<p>This visualization clarifies the operational strengths of each approach. Looking at the <strong>Variation %</strong> plot, the <strong>Chain Ladder (blue line)</strong> exhibits more volatility in recent occurrence periods (30–40), swinging from overestimation peaks exceeding 50% to a total collapse in the final period. This highlights the method’s failure when faced with sparse recent data.</p>
+<p>In stark contrast, both GBM and FFNN remain remarkably anchored. Even in the “tail” periods where available data is minimal:</p>
+<ul>
+<li><p><strong>FFNN (Orange)</strong>: Achieves the highest performance, with a path that remains almost indistinguishable from the <strong>True Ultimate</strong> throughout the claim history. Its ability to maintain stability without losing accuracy makes it the most reliable model in this comparison. The FFNN architecture allows it to capture the changes in claim development in the Splice 5 dataset more effectively, providing the most accurate projections even in the most recent time periods where the risk of mis-reserving is highest.</p></li>
+<li><p><strong>GBM (Green)</strong>: While highly stable and free of erratic spikes, the GBM shows a consistent tendency toward <strong>underestimation</strong> at the portfolio level, particularly in recent periods.</p></li>
+</ul>
+<p>The core takeaway is that traditional methods reach a clear breaking point in complex scenarios. The <strong>Chain Ladder</strong> loses its predictive power in recent periods, where its lack of structural complexity leads to volatile estimates. In contrast, our data-driven approach for the “tail” appears to function better than the CL logic, providing a more grounded extrapolation.</p>
+</section>
+<section id="ave-plot" class="level4" data-number="26.6.1.3">
+<h4 data-number="26.6.1.3" class="anchored" data-anchor-id="ave-plot"><span class="header-section-number">26.6.1.3</span> AvE Plot</h4>
+<p>In the following plots, we show the training and test set performance of the two models, considering the first seed only for simplicity.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;"></th>
+<th style="text-align: center;"><strong>FFNN</strong></th>
+<th style="text-align: center;"><strong>GBM</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><strong>Development Period</strong></td>
+<td style="text-align: center;"><img src="Images/20261115-gbm-vs-nn/AvE_Development_NN.png" width="350" height="250" style="object-fit: contain;"></td>
+<td style="text-align: center;"><img src="Images/20261115-gbm-vs-nn/AvE_Development_GBM.png" width="350" height="250" style="object-fit: contain;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><strong>Occurrence Period</strong></td>
+<td style="text-align: center;"><img src="Images/20261115-gbm-vs-nn/AvE_Occurrence_NN.png" width="350" height="250" style="object-fit: contain;"></td>
+<td style="text-align: center;"><img src="Images/20261115-gbm-vs-nn/AvE_Occurrence_GBM.png" width="350" height="250" style="object-fit: contain;"></td>
+</tr>
+</tbody>
+</table>
+<p>These plots show how the GBM tends to overfit during training and to be more volatile on the test set, while the FFNN produces smoother results because of its flexibility and ability to approximate continuous functions.</p>
+</section>
+<section id="granular-performance-rmse-analysis" class="level4" data-number="26.6.1.4">
+<h4 data-number="26.6.1.4" class="anchored" data-anchor-id="granular-performance-rmse-analysis"><span class="header-section-number">26.6.1.4</span> Granular Performance: RMSE Analysis</h4>
+<p>While looking at ultimate estimates provides one view of overall accuracy, analyzing the <strong>Root Mean Square Error (RMSE)</strong> on incremental payments can provide insight on the relative variance in predictions from different models. We use the RMSE for ease of calculation and understanding but acknowledge that in practice it would be better to use a metric that is consistent with the loss function used in model training. In our case that would ideally be a tweedie deviance measure were it not for the fact that we had to resort to poisson loss due to restrictions in the scikit learn package!</p>
+<section id="the-granular-paradox-overall-error-summary" class="level5" data-number="26.6.1.4.1">
+<h5 data-number="26.6.1.4.1" class="anchored" data-anchor-id="the-granular-paradox-overall-error-summary"><span class="header-section-number">26.6.1.4.1</span> The Granular Paradox: Overall Error Summary</h5>
+<p>The following table presents the total RMSE calculated across all individual predictions in the test set using five different seeds.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Seed</th>
+<th style="text-align: center;">Detailed FFNN</th>
+<th style="text-align: center;">Detailed GBM</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>N1</strong></td>
+<td style="text-align: center;">54,913</td>
+<td style="text-align: center;">57,253</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>N2</strong></td>
+<td style="text-align: center;">55,074</td>
+<td style="text-align: center;">57,013</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>N3</strong></td>
+<td style="text-align: center;">55,406</td>
+<td style="text-align: center;">57,577</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>N4</strong></td>
+<td style="text-align: center;">55,676</td>
+<td style="text-align: center;">57,003</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>N5</strong></td>
+<td style="text-align: center;">54,960</td>
+<td style="text-align: center;">56,429</td>
+</tr>
+</tbody>
+</table>
+<p>The FFNN can be seen to outperform the GBM for all the seeds, though the magnitudes of the differences are not so great. The volatility between the different trials is very small, this makes sense considering that these models are optimized in order to minimize an individual loss functions, not a portfolio measure like AV%. Usually, what happens, is that the optimal solution at individual level could cause some delta at portfolio level because of the sum of a lot of very small errors on individual records.</p>
+</section>
+<section id="error-distribution-over-time" class="level5" data-number="26.6.1.4.2">
+<h5 data-number="26.6.1.4.2" class="anchored" data-anchor-id="error-distribution-over-time"><span class="header-section-number">26.6.1.4.2</span> Error Distribution over Time</h5>
+<p>We decompose the RMSE by <strong>Occurrence Period</strong> and <strong>Development Period</strong> on seed one, this reveals where the models truly diverge.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Images/20261115-gbm-vs-nn/RMSE_.png" class="img-fluid figure-img"></p>
+<figcaption>RMSE per Occurrence and Development Period</figcaption>
+</figure>
+</div>
+<p>In both plots, the performance trajectory is highly synchronized across the entire timeline. While the FFNN shows lower RMSE in basically all the periods.</p>
+</section>
+</section>
+</section>
+<section id="analysis-of-test-dataset-quantile-based-ave-plots" class="level3" data-number="26.6.2">
+<h3 data-number="26.6.2" class="anchored" data-anchor-id="analysis-of-test-dataset-quantile-based-ave-plots"><span class="header-section-number">26.6.2</span> Analysis of Test Dataset: Quantile-based AvE Plots</h3>
+<p>To evaluate the fit quality across the entire distribution, we utilize <strong>Quantile-based Actual vs.&nbsp;Expected (AvE) plots</strong>. In these charts, the test observations are grouped into 5,000 quantiles based on their predicted values; for each quantile, the average predicted value is plotted against the average actual outcome. The ideal calibration lies on the red dashed line (<span class="math inline">\(y = x\)</span>). Points falling below the line indicate a model underestimation, while points above indicate an overestimation. By analyzing these relationships on both original and logarithmic scales, we can assess how well the models capture the central tendency and the extreme values of the distribution.</p>
+<section id="neural-network-ffnn" class="level4" data-number="26.6.2.1">
+<h4 data-number="26.6.2.1" class="anchored" data-anchor-id="neural-network-ffnn"><span class="header-section-number">26.6.2.1</span> Neural Network (FFNN)</h4>
+<p>The FFNN demonstrates a good overall calibration for small-to-mid-sized claims, with predictions generally well-centered along the <span class="math inline">\(y=x\)</span> reference line. However, clear limits emerge at the extremes: on the original scale, the model systematically underestimates large claims, while the log-transformed plot confirms a persistent struggle with zero-payment outcomes at <span class="math inline">\(Actual = 0\)</span>.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Images/20261115-gbm-vs-nn/FFNN_QQPlots.png" class="img-fluid figure-img"></p>
+<figcaption>QQ Plots for Neural Network (FFNN) on test data</figcaption>
+</figure>
+</div>
+</section>
+<section id="gradient-boosting-machine-gbm-1" class="level4" data-number="26.6.2.2">
+<h4 data-number="26.6.2.2" class="anchored" data-anchor-id="gradient-boosting-machine-gbm-1"><span class="header-section-number">26.6.2.2</span> Gradient Boosting Machine (GBM)</h4>
+<p>Similarly, the optimized GBM captures the central trend for standard claims, but exhibits higher dispersion than the FFNN. On the original scale, its predictions are far more volatile, showing severe overestimation outliers alongside the systematic underprediction of large losses. In the log plot, it mirrors the FFNN’s structural inability to output exact zero payments</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Images/20261115-gbm-vs-nn/GBM_QQPlots_.png" class="img-fluid figure-img"></p>
+<figcaption>QQ Plots for Gradient Boosting Machine (GBM) on test data</figcaption>
+</figure>
+</div>
+</section>
+<section id="interpretation-and-actuarial-observations" class="level4" data-number="26.6.2.3">
+<h4 data-number="26.6.2.3" class="anchored" data-anchor-id="interpretation-and-actuarial-observations"><span class="header-section-number">26.6.2.3</span> Interpretation and Actuarial Observations</h4>
+<p>Comparing both architectures across the test dataset reveals clear empirical trends in how each model handles different claim sizes and volatility levels.</p>
+<section id="the-zero-payment-challenge" class="level5" data-number="26.6.2.3.1">
+<h5 data-number="26.6.2.3.1" class="anchored" data-anchor-id="the-zero-payment-challenge"><span class="header-section-number">26.6.2.3.1</span> The “Zero-Payment” Challenge</h5>
+<p>The log-transformed plots highlight a shared structural limitation: the handling of <strong>zero-payment outcomes</strong>. Both models display a dense vertical column at <span class="math inline">\(Actual = 0\)</span>, confirming an inability to output exact zeros.</p>
+<p>Instead of capturing data sparsity, both architectures assign small positive expected values to inactive claims. This occurs as a byproduct of continuous loss function optimization, which “smears” small probabilities across zero-value claims.</p>
+</section>
+<section id="distribution-fit-and-tail-risk-original-scale" class="level5" data-number="26.6.2.3.2">
+<h5 data-number="26.6.2.3.2" class="anchored" data-anchor-id="distribution-fit-and-tail-risk-original-scale"><span class="header-section-number">26.6.2.3.2</span> Distribution Fit and Tail Risk (Original Scale)</h5>
+<p>Evaluating performance on the original scale highlights significant differences in tail stability and extreme value calibration:</p>
+<ul>
+<li><strong>Underestimation of Tail Losses</strong>: Neither architecture tracks the ideal <span class="math inline">\(y=x\)</span> line for high-severity claims. Both models systematically underpredict extreme losses, placing quantile averages well below the reference line.</li>
+<li><strong>Variance &amp; Outlier Sensitivity</strong>: While the <strong>FFNN</strong> maintains a smoother and more bounded prediction range, the <strong>GBM</strong> exhibits far higher dispersion. The GBM produces extreme overshooting on individual quantiles (with predictions reaching up to <span class="math inline">\(600k\)</span> for mid-sized claims), displaying a high sensitivity to tail volatility.</li>
+</ul>
+<p>The <strong>FFNN</strong> offers a substantially more stable and controlled profile for reserve estimation, whereas the <strong>GBM</strong> introduces high dispersion and extreme individual overshooting that could distort tail-risk valuations.</p>
+</section>
+</section>
+</section>
+<section id="feature-importance-shap-analysis" class="level3" data-number="26.6.3">
+<h3 data-number="26.6.3" class="anchored" data-anchor-id="feature-importance-shap-analysis"><span class="header-section-number">26.6.3</span> Feature Importance: SHAP Analysis</h3>
+<p>To ensure transparency and interpretability in our complex models, we utilize <strong>SHAP (Shapley Additive Explanations)</strong> values. SHAP allows us to quantify the contribution of each feature to the final prediction, revealing the internal logic of both the Neural Network and the GBM.</p>
+<p>We present both <strong>Summary (Beeswarm) plots</strong>, which show the direction and magnitude of feature impacts, and <strong>Global Bar plots</strong>, which rank features by their overall importance.</p>
+<section id="neural-network-ffnn-interpretability" class="level4" data-number="26.6.3.1">
+<h4 data-number="26.6.3.1" class="anchored" data-anchor-id="neural-network-ffnn-interpretability"><span class="header-section-number">26.6.3.1</span> Neural Network (FFNN) Interpretability</h4>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Images/20261115-gbm-vs-nn/FFNN_SHAP_.png" class="img-fluid figure-img"></p>
+<figcaption>SHAP Feature Importance - Neural Network</figcaption>
+</figure>
+</div>
+<p>The FFNN relies primarily on recent transaction activity and financial history to drive its predictions. The most influential factor is past payment magnitude (log1_payment_to_prior_period), where higher historical payments systematically pull future expectations down, while lower past values push predictions up. Beyond financial history, the model relies heavily on transaction frequency: higher counts of transactions and payments serve as a strong signal of claim activity, significantly raising predicted values. Secondary variables like reporting delays or claim age play a far more marginal role. The ability of the Neural Network to produce a more smoothed results is reflected in monotonic interpretation of the features, which seems more easy to understand.</p>
+</section>
+<section id="gradient-boosting-machine-gbm-interpretability" class="level4" data-number="26.6.3.2">
+<h4 data-number="26.6.3.2" class="anchored" data-anchor-id="gradient-boosting-machine-gbm-interpretability"><span class="header-section-number">26.6.3.2</span> Gradient Boosting Machine (GBM) Interpretability</h4>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Images/20261115-gbm-vs-nn/GBM_SHAP_.png" class="img-fluid figure-img"></p>
+<figcaption>SHAP Feature Importance - GBM</figcaption>
+</figure>
+</div>
+<p>The GBM shifts its reliance heavily toward operational delays and financial magnitude. Unlike the FFNN, its single biggest driver is operational reporting delay (backdate_periods), where extreme delays (red dots) heavily pull down predictions. Past payment magnitude (log1_payment_to_prior_period) remains crucial, but displays a wider, bi-directional spread where high values push predictions significantly in both directions. While transaction counts still contribute to the predictions, their overall impact is far more condensed compared to the neural network, showing that the tree-based model relies more on administrative timelines and financial weight rather than process frequency.</p>
+</section>
+<section id="comparative-insight" class="level4" data-number="26.6.3.3">
+<h4 data-number="26.6.3.3" class="anchored" data-anchor-id="comparative-insight"><span class="header-section-number">26.6.3.3</span> Comparative Insight</h4>
+<p>Comparing the two SHAP analyses reveals a fundamental difference in how each architecture processes information. The FFNN displays a much clearer and more intuitive feature logic: its top predictors show monotonic trends—such as transaction counts pushing predictions consistently upward, or prior payments pulling them down—resulting in a smooth behavior. This stems directly from the FFNN’s ability to approximate continuous functions through smooth, global optimization.</p>
+<p>In contrast, the GBM produces a far more scattered and non-linear pattern, particularly for its main financial driver (log1_payment_to_prior_period), where high values trigger both positive and negative corrections depending on the branch. This highlights how the tree-based architecture relies on sharp, localized split decisions and complex feature interactions, making certain effects more difficult to interpret compared to the smooth representations learned by the Neural Network. This fragmented behavior is the direct outcome of sequential boosting steps and discrete tree partitioning.</p>
+</section>
+</section>
+<section id="sensitivity-analysis-alternative-training-strategies" class="level3" data-number="26.6.4">
+<h3 data-number="26.6.4" class="anchored" data-anchor-id="sensitivity-analysis-alternative-training-strategies"><span class="header-section-number">26.6.4</span> Sensitivity Analysis: Alternative Training Strategies</h3>
+<p>A critical phase of this research involved evaluating how both architectures respond to different data structures. By testing various preprocessing and weighting strategies, we identified the optimal configuration for each model and uncovered fundamental differences in how Neural Networks and GBMs process actuarial history. For simplicity, we focus on the results of the first seed.</p>
+<p>To ensure a transparent comparison, we categorized the training environments as follows:</p>
+<ul>
+<li><strong>Static Baseline (<code>NN_Train</code>)</strong>: The standard dataset featuring fixed historical snapshots with no dynamic sampling, representing a traditional machine learning approach. Every claim appears only once for each snapshot.</li>
+<li><strong>Full Augmented History (<code>NN_Train_Full</code>)</strong>: Includes the complete, uncompressed development trajectory for every claim, maximizing the information available for the models to learn the “pathway” of payments. Every claim appears multiple times for each snapshot, but with different backdated information.</li>
+<li><strong>Full Augmented History - Optimized Configurations</strong>: Full Augmented History but integrating some techniques to handle the claims repeated for each snapshot.
+<ul>
+<li><strong>FFNN - Dynamic Sampling</strong>: Our final choice for the Neural Network, which utilizes a dynamic sampling approach to ensure exposure to diverse claim lifecycle stages during training.</li>
+<li><strong>GBM - Weighting Logic</strong>: Our final choice for the Gradient Boosting model. This strategy applies a specific weighting logic to the <code>NN_Train_Full</code> dataset to ensure structural balance.</li>
+</ul></li>
+</ul>
+<section id="av-error" class="level4" data-number="26.6.4.1">
+<h4 data-number="26.6.4.1" class="anchored" data-anchor-id="av-error"><span class="header-section-number">26.6.4.1</span> AV Error</h4>
+<p>As previously defined, the AV Error% is a key metric for actuarial evaluation, directly reflecting the accuracy of overall reserve projections.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 21%">
+<col style="width: 26%">
+<col style="width: 26%">
+<col style="width: 26%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: center;">Static Baseline</th>
+<th style="text-align: center;">Full Augmented History</th>
+<th style="text-align: center;">Optimized Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>FFNN (AV Error %)</strong></td>
+<td style="text-align: center;">13.06%</td>
+<td style="text-align: center;">8.65%</td>
+<td style="text-align: center;"><strong>8.31%</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>GBM (AV Error %)</strong></td>
+<td style="text-align: center;">12.94%</td>
+<td style="text-align: center;">41.95%</td>
+<td style="text-align: center;"><strong>9.88%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The results show how data structure directly affects macro-level reserve calibration. When trained on the unweighted Full Augmented History, the GBM suffers a major breakdown, resulting in a 41.95% error with a poor performance despite there are more information available than the standard scenario. The unweighted repetitive snapshots cause tree splits to miscalculate the aggregate portfolio growth, leading to severe systematic bias at ultimate closure. Applying the <span class="math inline">\(1/n\)</span> weighting strategy resolves this structural issue, bringing the GBM’s ultimate error down to a competitive 9.88%. For the FFNN, performance remains consistently stable across configurations. While both the Full History (8.65%) and Dynamic Sampling (8.31%) yield strong ultimate estimates, the latter was selected as the final strategy because it provides slightly better stability in long-tail projections while reducing computational redundancy. Overall, these findings confirm that the FFNN naturally maintains more macro balance across different data structures, whereas tree-based models require explicit weighting to produce reliable ultimate solvency estimates.</p>
+</section>
+<section id="rmse" class="level4" data-number="26.6.4.2">
+<h4 data-number="26.6.4.2" class="anchored" data-anchor-id="rmse"><span class="header-section-number">26.6.4.2</span> RMSE</h4>
+<p>The RMSE measures the error on individual incremental payments, serving as an indicator of how precisely the model captures the volatility and “noise” of each specific time step.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 21%">
+<col style="width: 26%">
+<col style="width: 26%">
+<col style="width: 26%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: center;">Static Baseline</th>
+<th style="text-align: center;">Full Augmented History</th>
+<th style="text-align: center;">Optimized Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>FFNN (RMSE)</strong></td>
+<td style="text-align: center;">55,000</td>
+<td style="text-align: center;">54,894</td>
+<td style="text-align: center;">54,913</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>GBM (RMSE)</strong></td>
+<td style="text-align: center;">56,809</td>
+<td style="text-align: center;">4,022,03</td>
+<td style="text-align: center;">57,253</td>
+</tr>
+</tbody>
+</table>
+<p>The GBM’s performance across these data structures highlights a core architectural limitation, when trained on the unweighted Full Augmented History, the model suffers a complete structural collapse as already observed looking at the AV Error. Applying a simple <span class="math inline">\(1/n\)</span> weighting logic to each claim snapshot fixes this problem by restoring the original portfolio proportions. Once balanced, the GBM significantly reduces its point-in-time RMSE (57,253), approaching the performance of the FFNN. This demonstrates that boosting can also achieve high precision at a granular level when the training data is properly weighted.</p>
+</section>
+</section>
+</section>
+<section id="conclusions" class="level2" data-number="26.7">
+<h2 data-number="26.7" class="anchored" data-anchor-id="conclusions"><span class="header-section-number">26.7</span> Conclusions</h2>
+<hr>
+<p>In this study, both machine learning and deep learning models demonstrate a clear predictive advantage over the traditional Chain Ladder. While the Chain Ladder remains a useful benchmark due to its simplicity and low computational overhead, its performance breaks down where there are trends in recent occurrence periods and where data is sparse. In contrast, both the Feed-Forward Neural Network (FFNN) and the Gradient Boosting Machine (GBM) are able to adapt to such emerging trends to a greater extent than the Chain Ladder resulting in better overall performance.</p>
+<p>Even if the overall performance of both advanced models remains very similar, the FFNN emerges as the more performant and resilient approach. This is explained by its flexible structure which is able to generate new features which approximate hidden patterns in the data during model training. This allows the neural network to capture the overall evolution of a claim, resulting in smoother predictions and clear, monotonic feature interactions while achieving lower error in both aggregate reserve and ultimate cost estimation.</p>
+<p>In contrast the GBM cannot generate new features during training, it can only work with the features provided in the training data from which it constructs discrete decision trees sequentially to correct residual errors. As a result the GBM is sensitive to features provided and the sample density of those features. We observed that, without a dedicated weighting logic, the greedy boosting algorithm will overfit to older occurrence periods which have more training data observations at the expense of more recent occurrence periods.</p>
+<p>We observe that the use of backdating in the training data preparation avoids the need for a recursive prediction loop, addressing a common critisism and barrier to the adoption and use of ML techniques in reserving. With the use of SHAP exhibits we can gain useful insights into the key drivers of claim development within the FFNN and GBM models removing another common barrier to adoption.</p>
+<p>So should you be adopting the use of FFNN and GBMs in your reserving process?</p>
+<p>Well, be aware that there is a class of neural networks that are better structured to learn time series and sequential patterns that are likely to be present in our reserving data. With names like LSTM, GRUs and transformers they are gaining increasing research application to reserving use cases and we intend to cover them in our future blogs. However they are an order more complex than the FFNN and GBM approaches covered here and generally require larger volumes of data and compute power to be effective.</p>
+<p>So hopefully you see value in trying the FFNN and GBM approaches, recognizing that the practice you get from doing so will set you up well for a future of using the more complex sequence neural networks that are on the near horizon.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../NeuralNetworks/nn_data_structures.html" class="pagination-link" aria-label="Data Structures: Initial Findings">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Data Structures: Initial Findings</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../Practical/practical.html" class="pagination-link" aria-label="Practical Considerations">
+        <span class="nav-page-text">Practical Considerations</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -28,7 +28,7 @@ The Project TVH `AGENTS.md` in `~/Documents` does not apply here (e.g. its `=` a
 
 # Structure and chapter map
 
-Agreed outline (Dec 2026). Parts are listed in reading order. A part's folder need not match the part: existing files keep their paths even when they move to another part, because the blog and other sites link to book URLs (e.g. the NFU Mutual post links `Foundations/07_mlr3example.html`). New files get descriptive lower-case snake_case names without numbers. * = not yet in the book.
+Agreed outline (Dec 2026), now in place apart from Baudry. Parts are listed in reading order. A part's folder need not match the part: existing files keep their paths even when they move to another part, because the blog and other sites link to book URLs (e.g. the NFU Mutual post links `Foundations/07_mlr3example.html`). New files get descriptive lower-case snake_case names without numbers.
 
 | Part (part page) | Chapter file | Blog post(s) |
 |---|---|---|
@@ -38,37 +38,37 @@ Agreed outline (Dec 2026). Parts are listed in reading order. A part's folder ne
 | | `Foundations/03_top_ten_r_packages` | foundations/topten-r-packages (Editor's note: written 2019, packages have moved on) |
 | | `Foundations/04_a_tidyverse` | foundations/tidyverse |
 | | `Foundations/04_b_datatable` | foundations/datatable |
-| Foundations: methods (* `Foundations/foundations_methods.qmd`) | `Foundations/05_a_glms_r` | foundations/r-glms |
-| | `Foundations/05_b_glms_python` (now commented out) | foundations/python-glms |
+| Foundations: methods (`Foundations/foundations_methods.qmd`) | `Foundations/05_a_glms_r` | foundations/r-glms |
+| | `Foundations/05_b_glms_python` | foundations/python-glms |
 | | `Foundations/06_lasso` | foundations/lasso |
 | | `Foundations/07_mlr3example` | foundations/mlr3example (Editor's note: XGBoost results changed with xgboost 3.x) |
-| | * `Foundations/scikit_example.ipynb` or `.qmd` | foundations/scikitexample |
+| | `Foundations/scikit_example` | foundations/scikitexample |
 | | `Foundations/08_intro_glm_gam_xgboost` | foundations/intro-glm-gam-xgboost |
-| | * `Foundations/ml_journey` | foundations/ml-journey (last: it walks through the posts above) |
+| | `Foundations/ml_journey` | foundations/ml-journey (last: it walks through the posts above) |
 | Data (`Data/data.qmd`) | `Data/simulationmachine` | data/simulationmachine |
 | | `Data/splice` | data/synthetic and data/splice merged: `# SynthETIC and SPLICE {#sec-splice}` with `## SynthETIC {#sec-synthetic}` and `## SPLICE` |
 | Literature review (`Literature/literature.qmd`, which absorbs literature-review/intro) | `Literature/baudry` | literature-review/baudry-part1, -part2, -part3 (merged) |
 | | `Literature/history_nn_papers` | literature-review/nn-cas2020 |
 | | `Literature/al_mudafer` | literature-review/nn-al-mudafer |
 | Research: reserving on triangles (`Research/research.qmd`) | `Research/giro-2021-questions` | research/giro-2021-questions and research/giro-2021-diagnostics merged: Q&A first, then the diagnostics as `## Diagnostic appendices`. Delete `Research/giro-2021-diagnostics.qmd`. |
-| | * `Research/model_error` | research/20240811-model-error (builds on the LASSO chapter) |
-| Research: neural networks on individual claims (* `NeuralNetworks/neural_networks.qmd`) | `Research/chainladder_to_individual_mdn.ipynb` (replaces the link-stub `.qmd`; same folder and name so the URL holds) | research/chain_ladder_to_individual_mdn (the original model the series builds on) |
-| | * `NeuralNetworks/nn_framework` | research/icnn-2024-02-covering and research/icnn-2026-02-nnframework merged into one "Introduction and framework" chapter; they overlap heavily, so keep one copy of each point |
-| | * `NeuralNetworks/nn_explainer.ipynb` | research/icnn-2024-01-explainer |
-| | * `NeuralNetworks/nn_diagnostics.ipynb` | research/icnn-2026-02-diagnostics-update |
-| | * `NeuralNetworks/nn_hyperparameters.ipynb` | research/icnn-2024-04-hyperparameters |
-| | * `NeuralNetworks/nn_data_structures.ipynb` | research/icnn-2026-02-datastructures |
-| | * `NeuralNetworks/nn_vs_gbm` | research/20261115-gbm-vs-nn |
+| | `Research/model_error` | research/20240811-model-error (builds on the LASSO chapter) |
+| Research: neural networks on individual claims (`NeuralNetworks/neural_networks.qmd`) | `Research/chainladder_to_individual_mdn.ipynb` (replaced the link-stub `.qmd`; same folder and name so the URL holds) | research/chain_ladder_to_individual_mdn (the original model the series builds on) |
+| | `NeuralNetworks/nn_framework` | research/icnn-2024-02-covering and research/icnn-2026-02-nnframework merged into one "Introduction and framework" chapter; they overlap heavily, so keep one copy of each point |
+| | `NeuralNetworks/nn_explainer.ipynb` | research/icnn-2024-01-explainer |
+| | `NeuralNetworks/nn_diagnostics.ipynb` | research/icnn-2026-02-diagnostics-update |
+| | `NeuralNetworks/nn_hyperparameters.ipynb` | research/icnn-2024-04-hyperparameters |
+| | `NeuralNetworks/nn_data_structures.ipynb` | research/icnn-2026-02-datastructures |
+| | `NeuralNetworks/nn_vs_gbm` | research/20261115-gbm-vs-nn |
 | ML in practice (`Practical/practical.qmd`, rewritten; delete `Survey/survey.qmd`) | `Survey/surveys2020` | survey/uk, survey/canada (merged) |
 | | `Survey/surveyitaly` | survey/italy |
 | | `Practical/time_resource` | practical-considerations/pc-considerations-p1 |
-| | * `Practical/nfu_mutual` | practical-considerations/20250525-nfumutual |
+| | `Practical/nfu_mutual` | practical-considerations/20250525-nfumutual |
 | Summary | `summary.qmd` | general/20251110-mlrwp-update and general/2020conferences as source: where we are, what's next, build environment |
 | References | `references.qmd` | bibliography, see below |
 
 - research/icnn-2024-03-diagnostics is left out because the 2026 diagnostics update replaces it. Links to it point to the diagnostics chapter.
 - The "ML in practice" part tells one story: the surveys find time and resources are the main barrier, the time and resource chapter discusses it, and the NFU Mutual case study shows one company addressing it. The part page should say so.
-- Links in posts that point at the book itself (`mlrwp.github.io/mlrwp-book/...`, e.g. in ml-journey and NFU Mutual) become `@sec-` cross-references. Text such as "Section 9 of the online book" becomes "@sec-mlr3example".
+- Links in posts that point at the book itself (`mlrwp.github.io/mlrwp-book/...`, e.g. in ml-journey and NFU Mutual) become links to the chapter, or are dropped where they only advertise the book. The conversion flags them ("link to the book").
 - `Research/giro-2021-diagnostics.html` and `Survey/survey.html` disappear. The blog's source does not link to them (checked Dec 2026).
 - The blog depends on this repo's data files and URLs. Read "Blog dependencies on the book" before moving, renaming or deleting any file.
 
@@ -130,21 +130,36 @@ The book's chapters link to blog pages by absolute URL (`https://institute-and-f
 
 # Converting a blog post to a chapter
 
-1. Drop the blog YAML front matter (title, date, author, categories, image, description). Keep `resources:` if the chapter needs it.
-2. First line: `# <Title> {#sec-<slug>}`. Every chapter gets a `sec-` id. Fix the existing ones that don't follow this (`#f-python`, `#f-intro_glm_gam_xgboost`, and chapters with no id).
-3. Then the italic attribution line, as in the existing chapters:
+The conversion is scripted, so a re-sync is: `export R_LIBS=...; Rscript tools/sync_chapters.R part=<part>` (parts: foundations_tools, foundations_methods, data, literature, research, neural_networks, practice, all), then render and review the diff.
+
+- `tools/convert_post.R` does the mechanical conversion (`ConvertPost()` for `.qmd`, `ConvertNotebook()` for `.ipynb`). Its `chapter_map` says which blog post becomes which chapter; update it when the structure changes.
+- `tools/sync_chapters.R` calls it for each chapter and then applies the book's edits with `Swap(file, old, new)`. Each `old` must match exactly once, so the script stops when an author has changed the text; fix the edit, don't force it. Record every new book edit there, not by hand in the chapter.
+- `NeuralNetworks/nn_framework.qmd` is merged by hand from two posts; on a re-sync compare it with both posts.
+
+What the conversion does, and the rules behind it:
+
+1. Drops the blog YAML front matter (title, date, author, categories, image, description), the commented-out renv chunk at the top of R posts, and the blog's `![](featured.*)` listing image. Keeps `resources:`.
+2. Writes `# <Title> {#sec-<slug>}` and the italic attribution line, with the date from the blog YAML:
    `*This [article](<blog URL>) was written by <authors> and originally published on <d Month yyyy>.*`
-   The blog base URL is `https://institute-and-faculty-of-actuaries.github.io/mlr-blog/`. Take dates from the blog YAML (some existing chapters have the wrong date, e.g. lasso).
+   Merged chapters (Baudry, 2020 surveys, GIRO 2021, SynthETIC and SPLICE, NN framework) get one heading and an attribution naming each source article, with `##` sections per post.
+3. Headings: the chapter title is the only level-1 heading. Posts and notebooks that use `#` headings have all headings demoted one level.
 4. Links:
-   - To another post that is a book chapter: `@sec-<id>` (or `[Chapter -@sec-<id>]` mid-sentence).
-   - Anything else on the blog (other posts, author pages, workstream, FAQ, talks): absolute blog URL.
-   - `../../../documents/pdf|csv|zip/...`: copy the file into the part folder with a `_` prefix, list it under `resources:` and link to it locally. Files with a `_` prefix are not rendered.
-5. Data read by code: copy it into the part folder as `_<name>` and change the read path (e.g. `fread("_lasso_simdata3.csv")`). Blog sources: `../mlr-blog/documents/csv/` and files next to the post (e.g. `ml-journey/_sim_data.RDS`).
-6. Images: copy them to `<Part>/Images/<post-slug>/` and fix the paths. Use a folder per post because file names clash between posts (e.g. `Picture1.png` is in nn-cas2020 and pc-considerations-p1). Leave existing flat `Images/` files where they are. Drop blog-only `featured.*` images unless the text uses them.
-7. `.ipynb` chapters: edit the JSON with a script (R `jsonlite` or `python3 -I`), not by hand. Cut the YAML raw cell down to `resources:` only, and add the heading and attribution as the first markdown cell after it. Keep the stored outputs. Copy the helper notebooks (`_*.ipynb`) listed under `resources:`, because the chapter text links to them and `_` files only reach `docs/` through `resources:`.
-   - Remove `embed-resources: true`, `engine: knitr`, `jupyter:`, `format:` and `crossref: prp-prefix` from the chapter YAML in both `.ipynb` and `.qmd` chapters. The `prp` prefixes are never referenced, and a book has a single crossref config.
-8. Merged chapters (Baudry, 2020 surveys, GIRO 2021, SynthETIC and SPLICE, NN framework): one heading and attribution covering all source posts, with `##` sections per post.
-9. Keep the blog's "Session information" sections so a re-sync stays mechanical.
+   - To another post that is a book chapter: a relative link to the chapter file (`[Reserving with GLMs](05_a_glms_r.qmd)`), which keeps the author's link text. Quarto turns `.qmd`/`.ipynb` links into `.html`. Anchors carry over.
+   - Anything else on the blog (posts not in the book, author pages, workstreams, FAQ, talks, `documents/html/`): absolute blog URL.
+   - Files: copied with a `_` prefix (not rendered) and listed under `resources:`, so Quarto copies them to `docs/`. Files in the post's folder go next to the chapter; files under `documents/pdf|csv|zip/` likewise; a file in another book post's folder goes next to that chapter.
+   - Files over 5 MB are not copied: links point at the blog's copy (e.g. the MDN datasets zip, `_sim_data.RDS`).
+   - Code that reads `../../../documents/csv/x.csv` reads `_x.csv` instead.
+   - `{{< downloadthis file >}}` shortcodes get the `_` file. The extension is in `_extensions/`, its style in `downloadthis.css`.
+   - Link targets with spaces are encoded.
+5. Images go to `<Part>/Images/<post-slug>/` (file names clash between posts). If a post gets the case of a file name wrong (`SHAP1.png` for `shap1.png`), the file is copied under the name the post uses, because GitHub Pages is case-sensitive.
+6. Notebooks: JSON is read and written with `jsonlite` (round trip checked: identical). The YAML raw cell is cut down to `resources:`; the heading and attribution go in a new markdown cell. Prose is in markdown cells and in raw cells with no format (the explainer is all raw cells): both get links rewritten and headings demoted. Stored outputs are kept; notebooks are never executed.
+7. The blog's "Session information" sections are kept.
+8. Large data needed only to re-run code is fetched by the sync script and not committed: `Foundations/_sim_data.RDS` (35 MB, ml_journey). The `.gitignore` does not whitelist `.RDS`.
+
+Checks after a render, from the book's root with `R_LIBS` set:
+- `Rscript tools/compare_results.R`: each chapter's computed output against the blog's `_freeze/` (output blocks, ignoring timestamps and chunk numbers) and figures byte for byte. The ML journey LASSO is unseeded and differs on every run.
+- `Rscript tools/check_links.R`: every local `href`/`src` in `docs/` resolves, and every link to the blog resolves in `../mlr-blog/docs/`, anchors included.
+- `find docs -size +5M` returns nothing.
 
 # Editing rules
 
@@ -165,20 +180,18 @@ The editorial voice is the working party ("we"), plain and brief. Existing examp
 - Do not invent facts, dates, numbers or claims. Every statement must come from the posts, the blog's About and workstream pages, or the user.
 - Draft overview text and show it to the user before finalising it.
 
-# Book-specific edits to make during the 2026 update (delete this section, and the `*` markers above, once done)
+# Book-specific edits still to make in the 2026 update (delete this section once done)
 
-- `_quarto.yaml`: update `date`; replace `freeze: true` with `execute: freeze: auto`; set the chapter list to the outline above; add `bibliography:`.
+- `_quarto.yaml`: update `date`; add `bibliography:`. (Done: freeze, chapter list.)
+- `Literature/baudry.qmd` is out of the chapter list until the user decides what to do with it (see `CHANGELOG.md`).
 - `intro.qmd`: "Over the last four years" is out of date; fix typos ("reservint", "Ceratinly").
 - Part pages: fix typos ("evaluaiton" in Data, "reerving" in Literature). Fix the Practical part link, which points at the old `/project/practical_considerations/`; it should be `/workstreams/practical-considerations/` (and also link `/workstreams/survey/`). Write the new part pages (Foundations: methods, Neural networks, ML in practice) and rewrite Research for the triangle work only.
 - `summary.qmd`: currently says Windows 10 / R 4.3.1 and dumps `installed.packages()`. Replace it with a short summary and a description of the build environment.
-- Delete the stray `Foundations/copy_03_top_ten_r_packages.qmd`.
-- `Literature/al_mudafer.qmd` refers to `@sec-synthetic`. The merged SynthETIC and SPLICE chapter provides it.
-- Missing files that the chapters need: `_glms_meyershi.csv`, `_lasso_simdata1-4.csv`, `_Al-Mudafer_Honours-thesis.pdf`, `Survey/Images/italy_flag.jpg`.
 
 # Workflow
 
 1. Sync: refresh the existing chapters from the blog, then add the new ones. Work part by part and render after each part.
-2. Render: `export R_LIBS=...; quarto render`. Check that it has no errors, no unresolved `@sec-` references and no broken local links. Compare the rendered results with the blog's for chapters with live code.
+2. Render: `export R_LIBS=...; quarto render`. Check that it has no errors or warnings and no broken local links. Compare the rendered results with the blog's for chapters with live code.
 3. Editorial: draft the part intros, introduction and summary for the user to review.
 4. Log in `CHANGELOG.md`: the blog commit synced from, chapters added or removed, and book-specific text changes (old/new), in the style of the blog's `CHANGELOG-rerender.md`.
 5. Work on a branch; commit only when asked. Minimal README, no emojis.

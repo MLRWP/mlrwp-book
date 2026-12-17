@@ -1,6 +1,23 @@
-# SPLICE {#sec-splice}
+# SynthETIC and SPLICE {#sec-splice}
 
-*This article was written by Greg Taylor and Sarah MacDonnell originally published [here](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/data/splice/) on 14 November 2022*
+*This chapter combines two articles: [SynthETIC](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/data/synthetic/), written by Greg Taylor and originally published on 8 February 2021, and [SPLICE](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/data/splice/), written by Greg Taylor and Sarah MacDonnell and originally published on 14 November 2022.*
+
+## SynthETIC {#sec-synthetic}
+
+
+*This article introduces the [SynthETIC R package](https://cran.r-project.org/package=SynthETIC) which implements the methodology described by [Avanzi et al, 2020.](https://arxiv.org/abs/2008.05693)* *The [previous chapter](simulationmachine.qmd) describes the simulationmachine package.*
+
+Recent years have seen rapid increase in the application of machine learning (ML) to insurance loss reserving. These ML methods yield most value when applied to large data sets, such as individual claim, even transactional, data sets, whose volume implies that a naked-eye view of the data features is impossible.
+
+Unfortunately, such large data sets are in short supply in the actuarial literature, and so there is a shortfall in the material required to test ML methods. SynthETIC fills this gap and offers a starting point for the testing of proposed ML methods by providing synthetic data that reflects complex features commonly observed in real data.
+
+The default version of SynthETIC is parameterized to loosely resemble the experience of a specific (but anonymous) Auto Bodily Injury portfolio ("reference portfolio"). However, the general structure is suitable for most lines of business, with some possible amendment on the choice of parameters and/or the structure of the sampling distribution(s). In short, SynthETIC gives the user full control of the mechanics of the evolution of an individual claim, hence the flexibility to create claims data of any level of complexity.
+
+Indeed, the user may generate a collection of data sets that provide a spectrum of complexity, and the collection may be used to present a model under test with a steadily increasing challenge.
+
+Further details on the package, including some demonstration code can be found at <https://blog.kasa.ai/posts/synthetic>.
+
+## SPLICE
 
 
 The R data simulation package [SynthETIC](https://cran.rstudio.com/web/packages/SynthETIC/index.html) has been overtaken by an updated version, [SPLICE](https://cran.r-project.org/web/packages/SPLICE/index.html) (Synthetic Paid Loss and Incurred Cost Experience).
@@ -9,7 +26,7 @@ SPLICE, whilst still based on SynthETIC, has now been extended to simulate case 
 
 SPLICE is a useful tool for producing simulated datasets for testing out various reserving, including machine learning, methods. It generates datasets of triangles, as well as individual claims transactions, showing paid and incurred developments by occurrence as well as notification and settlement times.
 
-The user can set up specific features in the datasets. For example in the [Al-Mudafer thesis](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/documents/pdf/Al-Mudafer_Honours-thesis.pdf) which we have previously [featured](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/literature-review/nn-al-mudafer/), 4 different types of claims triangles were generated:
+The user can set up specific features in the datasets. For example in the [Al-Mudafer thesis](../Literature/_Al-Mudafer_Honours-thesis.pdf) which we have previously [featured](../Literature/al_mudafer.qmd), 4 different types of claims triangles were generated:
 
 -   simple short tail claims
 -   a gradual increase in claims processing speed
@@ -19,6 +36,3 @@ The user can set up specific features in the datasets. For example in the [Al-Mu
 The MLR WP used these same datasets in our [GIRO 21 workshop Machine Learning Reserving on Triangle Data](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/talks/research/20211115_giro/).
 
 We recommend using SPLICE over SynthETIC going forward as we understand that SPLICE is the one that will continue to be supported and updated.
-
-Our previous article introducing SynthETIC can be found [here](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/data/synthetic/).
-

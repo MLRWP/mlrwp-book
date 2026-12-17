@@ -1,13 +1,14 @@
 ---
-resources: 
-  - _Survey_ML_Italy_2023_2024.pdf
+resources:
+  - _Survey ML Italy 2023 2024.pdf
 ---
 
-# Survey of the 2023 Italian Market
+# Survey of the 2023 Italian Market {#sec-survey-italy}
 
 *This [article](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/survey/italy/) was written by Rocco Roberto Cerchiara and originally published on 3 February 2025.*
 
-![](./Images/italy_flag.jpg)
+
+![](Images/italy/italy_flag.jpg)
 
 In 2023 (and 2020) Rocco Roberto Cerchiara conducted surveys on the use of ML in reserving in Italy.
 
@@ -25,8 +26,4 @@ There was less appetite within companies with Standard Formula and/or small/medi
 
 Insurance companies reported that they were at an early knowledge-gathering stage regarding the use of ML algorithms, adopted mainly for the optimization of internal processes and, only in limited cases, in the relations with policyholders.
 
-Further details are available in this [slide deck](./_Survey_ML_Italy_2023_2024.pdf).
-
-## About the author
-
--   [Rocco Roberto Cerchiara](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/authors/rrcerchiara/)
+Further details are available in this [slide deck](_Survey%20ML%20Italy%202023%202024.pdf).

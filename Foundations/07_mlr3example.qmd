@@ -1,23 +1,28 @@
----
-resources: 
-  - _lasso_simdata1.csv
-  - _lasso_simdata2.csv
-  - _lasso_simdata3.csv
-  - _lasso_simdata4.csv
----
+# ML modelling on triangles - a worked example {#sec-mlr3example}
 
-# ML modelling on triangles - a worked example
-
-*This [article](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/foundations/mlr3example/) was written by Grainne McGuire and Jacky Poon and originally published on 5 May 2021.*
-
-*A python version (including a simple neural network) is available [here](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/foundations/scikitexample/).*
+*This [article](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/foundations/mlr3example/) was written by Grainne McGuire and Jacky Poon and originally published on 30 May 2021.*
 
 
+```{r}
+#| echo: false
+#| results: 'hide'
+#| # renv::use(lockfile = "renv.lock")
+# download button requires this shortcode
+# https://github.com/shafayetShafee/downloadthis
+```
+
+
+*October 2022: there have been some changes to the code to reflect changes to the mlr3 package since the article was first written.*
+
+::: {.callout-note}
+## Editor's note
+
+This chapter was re-run in 2026 with current versions of R and its packages. The **mlr3** code was updated for changes in that package, and the XGBoost results changed with version 3 of **xgboost**: when the article was first written, the previously tuned XGBoost model came close to the LASSO, but it no longer does. The text has been updated to match the new results, and the Commentary section discusses the change.
+:::
 
 ## Introduction
 
-In this chapter we look at applying different machine learning (ML) models to a data set.
-Our goal is to illustrate a work flow for:
+In this article we look at applying different machine learning (ML) models to a data set. Our goal is to illustrate a work flow for:
 
 -   setting up a data set for ML
 -   applying different ML models to this data
@@ -26,37 +31,34 @@ Our goal is to illustrate a work flow for:
 
 A secondary goal is to demonstrate the utility of a multi-model machine learning framework which enables the user to easily "plug and play" different machine learning models within the same framework. We use the **mlr3** set of packages in R here - this and other similar packages in R (e.g. **caret** and **tidymodels**) and tools in **scikit-learn** in python may be useful in creating a smoother work flow.
 
-
-A [notebook version of this article](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/f_notebooks/ML modelling on triangles - a worked example.html) is also available which may be helpful if you want to experiment with this code. 
-
+A [notebook version of this article](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/documents/html/ML%20modelling%20on%20triangles%20-%20a%20worked%20example.html) is also available which may be helpful if you want to experiment with this code.
 
 ### Who is this article aimed at?
 
 This article is aimed at those who know a little about some of the standard machine learning models, but who may not have done much hands-on work with an analysis. It will also be useful for those who have done some experimentation, but maybe not on a reserving data set. Finally, it may also be of interest to R users who have never used a multi-model framework before and who would like to see how the **mlr3** ecosystem works.
 
-
 ## Pre-requisites to this article
 
 We've tried to make this article accessible to people new to ML, and to make this article stand-alone. Having some knowledge about basic machine learning techniques like decision trees, random forests and XGBoost (gradient boosting) will help. Furthermore, we also fit the Chainladder model as a GLM (sometimes referred to as a Stochastic Chainladder) and fit a particular type of LASSO model. We've included limited details on these models here - our previous chapters have more details on these:
 
-* Reserving with GLMs - see  @sec-glms-r
-* Self-assembling claim reserving models using the LASSO - see @sec-lasso
-
+-   [Reserving with GLMs](05_a_glms_r.qmd)
+-   [Self-assembling claim reserving models using the LASSO](06_lasso.qmd)
 
 ### The data set
 
 Our example deals with using ML to set reserves for a single aggregate 40x40 triangle. We've selected the data set because:
 
-* It's small, so the code will run relatively quickly on your machine - there's nothing worse than running through a worked example and having to wait hours for results!
-* A lot of reserving is still done using traditional accident (or underwriting) + development aggregated triangles so it is relevant to the real world.
+-   It's small, so the code will run relatively quickly on your machine - there's nothing worse than running through a worked example and having to wait hours for results!
+-   A lot of reserving is still done using traditional accident (or underwriting) + development aggregated triangles so it is relevant to the real world.
 
 We use a simulated data set. There are several reasons for this:
 
-* We know the future results so can examine how different reserve predictions perform.
-* We can control how the future experience emerges. In particular, we can ensure there are no future systemic changes (e.g. from legislation or court precedent) that would impact future payments. Changes like this can make it difficult when examining performance of reserve prediction methods on real data - it can be hard to separate poor performance of the model from a good model where the future experience departs markedly from that used to build the model.
-* We can share the data set (and the code to generate it) with you.
+-   We know the future results so can examine how different reserve predictions perform.
+-   We can control how the future experience emerges. In particular, we can ensure there are no future systemic changes (e.g. from legislation or court precedent) that would impact future payments. Changes like this can make it difficult when examining performance of reserve prediction methods on real data - it can be hard to separate poor performance of the model from a good model where the future experience departs markedly from that used to build the model.
+-   We can share the data set (and the code to generate it) with you.
 
-The data set used is simulated data set 3 from the paper [Self-assembling insurance claim models using regularized regression and machine learning](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3241906). This is a 40x40 triangle of incremental quarterly payments over 10 years. Variables on the data set are accident, development and calendar quarters only. A copy of the data set is available [here](./_lasso_simdata3.csv).
+The data set used is simulated data set 3 from the paper [Self-assembling insurance claim models using regularized regression and machine learning](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3241906). This is a 40x40 triangle of incremental quarterly payments over 10 years. Variables on the data set are accident, development and calendar quarters only. A copy of the data set is available here: {{< downloadthis _lasso_simdata3.csv
+label="Download data" dname=lasso id=download-btn >}}
 
 
 ### Machine learning and aggregate triangles
@@ -65,118 +67,100 @@ Typically, ML and big data go hand-in-hand. By big data we mean lots of observat
 
 This is not to say that it is invalid to use machine learning for aggregate triangles - many people have demonstrated good results from machine learning for such data - there are many papers on this topic. But it's also true that an experienced actuary using a Chainladder model (or other traditional) method, overlaid with judgement, will often get a similar answer to the best ML method, even for a complex triangle. However ML may be a more efficient way of getting to an answer. In the worked example below, we use a data set which deviates significantly from Chainladder assumptions. Therefore the unadjusted Chainladder projection is quite poor and would need a significant investment of time to yield a better model. In contrast, the better performing ML models we looked at have a better first estimate, so may not require as much intervention to produce a final estimate, thereby leading to a time-saving.
 
-
 ### Don't rank the ML models used based on this example
 
 The purpose of this article is to demonstrate a workflow for fitting ML models in R. While we've done some work to improve model fitting, there are a lot more things we would consider if we were looking for the best models (e.g. feature engineering, train/test splits, performance measures). So, although we do look at the relative performance of the different models at the end, you should not make any conclusions about the relative performance of the different ML methods based on this work.
 
-You may find that by adjusting some hyper-parameters, or by revising the training/test data set split, you're able to find better models. 
-We'll be discussing this point a bit further at the end of the article.
+You may find that by adjusting some hyper-parameters, or by revising the training/test data set split, you're able to find better models. We'll be discussing this point a bit further at the end of the article.
 
 *A priori*, given the form of the data (simulated using a regression style structure) and that the LASSO model we used is based on previous work which did aim to establish a framework to fit good models to triangular data using the LASSO, we expected that the LASSO model would perform the best and (spoiler alert!) it did.
 
-
 ### mlr3 package
 
-One problem with applying many different types of ML models is that they all generally have different input specifications for the data, and different output types. This can make it a bit tedious to try several models. 
+One problem with applying many different types of ML models is that they all generally have different input specifications for the data, and different output types. This can make it a bit tedious to try several models.
 
 There are a number of ML aggregator or multi-model packages that do a lot of the data manipulation behind the scenes. These packages take in data in a specified form and allow users to call the different ML methods. They abstract away any data manipulation required to put the data into the form required by the method. The benefit of these is apparent - set up the data in the aggregator and then switch models in and out at will.
 
-One of our [previous chapters](#f-topten-r-packages) covers multi-model packages.  
+One of our [previous posts](03_top_ten_r_packages.qmd) covers multi-model packages.
 
 Some ML aggregators in R include
 
-* [caret](https://cran.r-project.org/web/packages/caret/index.html)
-* [tidymodels](https://www.tidymodels.org/) - a successor to caret. 
-* [mlr3](https://mlr3.mlr-org.com/) is the successor to the popular but no longer actively developed [mlr](https://mlr.mlr-org.com/).
+-   [caret](https://cran.r-project.org/web/packages/caret/index.html)
+-   [tidymodels](https://www.tidymodels.org/) - a successor to caret.
+-   [mlr3](https://mlr3.mlr-org.com/) is the successor to the popular but no longer actively developed [mlr](https://mlr.mlr-org.com/).
 
 The Python package **scikit-learn** also provides a lot of useful machine learning tools.
 
-If you're looking to use an aggregator package then it's probably best to read up on a few of them, then select the one that best works for you.
-We picked **mlr3** first because one of us has used **mlr** in the past and second we are part of the **M**achine **L**earning in **R**eserving working party, so we had to give **mlr3** a try!
+If you're looking to use an aggregator package then it's probably best to read up on a few of them, then select the one that best works for you. We picked **mlr3** first because one of us has used **mlr** in the past and second we are part of the **M**achine **L**earning in **R**eserving working party, so we had to give **mlr3** a try!
 
 **mlr3** uses the R6 object orientated classes - R6 is similar to object orientated programming in other languages such as Python or C++, but is quite different to R's S3 and S4 object orientated approaches. So, depending on your programming experience, the syntax may take a bit of getting used to.
 
 As a rough rule of thumb, when working with R6 classes we:
 
-* First set up an instance of the class. Note that the class can contain both methods (like functions) and data.
-* We then run methods for the class object. These may update the data in the object.
-* We can view and use the data in the class object. Sometimes we can edit the data directory, othertimes, the data is read only and can only be modified using a method (function) available in the class object.
+-   First set up an instance of the class. Note that the class can contain both methods (like functions) and data.
+-   We then run methods for the class object. These may update the data in the object.
+-   We can view and use the data in the class object. Sometimes we can edit the data directory, othertimes, the data is read only and can only be modified using a method (function) available in the class object.
 
 If you want to learn more there is plenty of documentation out there:
 
-* The [mlr3 book](https://mlr3book.mlr-org.com/)
-* [Cheatsheets](https://cheatsheets.mlr-org.com/)
-* [Gallery of examples](https://mlr3gallery.mlr-org.com/)
+-   The [mlr3 book](https://mlr3book.mlr-org.com/)
+-   [Cheatsheets](https://cheatsheets.mlr-org.com/)
+-   [Gallery of examples](https://mlr3gallery.mlr-org.com/)
 
-When using **mlr3** code, then you can get inline help in R by using the `help()` method in a class object. This will bring you to help pages.
-E.g. `lrn("regr.rpart")$help()` with get you help on decision tree learners and the learner object in general.
-
+When using **mlr3** code, then you can get inline help in R by using the `help()` method in a class object. This will bring you to help pages. E.g. `lrn("regr.rpart")$help()` with get you help on decision tree learners and the learner object in general.
 
 In our worked example below, we aim to explain each step clearly, so if you prefer to use another package (or language) or work separately with the individual ML packages, you should be able to translate what we are doing into code that is more familiar to you.
-
-
 
 ### ML methods used
 
 We've looked at the following methods:
 
-* Decision trees
-* Random forests
-* XGBoost
-* LASSO
+-   Decision trees
+-   Random forests
+-   XGBoost
+-   LASSO
 
-We also use a GLM which is set up to replicate the Chainladder estimates (refer to this [post](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/glms/) for more details).
+We also use a GLM which is set up to replicate the Chainladder estimates (refer to this [post](05_a_glms_r.qmd) for more details).
 
 An obvious omission from here are neural networks / deep learning models. We've omitted these for a couple of reasons:
 
-* We're using **mlr3** here. While there is a [**mlr3keras**](https://github.com/mlr-org/mlr3keras) package, the developers state (as of May 2021) that *mlr3keras is in very early stages, and currently under development. Functionality is therefore experimental and we do not guarantee correctness, safety or stability*.
-* The setup for **mlr3keras** is more difficult as it requires having an instance of Python running on your system. R's **reticulate** package then interfaces between the two. Sometimes this is straightforward (some recent improvements have made this a lot easier), but other times it can be frustrating.
+-   We're using **mlr3** here. While there is a [**mlr3keras**](https://github.com/mlr-org/mlr3keras) package, the developers state (as of May 2021) that *mlr3keras is in very early stages, and currently under development. Functionality is therefore experimental and we do not guarantee correctness, safety or stability*.
+-   The setup for **mlr3keras** is more difficult as it requires having an instance of Python running on your system. R's **reticulate** package then interfaces between the two. Sometimes this is straightforward (some recent improvements have made this a lot easier), but other times it can be frustrating.
 
 However, we are actively looking at using deep learning models and will be revisiting them in the near future.
-
 
 ## Outline of the workflow
 
 The workflow we have set up consists of the following:
 
-* Prepare the data for use in the models, including train and test partitions (past data) and hold-out or validation partitions (future data).
-* Fit each of the models selected. For each of these we:
-  + Select hyper-parameters (these control the model-fitting process) for tuning
-  + Tune the hyper-parameters using the train and test partitions and select the set of values that yield the best results
-  + Calculate predicted values on the holdout (future) data.
-* Run diagnostics on the predicted values for each model and look at the reserve estimates.
-
+-   Prepare the data for use in the models, including train and test partitions (past data) and hold-out or validation partitions (future data).
+-   Fit each of the models selected. For each of these we:
+    -   Select hyper-parameters (these control the model-fitting process) for tuning
+    -   Tune the hyper-parameters using the train and test partitions and select the set of values that yield the best results
+    -   Calculate predicted values on the holdout (future) data.
+-   Run diagnostics on the predicted values for each model and look at the reserve estimates.
 
 We'll now work through each of the stages below.
 
-
 ## Setup
 
-The first step is to load all the libraries required for this work (and install them first if needed).
-We've included details of our session which includes versions of the packages we used at the end of this article.
-If you are having problems running our code, check that your packages (the mlr3 ones in particular) are the same as ours.
+The first step is to load all the libraries required for this work (and install them first if needed). We've included details of our session which includes versions of the packages we used at the end of this article. If you are having problems running our code, check that your packages (the mlr3 ones in particular) are the same as ours.
 
-Note that **mlr3** is actually a collection of a number of different packages. If you want to do a specific task, it's worth seeing if there is an **mlr3** package out there for it.
-There are a number of core **mlr3** packages which are hosted on CRAN. 
-We've attached them separately here to make it clear which ones we are using but it is also possible to install and attach the most commonly used ones via the [mlr3verse](https://cran.r-project.org/web/packages/mlr3verse/index.html) wrapper package.
+Note that **mlr3** is actually a collection of a number of different packages. If you want to do a specific task, it's worth seeing if there is an **mlr3** package out there for it. There are a number of core **mlr3** packages which are hosted on CRAN. We've attached them separately here to make it clear which ones we are using but it is also possible to install and attach the most commonly used ones via the [mlr3verse](https://cran.r-project.org/web/packages/mlr3verse/index.html) wrapper package.
 
-Some of the accompanying packages are on github only.
-Of these, we're just going to use one here - **mlr3extralearners** - which contains an extended set of machine learning models (the CRAN package **mlr3learners** includes the most common ones). 
-Install this using the **remotes** package - the code is given below in the comments. If you're using **renv** to manage your packages, then use that instead.
+Some of the accompanying packages are not on CRAN. Of these, we're just going to use one here - **mlr3extralearners** - which contains an extended set of machine learning models (the CRAN package **mlr3learners** includes the most common ones). Install this from mlr-org's own package repository, [https://mlr-org.r-universe.dev](https://mlr-org.r-universe.dev) - the code is given below in the comments. This repository is only needed for **mlr3extralearners**; install all the other packages, including the other **mlr3** packages, from CRAN.
 
 You also need to have the following packages installed - but you do not need to attach them as a library:
 
-* **glmnet** (for the LASSO model)
-* **rpart** (decision tree)
-* **ranger** (random forest)
-* **xgboost** 
-* **viridis** (colour schemes used in some of the plots).
+-   **glmnet** (for the LASSO model)
+-   **rpart** (decision tree)
+-   **ranger** (random forest)
+-   **xgboost**
+-   **viridis** (colour schemes used in some of the plots).
 
 Finally you need to install **mlr3measures** but you **must not** attach it (i.e. use `library(mlr3measures)`) as this will lead to code errors.
 
 The code below checks for these packages and will give you a warning message if you are missing any of them. You can then install them (with the exception of **mlr3extralearners**) with `install.packages()` or, for RStudio users, via the Packages tab.
-
 
 ```{r}
 
@@ -188,6 +172,7 @@ reqd_packages <- c("data.table",
                    "mlr3extralearners",
                    "patchwork",
                    "ranger",
+                   "remotes",
                    "rpart",
                    "rpart.plot",
                    "viridis",
@@ -205,31 +190,28 @@ message("Package checking complete\n")
 # To install packages via code:
 # install.packages(<package name>) 
 
-# To install mlr3extralearners (which is not on CRAN so must be installed on github)
-# 1. Ensure you have the remotes package installed
-# 2. if note using renv then install using
-#     remotes::install_github("mlr-org/mlr3extralearners")
-#
-# if this fails (e.g. if you are using renv to manage packages then it might), you may need to use
-# remotes::install_github("mlr-org/mlr3extralearners", INSTALL_opts = c("--no-multiarch") )
-# see https://github.com/rstudio/renv/issues/162
-#
-# If using renv, then use this:
-# renv::install("mlr-org/mlr3extralearners")
+# To install mlr3extralearners (which is not on CRAN), use mlr-org's r-universe repository.
+# This repository is only needed for mlr3extralearners - install everything else from CRAN.
+# CRAN is listed as well so that any dependencies are installed from there.
+# install.packages("mlr3extralearners", repos = c("https://mlr-org.r-universe.dev", "https://cloud.r-project.org"))
 
 
 
 ```
 
-
-
 Now that we've checked the required packages are there, we can get started with the example by attaching the libraries we require.
 
+```{r}
+#| warning: false
+#| message: false
+#| collapse: true
 
-```{r, warning=FALSE, message=FALSE, collapse=TRUE}
 
 # machine learning libraries
 library(mlr3verse)   # base mlr3 package
+library(mlr3learners)  # learners such as ranger and xgboost
+library(mlr3tuning)    # hyper-parameter tuning
+library(paradox)       # parameter spaces for tuning
 library(mlr3extralearners) # needed for glms
 
 # data manipulation
@@ -265,13 +247,9 @@ violet <- "#8076cf"
 
 ```
 
-
-
 ## Data preparation
 
-
 We're using a simulated data triangle with all values (past and future).
-
 
 ```{r}
 #| echo: false
@@ -292,33 +270,45 @@ ggplot(data=tri, aes(x=x, y=y, fill=group)) +
 
 ```
 
-The data set we use is the simulated data set 3 from this [paper](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3241906).
-It is available in CSV form [here](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/csv/lasso_simdata3.csv).
+The data set we use is the simulated data set 3 from this [paper](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3241906). It is available in CSV form here: {{< downloadthis _lasso_simdata3.csv
+label="Download data" dname=lasso id=download-btn >}}
 
 This is a 40x40 triangle of payments:
 
-* That vary by accident quarter
-* That vary by development quarter
-* Have varying rates of superimposed inflation in payment size by calendar quarter (including no inflation)
-* Have a step-up in payment size for accident quarters > 16 and development quarters > 20.
+-   That vary by accident quarter
+-   That vary by development quarter
+-   Have varying rates of superimposed inflation in payment size by calendar quarter (including no inflation)
+-   Have a step-up in payment size for accident quarters \> 16 and development quarters \> 20.
 
 The first two effects are captured by a Chainladder model but the last two effects depart from Chainladder assumptions.
 
-
 ### data.table package
 
-We'll be using the **data.table** package for manipulating the data. There's an introduction to **data.table** on our [blog](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/datatable/) if you are unfamiliar with it.
-If you see `:=` in the R code, then that's **data.table** assignment.
-
+We'll be using the **data.table** package for manipulating the data. There's an introduction to **data.table** on our [blog](04_b_datatable.qmd) if you are unfamiliar with it. If you see `:=` in the R code, then that's **data.table** assignment.
 
 ### Load the data
 
 First, load in the data and have a look at it.
 
 ```{r}
+#| echo: false
+
+dat <- fread("_lasso_simdata3.csv")
+
+
+```
+
+```{r}
+#| eval: false
+
+dat <- fread("lasso.csv")
+
+
+```
+
+```{r}
 #| collapse: true
 
-dat <- fread("./_lasso_simdata3.csv")
 
 head(dat)
 tail(dat)
@@ -330,16 +320,14 @@ num_periods <- dat[, max(acc)]
 
 As you can see, the data is not in triangular form as per the diagram above, but is instead in long form where:
 
-* each row of the data set consists of one observation
-* each observation has the accident(`acc`), development(`dev`) and calendar(`cal`) period associated with it
-* the `mu` value is the mean value of the distribution from which `pmts` was simulated - this won't form part of the analysis below so can be ignored
-* the final variable, `train_ind` is `TRUE` for past values and `FALSE` for future values.
+-   each row of the data set consists of one observation
+-   each observation has the accident(`acc`), development(`dev`) and calendar(`cal`) period associated with it
+-   the `mu` value is the mean value of the distribution from which `pmts` was simulated - this won't form part of the analysis below so can be ignored
+-   the final variable, `train_ind` is `TRUE` for past values and `FALSE` for future values.
 
 This long format of data is standard for a lot of modelling and data analysis.
 
-
-We can also show a visualisation of the data. This contains both past and future data (with a diagonal line marking the boundary). The plot uses shading to indicate the size of the payments (specifically, log(payments)).
-The step-up in claim size (acc > 16 and dev > 20) is quite obvious in this graphic. What is also apparent is this this increase only affects a small part of the past triangle (10 cells out of 820 to be exact), but impacts much of the future lower triangle.
+We can also show a visualisation of the data. This contains both past and future data (with a diagonal line marking the boundary). The plot uses shading to indicate the size of the payments (specifically, log(payments)). The step-up in claim size (acc \> 16 and dev \> 20) is quite obvious in this graphic. What is also apparent is this this increase only affects a small part of the past triangle (10 cells out of 820 to be exact), but impacts much of the future lower triangle.
 
 ```{r}
 
@@ -348,7 +336,7 @@ data_raster_limits <- c(floor(dat[, min(log(pmts))]), ceiling(dat[, max(log(pmts
 
 ggplot(dat, aes(dev, acc)) +
   geom_raster(aes(fill = log(pmts)))+
-  geom_line(aes(x=num_periods+1-acc, y=acc), colour="grey30", size=2)+
+  geom_line(aes(x=num_periods+1-acc, y=acc), colour="grey30", linewidth=2)+
   scale_y_reverse()+
   scale_fill_viridis_c(begin=1, end=0, limits=data_raster_limits)+
   theme_classic()+
@@ -358,18 +346,14 @@ ggplot(dat, aes(dev, acc)) +
 
 ```
 
-The step-up in payments can be modelled as an interaction between accident and development quarters.
-Because it affects only a small number of past values, it may be difficult for some of the modelling approaches to capture this.
-It's likely, therefore, that the main differentiator between the performance of different methods for this data set will be how much well they capture this interaction.
+The step-up in payments can be modelled as an interaction between accident and development quarters. Because it affects only a small number of past values, it may be difficult for some of the modelling approaches to capture this. It's likely, therefore, that the main differentiator between the performance of different methods for this data set will be how much well they capture this interaction.
 
 One thing to note is that the Chainladder will struggle with this data set. Both the calendar period terms and the interaction are not effects that the Chainladder can model - it assumes that only accident and development period main effects (i.e. no interactions) are present. So an actuary using the Chainladder for this data set would need to overlay judgement to obtain a good result.
 
-
 We need to modify this data a little before proceeding further:
 
-* We'll add factor versions (essentially a categorical version) of acc and dev - these are needed later for fitting the Chainladder
-* We'll add a unique ID associated with each row
-
+-   We'll add factor versions (essentially a categorical version) of acc and dev - these are needed later for fitting the Chainladder
+-   We'll add a unique ID associated with each row
 
 ```{r}
 
@@ -387,16 +371,11 @@ tail(dat)
 
 ```
 
-
-
 ### Create a mlr3 task
 
-Now create an **mlr3** [task](https://mlr3book.mlr-org.com/tasks.html) - making an object to hold data and set roles for the data.
-These tasks abstract away (i.e. do it for you) all the hard work in getting the data into the right form for each model (learner in **mlr3** parlance) - just specify what the target is and what the features are, and **mlr3** will take care of the rest. 
+Now create an **mlr3** [task](https://mlr3book.mlr-org.com/tasks.html) - making an object to hold data and set roles for the data. These tasks abstract away (i.e. do it for you) all the hard work in getting the data into the right form for each model (learner in **mlr3** parlance) - just specify what the target is and what the features are, and **mlr3** will take care of the rest.
 
-We need to make a regression task since we will be estimating payments. So we make a new instance of the `TaskRegr` class via `TaskRegr$new`.
-When loading the data in via the `backend`, we've omitted `mu` since this is not used in the modelling. 
-We've also omitted the factor versions of `acc` and `dev`.
+We need to make a regression task since we will be estimating payments. So we make a new instance of the `TaskRegr` class via `TaskRegr$new`. When loading the data in via the `backend`, we've omitted `mu` since this is not used in the modelling. We've also omitted the factor versions of `acc` and `dev`.
 
 ```{r}
 # note can also use the sugar function tsk()
@@ -410,12 +389,10 @@ task
 
 We need to ensure everything is correctly assigned:
 
-* Future data must not be used for model training. Currently all parts of the triangle are used because we loaded all the data into the `backend`.
-* The right features must be used in model training. Right now `row_id` and `train_ind` are also included in the features which is incorrect.
+-   Future data must not be used for model training. Currently all parts of the triangle are used because we loaded all the data into the `backend`.
+-   The right features must be used in model training. Right now `row_id` and `train_ind` are also included in the features which is incorrect.
 
-
-For the first, we'll use `row_roles` to ensure that future data is not used for model training.
-There are two types of `row_roles` - `use` and `validation`. Right now all rows are in `use`.
+For the first, we'll use `row_roles` to ensure that future data is not used for model training. Only rows with the `use` role are used in model training. Right now all rows are in `use`.
 
 ```{r}
 #| collapse: true
@@ -426,20 +403,16 @@ print(length(task$row_roles$use))
 # for brevity just print first 10 elements
 print(task$row_roles$use[1:10])
 
-# number of entries in validation
-print(length(task$row_roles$validation))
-
 
 ```
 
-
-Move all future values (`train_ind==FALSE`) into `validation` so they are not used in the model.
+Remove all future values (`train_ind==FALSE`) from `use` so they are not used in the model. (Earlier versions of **mlr3** had a separate `validation` or `holdout` role for these rows; current versions only have `use`.)
 
 We can't edit row_roles directly, so use the method (`set_row_roles()`) to do this. Supply the list of future row_ids in the first argument.
 
 ```{r}
 
-task$set_row_roles(dat[train_ind==FALSE, row_id], roles="holdout")
+task$set_row_roles(dat[train_ind==FALSE, row_id], remove_from="use")
 
 ```
 
@@ -451,29 +424,27 @@ Check that the task has been updated correctly.
 # number of entries in use
 print(length(task$row_roles$use))
 
-# for brevity just print the end of the second accident period - row id 80 should be in validate
+# for brevity just print the end of the second accident period - row id 80 should not be in use
 print(task$row_roles$use[70:90])
 
-# number of entries in holdout
-print(length(task$row_roles$holdout))
-print(task$row_roles$validation[1:10])
+# number of future rows no longer in use
+print(nrow(dat) - length(task$row_roles$use))
 
 
 ```
 
 This looks right (we've checked more than this, but have limited what we display in this notebook).
 
-
 Now we need to remove `row_id` and `train_ind` from the list of features:
 
-* we'll ignore `train_ind` (so it won't have any role)
-* we'll set `row_id` to be a name. This could be used in plots to label points if needed.
+-   we'll ignore `train_ind` (so it won't have any role)
+-   we'll remove `row_id` from the features (so it won't have any role either). Earlier versions of **mlr3** allowed us to set `row_id` as a name for labelling points in plots, but names must now be character, not integer.
 
 ```{r}
 #| collapse: true
 
-# make row_id a name
-task$set_col_roles("row_id", roles="name")
+# remove row_id from the features
+task$set_col_roles("row_id", remove_from="feature")
 
 # drop train_ind from the feature list
 task$col_roles$feature <- setdiff(task$feature_names, "train_ind")  
@@ -485,32 +456,21 @@ task
 task$col_roles
 ```
 
-
 ## Tuning process for hyper-parameters
 
-Machine learning models have a number of hyper-parameters that control the model fit.
-Tweaking the hyper-parameters that control model fitting (e.g. for decision trees, the depth of the tree, or for random forests, the number of trees to average over) can have a significant impact on the quality of the fit. 
-The standard way of doing this is to use a train and test data set where:
+Machine learning models have a number of hyper-parameters that control the model fit. Tweaking the hyper-parameters that control model fitting (e.g. for decision trees, the depth of the tree, or for random forests, the number of trees to average over) can have a significant impact on the quality of the fit. The standard way of doing this is to use a train and test data set where:
 
-* The model is trained (built) on the train data set
-* The performance of the model is evaluated on the test data set
-* This is repeated for a number of different combinations of hyper-parameters, and the best performing one is selected.
+-   The model is trained (built) on the train data set
+-   The performance of the model is evaluated on the test data set
+-   This is repeated for a number of different combinations of hyper-parameters, and the best performing one is selected.
 
-Evaluating the models on a separate data set not used in the model fitting helps to control over-fitting.
-Usually we would then select the hyper-parameters that lead to the best results on the test data set and use these to predict our future values.
+Evaluating the models on a separate data set not used in the model fitting helps to control over-fitting. Usually we would then select the hyper-parameters that lead to the best results on the test data set and use these to predict our future values.
 
-There are various ways we can select the test and train data sets.
-For this work we use cross-validation. We'll give a brief overview of it below. 
-Note that we will be discussing validation options in a separate article. 
-
-
+There are various ways we can select the test and train data sets. For this work we use cross-validation. We'll give a brief overview of it below. Note that we will be discussing validation options in a separate article.
 
 ### Cross-validation
 
-The simplest implementation of a train and test partition is a random one where each point in the data set is allocated to train and test at random.
-Typically, the train part might be around 70-80% of the data and the test part the remainder.
-
-
+The simplest implementation of a train and test partition is a random one where each point in the data set is allocated to train and test at random. Typically, the train part might be around 70-80% of the data and the test part the remainder.
 
 ```{r}
 #| echo: false
@@ -569,7 +529,6 @@ p3 <- p3 + annotate(geom="text", label="Test", x=6.5, y=7.5, size=6, colour="whi
 
 ```
 
-
 **Random test data set**
 
 ```{r}
@@ -581,13 +540,13 @@ Cross-validation repeats this type of split a number of times.
 
 In more detail, the steps are:
 
-* Randomly partition the data into *k* equal-sized folds (between 5-10 folds are common choices). These folds are then fixed for the remainder of the algorithm. 
-  + This means that we do a train/test split like the triangle above but repeat this *k* times.
-* Fit the model using data from *k*-1 of the folds, using the remaining fold as the test data. Do this *k* times, so each fold is used as test data once.
-* Calculate the performance metrics for each model on the corresponding test fold.
-* Average the performance metrics across all the folds.
+-   Randomly partition the data into *k* equal-sized folds (between 5-10 folds are common choices). These folds are then fixed for the remainder of the algorithm.
+    -   This means that we do a train/test split like the triangle above but repeat this *k* times.
+-   Fit the model using data from *k*-1 of the folds, using the remaining fold as the test data. Do this *k* times, so each fold is used as test data once.
+-   Calculate the performance metrics for each model on the corresponding test fold.
+-   Average the performance metrics across all the folds.
 
-A simplified representation of the process is given below. 
+A simplified representation of the process is given below.
 
 **5-fold cross validation**
 
@@ -624,17 +583,13 @@ p <- p +
 p
 ```
 
-
-Cross-validation provides an estimate of out-of-sample performance even though all the data is used for training and testing. 
-It is often considered more robust due to its use of the full dataset for testing, but can be computationally expensive for larger datasets. Here we only have a small amount of data, so there is an advantage to using the full dataset, whilst the computational cost is manageable. 
-
+Cross-validation provides an estimate of out-of-sample performance even though all the data is used for training and testing. It is often considered more robust due to its use of the full dataset for testing, but can be computationally expensive for larger datasets. Here we only have a small amount of data, so there is an advantage to using the full dataset, whilst the computational cost is manageable.
 
 ### Setting up cross-validation in mlr3
 
 We can set up a cross-validation resampler in mlr3 that can then be applied to any model. As always, the [book](https://mlr3book.mlr-org.com/resampling.html) is a useful starting reference point.
 
-Here we will use 6-fold cross validation. 
-
+Here we will use 6-fold cross validation.
 
 ```{r}
 
@@ -649,7 +604,6 @@ set.seed(42)  # reproducible results
 crossval$instantiate(task)   
 
 ```
-
 
 Below we show the allocation of points into test and train for each fold - the dark blue points are the test subset in each of the 6 folds.
 
@@ -693,7 +647,6 @@ folds <- melt(xydat,
 
 ```
 
-
 ```{r}
 #| echo: false
 #| fig-height: 5
@@ -711,11 +664,9 @@ ggplot(data=folds, aes(x=dev, y=acc, colour=value)) +
 
 ```
 
-
 ### Performance measure
 
-As well as the cross-validation process, we want to set up a performance measure to use.
-Here we will use RMSE (root mean square error).
+As well as the cross-validation process, we want to set up a performance measure to use. Here we will use RMSE (root mean square error).
 
 ```{r}
 # to see all measures use 
@@ -728,17 +679,13 @@ measure <- msr("regr.rmse")
 
 ```
 
-
 ### Searching hyper-parameter space
 
-Searching hyper-parameter space needs to be customised to each model, so we can't set up a common framework here.
-However, to control computations, it is useful to set a limit on the number of searches that can be performed in a tuning exercise.
-**mlr3** offers a number of different options for terminating searches - here we are just going to use the simplest one - where only a limited number of evaluations are permitted.
+Searching hyper-parameter space needs to be customised to each model, so we can't set up a common framework here. However, to control computations, it is useful to set a limit on the number of searches that can be performed in a tuning exercise. **mlr3** offers a number of different options for terminating searches - here we are just going to use the simplest one - where only a limited number of evaluations are permitted.
 
 Given how we set up the tuning process below we need 25 evaluations for the decision tree and random forest models. We need many more evaluations for the XGBoost model since we tune more parameters. However, this can take a long time to run. In practice, using a more powerful computer, or running things in parallel can help.
 
 So we've set the number of evaluations to a low number here (25). For the XGBoost model, we used 500 evaluations to tune the hyper-parameters and saved the results for use here.
-
 
 ```{r}
 
@@ -750,31 +697,23 @@ evals_trm = trm("evals", n_evals = 25)
 
 ```
 
-
-
 ## Fitting some ML models
-
 
 Now it's time to fit and tune the following ML models using **mlr3**:
 
-* Decision tree 
-* Random forest
-* XGBoost
-
+-   Decision tree
+-   Random forest
+-   XGBoost
 
 ### Decision tree
 
-A decision tree is unlikely to be a very good model for this data, and tuning often doesn't help much.
-Nonetheless, it's a simple model, so it's useful to fit it to see what happens.
+A decision tree is unlikely to be a very good model for this data, and tuning often doesn't help much. Nonetheless, it's a simple model, so it's useful to fit it to see what happens.
 
-To illustrate the use of mlr3, we'll first show how to fit a model using the default hyper-parameters.
-We'll then move onto the code needed to run hyper-parameter tuning using cross-validation.
-
+To illustrate the use of mlr3, we'll first show how to fit a model using the default hyper-parameters. We'll then move onto the code needed to run hyper-parameter tuning using cross-validation.
 
 ### Fitting a single model
 
 First let's fit a decision tree using default parameters.
-
 
 ```{r}
 # create a learner, ie a container for a decision tree model
@@ -789,10 +728,9 @@ rpart.plot::rpart.plot(lrn_rpart_default$model, roundint = FALSE)
 
 ```
 
-If you are unfamiliar with decision tree diagrams, the model specifies that, for example, for accident years greater than 17, with development periods less than 7.5 (ie 7 or under) and less than 4.5, the predicted claim cost is $43m. 
+If you are unfamiliar with decision tree diagrams, the model specifies that, for example, for accident years greater than 17, with development periods less than 7.5 (ie 7 or under) and less than 4.5, the predicted claim cost is \$43m.
 
-While the tree is fairly simple, we do see splits for acc<17 and dev<21, which match the location of the interaction.
-
+While the tree is fairly simple, we do see splits for acc\<17 and dev\<21, which match the location of the interaction.
 
 Here's a list of the parameters - the documentation on `rpart.control` will have more information.
 
@@ -803,18 +741,15 @@ lrn_rpart_default$param_set
 
 Let's try tuning the `cp` and `minsplit` parameters.
 
-
-
 #### Tuning the decision tree
 
 To set up the tuning we need to specify:
 
-* The ranges of values to search over
-* A resampling strategy (already have this - crossvalidation)
-* An evaluation measure (this is RMSE)
-* A termination criterion so searches don't go on for ever (our `evals_trm`)
-* The search strategy (e.g. grid search, random search, etc - see, e.g., [this post](https://towardsdatascience.com/hyperparameter-tuning-a-practical-guide-and-template-b3bf0504f095) )
-
+-   The ranges of values to search over
+-   A resampling strategy (already have this - crossvalidation)
+-   An evaluation measure (this is RMSE)
+-   A termination criterion so searches don't go on for ever (our `evals_trm`)
+-   The search strategy (e.g. grid search, random search, etc - see, e.g., [this post](https://towardsdatascience.com/hyperparameter-tuning-a-practical-guide-and-template-b3bf0504f095) )
 
 We first set ranges of values to consider for these using functionality from the **paradox** library.
 
@@ -833,17 +768,14 @@ We can see what's going to be searched over if we specify a 5x5 grid
 rbindlist(generate_design_grid(tune_ps_rpart, 5)$transpose())
 ```
 
-
-Given we only have 25 points (in a grid of 5), we can easily evaluate every option so we'll use a grid search strategy.
-In practice other search strategies may be preferable - e.g. a random search often gets similar results to a grid search, in a much smaller amount of time.
-Another possible choice is Bayesian optimisation search.
+Given we only have 25 points (in a grid of 5), we can easily evaluate every option so we'll use a grid search strategy. In practice other search strategies may be preferable - e.g. a random search often gets similar results to a grid search, in a much smaller amount of time. Another possible choice is Bayesian optimisation search.
 
 So now we have everything we need to tune our hyper-parameters so we can set this up in **mlr3** now.
 
 ```{r}
 
 # create the hyper-parameter for this particular learner/model
-instance_rpart <- TuningInstanceSingleCrit$new(
+instance_rpart <- TuningInstanceBatchSingleCrit$new(
   task = task,
   learner = lrn("regr.rpart"),
   resampling = crossval,
@@ -858,9 +790,7 @@ tuner <- tnr("grid_search", resolution = 5)
 
 ```
 
-
-
-Finally, we run the tuning on the `instance_rpart` space. 
+Finally, we run the tuning on the `instance_rpart` space.
 
 ```{r}
 #| results: hide
@@ -879,7 +809,6 @@ lgr::get_logger("mlr3")$set_threshold("info")
 
 ```
 
-
 The parameters in the best fit may be accessed here:
 
 ```{r}
@@ -887,7 +816,6 @@ The parameters in the best fit may be accessed here:
 instance_rpart$result_learner_param_vals
 
 ```
-
 
 So we can now fit a final model to all the data using these optimised parameters.
 
@@ -903,17 +831,13 @@ rpart.plot::rpart.plot(lrn_rpart_tuned$model, roundint = FALSE)
 
 ```
 
-This model is much more complicated than the original and looks overfitted - we'll see if this is the case when we evaluate the model performance later in the article. 
-
-
+This model is much more complicated than the original and looks overfitted - we'll see if this is the case when we evaluate the model performance later in the article.
 
 ### Random forest fitting
 
 The **ranger** random forest package is implemented in **mlr3learners** (the regression version is `regr.ranger`).
 
 Let's have a look at the hyper-parameters.
-
-
 
 ```{r}
 
@@ -924,7 +848,6 @@ lrn("regr.ranger")$param_set
 Here, we'll try tuning number of trees (`num.trees`) and the minimum node size (`min.node.size`). `max.depth`, `mtry` and `sample.fraction` are also often helpful to tune.
 
 We'll follow the same steps as for decision trees - set up a parameter space for searching, combine this with RMSE and cross-validation and then tune using grid search.
-
 
 ```{r}
 #| results: hide
@@ -938,7 +861,7 @@ tune_ps_ranger <- ps(
 # to see what's searched if we set a grid of 5
 #rbindlist(generate_design_grid(tune_ps_ranger, 5)$transpose())
 
-instance_ranger <- TuningInstanceSingleCrit$new(
+instance_ranger <- TuningInstanceBatchSingleCrit$new(
   task = task,
   learner = lrn("regr.ranger"),
   resampling = crossval,
@@ -970,7 +893,6 @@ instance_ranger$result_learner_param_vals
 
 ```
 
-
 Now we fit the model to all the parameters
 
 ```{r}
@@ -983,9 +905,6 @@ lrn_ranger_tuned$model
 
 
 ```
-
-
-
 
 ### XGBoost
 
@@ -1003,14 +922,9 @@ as.data.table(lrn("regr.xgboost")$param_set)[, .(id, class, default)]
 
 ```
 
-With gradient boosting, it is often helpful to optimise over hyper-parameters, so we will vary some parameters and select the best performing set.
-For speed reasons we will just consider `tweedie_variance_power`, `eta`, `max_depth` , and `nrounds` but in practice, we could consider doing more.
+With gradient boosting, it is often helpful to optimise over hyper-parameters, so we will vary some parameters and select the best performing set. For speed reasons we will just consider `tweedie_variance_power`, `eta`, `max_depth` , and `nrounds` but in practice, we could consider doing more.
 
-The steps are the generally same as before for decision trees and random forests.
-However as we are searching over a greater number of parameters, we've switched to a random search to try to achieve better results.
-Depending on your computer, this step takes a while to run (since our terminator is 500 evaluations) - so it might be a good point to grab a cup of coffee or tea! Alternatively reduce the number of evaluations in `eval_trm`.
-
-
+The steps are the generally same as before for decision trees and random forests. However as we are searching over a greater number of parameters, we've switched to a random search to try to achieve better results. Depending on your computer, this step takes a while to run (since our terminator is 500 evaluations) - so it might be a good point to grab a cup of coffee or tea! Alternatively reduce the number of evaluations in `eval_trm`.
 
 ```{r}
 #| collapse: true
@@ -1033,7 +947,7 @@ tune_ps_xgboost <- ps(
   nrounds = p_int(lower = 100, upper = 500)
 )
 
-instance_xgboost <- TuningInstanceSingleCrit$new(
+instance_xgboost <- TuningInstanceBatchSingleCrit$new(
   task = task,
   learner = lrn("regr.xgboost"),
   resampling = crossval,
@@ -1073,7 +987,6 @@ However, remember that these results are from 25 evaluations only, and with 4 hy
 
 The table below shows the results we got from 500 evaluations along with the results we got in earlier development work for this article (the hyper-parameter tuning results are subject to randomness, first due to the specification of the cross-validation folds and second due to the random search). We'll use these when looking at the model.
 
-
 ```{r}
 #| echo: false
 
@@ -1087,13 +1000,10 @@ datatable(xgb_res)
 
 ```
 
-
-
 We'll fit both models here:
 
-* `lrn_xgboost_tuned` - the results found from running the tuning code with 500 evaluations
-* `lrn_xgboost_prevtuned` - the best results we found in previous work
-
+-   `lrn_xgboost_tuned` - the results found from running the tuning code with 500 evaluations
+-   `lrn_xgboost_prevtuned` - the best results we found in previous work
 
 ```{r}
 lrn_xgboost_prevtuned = lrn("regr.xgboost", objective="reg:tweedie", nrounds=233, 
@@ -1108,7 +1018,6 @@ lrn_xgboost_tuned$train(task)
 
 ```
 
-
 If, instead, you would like to fit the XGBoost model found after 25 evaluations, you can use the code below to pick up the selected values after tuning. This replaces the model fitted above using the hyper-parameters found after 500 evaluations.
 
 ```{r}
@@ -1122,17 +1031,14 @@ lrn_xgboost_tuned$train(task)
 
 We haven't run this code so our `lrn_xgboost_tuned` uses the 500 evaluations results.
 
-
 ### Consolidate results
 
 Now we will consolidate results for these models. We will gather together:
 
-* RMSE for past and future data
-* predictions for each model.
+-   RMSE for past and future data
+-   predictions for each model.
 
-Note that **mlr3** has various benchmarking tools which we haven't used here - partially because we want to focus on the concepts rather than the code and partially because we want to compare the results to a couple of other models not fitted in the same framework. If you're interested in learning more then the section on [benchmarking](https://mlr3book.mlr-org.com/benchmarking.html) in the mlr3 book is a good start. 
-[Pipelines](https://mlr3book.mlr-org.com/pipelines.html) offer more flexible functionality too.
-
+Note that **mlr3** has various benchmarking tools which we haven't used here - partially because we want to focus on the concepts rather than the code and partially because we want to compare the results to a couple of other models not fitted in the same framework. If you're interested in learning more then the section on [benchmarking](https://mlr3book.mlr-org.com/benchmarking.html) in the mlr3 book is a good start. [Pipelines](https://mlr3book.mlr-org.com/pipelines.html) offer more flexible functionality too.
 
 First, we'll set up a data.table to hold the model projections for each model and populate these projections for each model
 
@@ -1148,11 +1054,10 @@ lrn_xgboost_prevtuned$id <- "regr.xgboost_prev"
 
 
 for(l in lrnrs){
-  #learner$predict(task, row_ids) is how to get predicted values, returns 3 cols with preds in response
-  # use row_ids to tell it to use entire data set, ie "use" and validation rows
-  #model_forecasts[, (nl) := l$predict(task, row_ids=1:nrow(dat))$response]
-  
-  model_forecasts[, l$id := l$predict(task=task, row_ids=1:nrow(dat))$response]
+  #learner$predict_newdata(newdata) is how to get predicted values, returns 3 cols with preds in response
+  # pass the entire data set, ie past and future rows
+
+  model_forecasts[, l$id := l$predict_newdata(dat)$response]
 }
 
 tail(model_forecasts)
@@ -1160,13 +1065,10 @@ tail(model_forecasts)
 
 ```
 
-
 Before we do any analysis, let's fit a couple more models to compare these results against:
 
-* a Chainladder model
-* a LASSO model
-
-
+-   a Chainladder model
+-   a LASSO model
 
 ### Chainladder - the baseline model
 
@@ -1176,23 +1078,19 @@ It's important to note that we will just use a volume-all Chainladder (i.e. incl
 
 At the same time, no model, whether it be the Chainladder, or a more sophisticated ML model should be accepted without further testing, so on that basis, comparing Chainladder and ML results without modification is a reasonable thing to do. Better methods should require less human intervention to return a reasonable result.
 
-
-
 #### Getting the Chainladder reserve estimates
-
 
 The Chainladder reserve can also be calculated using a GLM with:
 
-* Accident and development factors
-* The Poisson or over-dispersed Poisson distribution
-* The log link.
+-   Accident and development factors
+-   The Poisson or over-dispersed Poisson distribution
+-   The log link.
 
 We've used this method here as it's easy to set up in R but practical work using the Chain ladder may be better done with a package like the [R ChainLadder package](https://cran.r-project.org/web/packages/ChainLadder/index.html).
 
-The easiest way to do this is to work outside **mlr3** and use the `glm()` function directly - this is because our mlr3 `task` doesn't contain `accf` and `devf`. 
+The easiest way to do this is to work outside **mlr3** and use the `glm()` function directly - this is because our mlr3 `task` doesn't contain `accf` and `devf`.
 
-Here's the code using `glm()` and the `predict()` method to add predicted values into `model_forecasts`. 
-
+Here's the code using `glm()` and the `predict()` method to add predicted values into `model_forecasts`.
 
 ```{r}
 cl <- glm(data=dat[train_ind==TRUE, .(pmts, accf, devf)], formula=pmts ~ accf + devf, family=quasipoisson(link="log"))
@@ -1200,11 +1098,9 @@ model_forecasts[, "regr.glm" := predict(cl, newdata=dat[, .(pmts, accf, devf)], 
 
 ```
 
-
-It is possible to fit this in **mlr3** too - but as we need to create a new task, it's easier to fit it directly uisng `glm()` as above. However, we've included the **mlr3** code below for those who are interested. There's a good bit more code here since we need to set up a new task and a new learner. 
+It is possible to fit this in **mlr3** too - but as we need to create a new task, it's easier to fit it directly uisng `glm()` as above. However, we've included the **mlr3** code below for those who are interested. There's a good bit more code here since we need to set up a new task and a new learner.
 
 It isn't necessary to run this code (we haven't used it below) but if you do, the end result will be that it recalculates the `regr.glm` variable in the `model_forecasts` data.table.
-
 
 ```{r, eval=FALSE}
 #-------------------------------------
@@ -1213,9 +1109,9 @@ task_cl <- TaskRegr$new(id = "reserves",
                      backend = dat[, .(pmts, train_ind, row_id, accf, devf)],
                      target = "pmts")
 
-task_cl$set_row_roles(dat[train_ind==FALSE, row_id], roles="validation")
+task_cl$set_row_roles(dat[train_ind==FALSE, row_id], remove_from="use")
 
-task_cl$set_col_roles("row_id", roles="name")
+task_cl$set_col_roles("row_id", remove_from="feature")
 
 # drop train_ind from the feature list
 task_cl$col_roles$feature <- setdiff(task_cl$feature_names, "train_ind")  
@@ -1235,39 +1131,34 @@ summary(lrn_glm$model)
 #-------------------------------------
 # add the predicted values to model_forecasts in the same way as we did for the other models.
 
-model_forecasts[, lrn_glm$id := lrn_glm$predict(task=task_cl, row_ids=1:nrow(dat))$response]
+model_forecasts[, lrn_glm$id := lrn_glm$predict_newdata(dat)$response]
 
 
 ```
 
-
-
 ### LASSO (regularised regression)
 
-Finally, we will use the LASSO to fit a model. We are going to fit the same model as we did in our previous [chapter](@f-lasso). We'll include a bare-bones description of the model here. If you haven't seen it before, then you may want to just take the model as given and skip ahead to the next section. Once you've read this entire article you may then wish to read the post on the LASSO model to understand the specifics of this model.
+Finally, we will use the LASSO to fit a model. We are going to fit the same model as we did in our previous [chapter](06_lasso.qmd). We'll include a bare-bones description of the model here. If you haven't seen it before, then you may want to just take the model as given and skip ahead to the next section. Once you've read this entire article you may then wish to read the post on the LASSO model to understand the specifics of this model.
 
 The main things to note about this model are:
 
-* Feature engineering is needed to produce continuous functions of accident / development / calendar quarters for the LASSO to fit.
-* The blog post and related paper detail how to do this - essentially we create a large group of basis functions from the primary `acc`, `dev` and `cal` variables that are flexible enough to capture a wide variety of shapes.
-* If we want to use **mlr3** to do this, then we need to create a task that contains these basis functions as features.
-* Cross-validation can be done within the underlying LASSO package (**glmnet**) rather than via **mlr3**. This is what we've done here.
-
+-   Feature engineering is needed to produce continuous functions of accident / development / calendar quarters for the LASSO to fit.
+-   The blog post and related paper detail how to do this - essentially we create a large group of basis functions from the primary `acc`, `dev` and `cal` variables that are flexible enough to capture a wide variety of shapes.
+-   If we want to use **mlr3** to do this, then we need to create a task that contains these basis functions as features.
+-   Cross-validation can be done within the underlying LASSO package (**glmnet**) rather than via **mlr3**. This is what we've done here.
 
 There's a reasonable amount of code to run this model, whether we use **mlr3** or not:
 
-* We need to create all the basis functions
-* **mlr3** only - we need to set up a task
-* We need to train the model using **glmnet**'s cross-validation function, `cv_glmnet()`.
-* We then need to predict using the values for a particular penalty setting (the regularisation parameter) - following the paper, we use the penalty value that leads to the lowest cross-validation error.
+-   We need to create all the basis functions
+-   **mlr3** only - we need to set up a task
+-   We need to train the model using **glmnet**'s cross-validation function, `cv_glmnet()`.
+-   We then need to predict using the values for a particular penalty setting (the regularisation parameter) - following the paper, we use the penalty value that leads to the lowest cross-validation error.
 
 Since the blog post shows how to do this using **glmnet** directly, here we use some **mlr3** code to fit the model to show how it would work in **mlr3**. As with the Chainladder/GLM example, it's more efficient code-wise to do the fitting outside of **mlr3**.
-
 
 ### Basis functions
 
 The first step is to create all the basis functions that we need. The functions below create the ramp and step functions needed (over 4000 of these!). The end result is a data.table of the original payments and all the basis functions. As noted above, all the details are in the blog post and paper.
-
 
 ```{r}
 
@@ -1358,9 +1249,7 @@ GetInts <- function(vec1, vec2, vecname1, vecname2, np, scaling1, scaling2) {
 }
 ```
 
-
-Now the functions are defined, we'll create a data.table of basis functions here which we'll use later when fitting the LASSO.
-The `dat_plus` table will hold them.
+Now the functions are defined, we'll create a data.table of basis functions here which we'll use later when fitting the LASSO. The `dat_plus` table will hold them.
 
 ```{r}
 
@@ -1412,8 +1301,6 @@ dat_plus <- cbind(dat[, .(pmts, train_ind, row_id)], varset)
 
 ```
 
-
-
 ### mlr3 setup for LASSO
 
 First we need to set up a task. This differs from the tree-based models task as follows in that the input variables are all the basis functions we created and not the raw accident / development / calendar quarter terms - the `dat_plus` data.table.
@@ -1425,23 +1312,21 @@ Also we don't need to set up a cross-validation resampling for this task since t
 task_lasso <- TaskRegr$new(id = "reserves_lasso", backend = dat_plus, target = "pmts")
 
 # sort out row and column roles
-task_lasso$set_row_roles(dat[train_ind==FALSE, row_id], roles="holdout")
+task_lasso$set_row_roles(dat[train_ind==FALSE, row_id], remove_from="use")
 
-# turn row_id into a name
-task_lasso$set_col_roles("row_id", roles="name")
+# remove row_id from the features
+task_lasso$set_col_roles("row_id", remove_from="feature")
 
 # drop train_ind from the feature list
 task_lasso$col_roles$feature <- setdiff(task_lasso$feature_names, "train_ind")  
 
 ```
 
-
 ### Model fitting
 
 As noted above, the **glmnet** package has an inbuilt cross-validation function to fit LASSO models so we'll use that rather than running cross validation via **mlr3**. We'll use a Poisson distribution so the cross-validation will look to minimise the Poisson deviance.
 
 The results will not be identical to those in the paper - that used 8-fold cross-validation and, even if the number of folds were the same, the random number seeds will be different, so the composition of the folds would be different.
-
 
 ```{r}
 use_pmax  <- num_periods^2   # max number of variables ever to be nonzero
@@ -1469,9 +1354,7 @@ lrn_cv_glmnet$train(task_lasso)
 
 ```
 
-
 The `s` parameter requires a little more explanation. The `regr.cv_glmnet` learner (which uses the `cv_glmnet()` function) fits models for many different possible penalty values (termed the `lambda` vector). For each of these, the average error is calculated across all folds. These are then plotted (together with error bars in the special plot created when we plot a `cv.glmnet` results object).
-
 
 ```{r}
 # Check the path includes a minimum value of error
@@ -1479,32 +1362,26 @@ plot(lrn_cv_glmnet$model)
 
 ```
 
-
 The two dotted lines in this plot represent two special penalty (or `lambda` values):
 
-* the `lambda.min` value - the penalty value which has the lowest cross-validation error (the left-most dotted line)
-* the `lambda.1se` value - the penalty value where the cross-validation error is 1 standard error from the minimum value and the model is simpler (the right-most dotted line).
+-   the `lambda.min` value - the penalty value which has the lowest cross-validation error (the left-most dotted line)
+-   the `lambda.1se` value - the penalty value where the cross-validation error is 1 standard error from the minimum value and the model is simpler (the right-most dotted line).
 
 These names come from the **glmnet** package - `cv.glmnet` objects include these values. It's important to check that a true minimum has been found - if the left-most line (the `lambda.min` value) is the final value where the penalty is lowest, this suggests that the `lambda` vector needs to be lengthened and have smaller values than the current minimum. It's possible to supply a user-defined vector of penalty values in this case.
 
-When working directly with **glmnet** we can easily access the model corresponding to any parameter value. When using `regr.cvglmnet ` in **mlr3**, we need to specify which penalty value to use for predictions. By default, the **mlr3** `predict` method uses `lambda.1se`, so we specify `s="lambda.min"` to use the `lambda.min` value as in the LASSO blog post.
-
+When working directly with **glmnet** we can easily access the model corresponding to any parameter value. When using `regr.cvglmnet` in **mlr3**, we need to specify which penalty value to use for predictions. By default, the **mlr3** `predict` method uses `lambda.1se`, so we specify `s="lambda.min"` to use the `lambda.min` value as in the LASSO blog post.
 
 Now we add the predictions to the `model_forecasts` table.
 
 ```{r}
-model_forecasts[, lrn_cv_glmnet$id := lrn_cv_glmnet$predict(task_lasso, row_ids = 1:nrow(dat))$response]
+model_forecasts[, lrn_cv_glmnet$id := lrn_cv_glmnet$predict_newdata(dat_plus)$response]
 ```
-
-
-
 
 ## Model analysis
 
 This is the interesting bit - let's look at all the models to see how they've performed (but remember not to draw too many conclusions about model performance from this example as discussed earlier!)
 
-Before we go any further though, we will make a long version of the data set (1 model result per row) as that will make a lot of calculations easier.
-data.table has a `melt` method for doing this. Tidyverse users may be more familiar with `pivot_longer()` which also does the same thing.
+Before we go any further though, we will make a long version of the data set (1 model result per row) as that will make a lot of calculations easier. data.table has a `melt` method for doing this. Tidyverse users may be more familiar with `pivot_longer()` which also does the same thing.
 
 ```{r}
 #| collapse: true
@@ -1525,15 +1402,13 @@ tail(model_forecasts_long)
 
 ```
 
-
 Here's a reminder on the model names:
 
-* `regr.glm` - Chainladder 
-* `regr.cv_glmnet` - LASSO 
-* `regr.rpart` - decision tree
-* `regr.ranger` - random forest
-* `regr.xgboost` and `regr.xgboost_prev` - the two XGBoost models.
-
+-   `regr.glm` - Chainladder
+-   `regr.cv_glmnet` - LASSO
+-   `regr.rpart` - decision tree
+-   `regr.ranger` - random forest
+-   `regr.xgboost` and `regr.xgboost_prev` - the two XGBoost models.
 
 ### RMSE
 
@@ -1541,10 +1416,9 @@ As discussed above, we are going to do these calculations manually rather than u
 
 For those who are unfamiliar, we've used a feature of data.table called chaining (similar in many ways to using the `%>%` pipe, or the newly introduced base R pipe, `|>`). The code does the following:
 
-* the first line calculates `(fitted-pmts)^2` for each row of the long table (the squared error contribution)
-* the second line sums up all these contributions grouped by `model` and by `train_ind`. It also gets the count of values
-* the third line calculates the RMSE as the square root of these average contributions
-
+-   the first line calculates `(fitted-pmts)^2` for each row of the long table (the squared error contribution)
+-   the second line sums up all these contributions grouped by `model` and by `train_ind`. It also gets the count of values
+-   the third line calculates the RMSE as the square root of these average contributions
 
 ```{r}
 
@@ -1558,7 +1432,6 @@ head(model_rmse)
 
 Let's have a look at these results separately for past and future data sets with results ranked.
 
-
 **Past data - train_ind == TRUE**
 
 ```{r}
@@ -1570,11 +1443,9 @@ model_rmse[train_ind==TRUE, .(model, num, rmse)][order(rmse),] |>
 
 ```
 
-On the training data, all the tuned models perform reasonably well, with the XGBoost models having the lowest RMSE, followed by the LASSO model.
-Unsurprisingly, the Chainladder model (regr.glm) has high RMSE - we know that these data will not be well modelled by a Chain ladder.
+On the training data, all the tuned models perform reasonably well, with the XGBoost models having the lowest RMSE, followed by the LASSO model. Unsurprisingly, the Chainladder model (regr.glm) has high RMSE - we know that these data will not be well modelled by a Chain ladder.
 
 However, the key indicator is performance on a hold-out data set, in this case the future data.
-
 
 **Future data - train_ind == FALSE**
 
@@ -1587,23 +1458,15 @@ model_rmse[train_ind==FALSE, .(model, num, rmse)][order(rmse),] |>
 
 ```
 
-
-For the future data, we see a very different story. As expected, the tuned decision tree does appear to be over-fitted - it performs poorer than the default decision tree. The LASSO model is the best, followed by the previously tuned XGBoost model. Despite having similar hyper-parameters, the two XGBoost models perform differently.
-
-
-
+For the future data, we see a very different story. As expected, the tuned decision tree does appear to be over-fitted - it performs poorer than the default decision tree. The LASSO model is the best, followed by the XGBoost model using the hyper-parameters from 500 evaluations (`regr.xgboost`). Despite having similar hyper-parameters, the two XGBoost models perform differently.
 
 ### Visualising the fit
 
-Although useful, the RMSE is just a single number so it's helpful to visualise the fit.
-In particular, because these are models for a reserving data set, we can take advantage of that structure when analysing how well each model is performing.
-
+Although useful, the RMSE is just a single number so it's helpful to visualise the fit. In particular, because these are models for a reserving data set, we can take advantage of that structure when analysing how well each model is performing.
 
 #### Fitted values
 
-First, lets show visualise the fitted payments.
-The graphs below show the log(fitted values), or log(payments) in the case of the actual values.
-
+First, lets show visualise the fitted payments. The graphs below show the log(fitted values), or log(payments) in the case of the actual values.
 
 ```{r}
 #| fig-height: 10
@@ -1624,12 +1487,12 @@ ggplot(model_forecasts_long_plot, aes(dev, acc)) +
   geom_raster(aes(fill = log_fitted)) +
   facet_wrap(~model, ncol=2)+
   scale_fill_viridis_c(begin=1, end=0) +
-  geom_line(aes(x=num_periods+1-acc, y=acc), colour=dgrey, size=2)+
+  geom_line(aes(x=num_periods+1-acc, y=acc), colour=dgrey, linewidth=2)+
   theme_classic()+
   theme(strip.text = element_text(size=8,colour=dgrey), strip.background = element_rect(colour="white", fill="white"))+
   theme(axis.title.x = element_text(size=8), axis.text.x  = element_text(size=7))+
   theme(axis.title.y = element_text(size=8), axis.text.y  = element_text(size=7))+
-  theme(element_line(size=0.25, colour=dgrey))+
+  theme(element_line(linewidth=0.25, colour=dgrey))+
   theme(legend.position=c(0.75, 0.1), legend.direction = "horizontal", legend.title=element_blank(), legend.text=element_text(size=8))+
   labs(x="Accident Quarter", y="Development Quarter")+
   NULL
@@ -1638,27 +1501,22 @@ ggplot(model_forecasts_long_plot, aes(dev, acc)) +
 
 Some things are apparent from this:
 
-* The lack of interactions or diagonal effects in the Chain ladder (regr.glm)
-* All the machine learning models do detect and project the interaction
-* The blocky nature of the decision tree (regr.rpart) and the overfit to the past data
-* The random forest (regr.ranger) and XGBoost fit look smoother since they are a function of a number of trees.
-* The LASSO fit (regr.cv_glmnet) is the smoothest, which is not surprising since it consists of continuous functions.
-* Visually, the LASSO seems to capture the interaction the best.
-
-
+-   The lack of interactions or diagonal effects in the Chain ladder (regr.glm)
+-   All the machine learning models do detect and project the interaction
+-   The blocky nature of the decision tree (regr.rpart) and the overfit to the past data
+-   The random forest (regr.ranger) and XGBoost fit look smoother since they are a function of a number of trees.
+-   The LASSO fit (regr.cv_glmnet) is the smoothest, which is not surprising since it consists of continuous functions.
+-   Visually, the LASSO seems to capture the interaction the best.
 
 #### Actual vs Fitted heat maps
 
-We can also look at the model fits via heat maps of the actual/fitted values.
-The function defined below calculates the actual/fitted values, capping and collaring them at 400% and 25%.
-The values are then shaded so that:
+We can also look at the model fits via heat maps of the actual/fitted values. The function defined below calculates the actual/fitted values, capping and collaring them at 400% and 25%. The values are then shaded so that:
 
-* Dark blue = 25%
-* White = 100%
-* Dark red = 400%
+-   Dark blue = 25%
+-   White = 100%
+-   Dark red = 400%
 
 For triangular reserving data, these types of plots are very helpful when examining plot fit.
-
 
 First, here's a function to draw the heatmaps.
 
@@ -1686,17 +1544,17 @@ GraphHeatMap <- function(dat, x="dev", y="acc", facet="model", actual, fitted, l
              ][, .past_line := np + 1 - get(local_y)]
   
   
-  g <- ggplot(data=localdat, aes_string(x=local_x, y=local_y)) +
+  g <- ggplot(data=localdat, aes(x=.data[[local_x]], y=.data[[local_y]])) +
     geom_tile(aes(fill = .avsf_restrict_log))+scale_y_reverse()+
     facet_wrap(~get(facet), ncol=2)+
     theme_classic()+
     scale_fill_gradient2(name="AvF_min", low=mblue, mid="white", high=red, midpoint=0, space="Lab", na.value="grey50", guide="colourbar")+
     labs(x=xlab, y=ylab)+
-    geom_line(aes_string(x=".past_line", y=local_y), colour=dgrey, size=2)+
+    geom_line(aes(x=.past_line, y=.data[[local_y]]), colour=dgrey, linewidth=2)+
     theme(strip.text = element_text(size=8,colour="grey30"), strip.background = element_rect(colour="white", fill="white"))+
     theme(axis.title.x = element_text(size=8), axis.text.x  = element_text(size=7))+
     theme(axis.title.y = element_text(size=8), axis.text.y  = element_text(size=7))+
-    theme(element_line(size=0.25, colour="grey30"))+
+    theme(element_line(linewidth=0.25, colour="grey30"))+
     theme(legend.position="none", )+  # legend.direction = "horizontal", legend.title=element_blank(), legend.text=element_text(size=8)
     NULL    
   
@@ -1708,8 +1566,6 @@ GraphHeatMap <- function(dat, x="dev", y="acc", facet="model", actual, fitted, l
 
 ```
 
-
-
 ```{r}
 #| fig-height: 10
 
@@ -1718,25 +1574,19 @@ g$graph
 
 ```
 
-All models have shortcomings, but the LASSO and previously tuned XGBoost models outperform the others. 
-
-
+All models have shortcomings, but the LASSO model outperforms the others. Both XGBoost models over-estimate the payments in the later development quarters for the more recent accident quarters (the dark blue areas).
 
 #### Quarterly tracking
 
-Finally, we will look at the predictions for specific parts of the data set.
-Quarterly tracking graphs:
+Finally, we will look at the predictions for specific parts of the data set. Quarterly tracking graphs:
 
-* Plot the actual and fitted payments, including future values, by one of accident / development / calendar period
-* Hold one of the other triangle directions fixed, meaning that the third direction is then determined.
-* Additionally plot the underlying mean from which the data were simulated.
+-   Plot the actual and fitted payments, including future values, by one of accident / development / calendar period
+-   Hold one of the other triangle directions fixed, meaning that the third direction is then determined.
+-   Additionally plot the underlying mean from which the data were simulated.
 
 We'll use a couple of functions because we want to do this repeatedly.
 
-The first function (`GraphModelVals`) is from the blog on the LASSO model, and draws a single tracking graph.
-The second function (`QTracking`) generates the graphs for all models and uses the **patchwork** package to wrap them into a single plot.
-
-
+The first function (`GraphModelVals`) is from the blog on the LASSO model, and draws a single tracking graph. The second function (`QTracking`) generates the graphs for all models and uses the **patchwork** package to wrap them into a single plot.
 
 ```{r}
 
@@ -1778,11 +1628,11 @@ GraphModelVals<-function(dat, primary_predictor, secondary_predictor, secondary_
   
   # draw the tracking plots
   g <- ggplot(data=dat_long, aes(x=predictor, y=value, group=variable))+
-    geom_line(aes(linetype=variable, colour=variable, size=variable, alpha=variable))+
+    geom_line(aes(linetype=variable, colour=variable, linewidth=variable, alpha=variable))+
     geom_line(aes(linetype=variable, colour=variable))+
     scale_colour_manual(name="", values=c(red, dgrey, dgrey))+
     scale_linetype_manual(name="", values=c("solid", "solid", "dotted"))+
-    scale_size_manual(name="", values=c(2,1,1))+
+    scale_linewidth_manual(name="", values=c(2,1,1))+
     scale_alpha_manual(name="", values=c(0.8, 0.5, 0.5))+
     theme_classic()+
     annotate(geom="rect", xmin=xmin1, xmax=xmax1, ymin=ymin1, ymax=ymax1, alpha=0.1)+
@@ -1802,10 +1652,7 @@ GraphModelVals<-function(dat, primary_predictor, secondary_predictor, secondary_
 
 ```
 
-
-
-Let's have a look at the tracking for accident quarter when development quarter = 5.
-We'll wrap this in another function since we want to call this for a few different combinations.
+Let's have a look at the tracking for accident quarter when development quarter = 5. We'll wrap this in another function since we want to call this for a few different combinations.
 
 ```{r}
 
@@ -1857,7 +1704,6 @@ QTracking <- function(dat,
 
 ```
 
-
 ```{r}
 #| fig-height: 8
 #| fig-width: 8
@@ -1873,8 +1719,7 @@ QTracking(model_forecasts,
 
 ```
 
-Because this is mostly old data and because it is not affected by the interaction, the tracking should be generally good, even for the Chain ladder - which is the case (apart from the final quarter being a bit wild as can happen with a Chain ladder).
-The decision tree model is poor, the random forest and XGBoost model show some evidence of overfitting. The LASSO model seems to strike the right balance.
+Because this is mostly old data and because it is not affected by the interaction, the tracking should be generally good, even for the Chain ladder - which is the case (apart from the final quarter being a bit wild as can happen with a Chain ladder). The decision tree model is poor, the random forest and XGBoost model show some evidence of overfitting. The LASSO model seems to strike the right balance.
 
 Here are a few more tracking plots to help further illustrate the model fits.
 
@@ -1896,13 +1741,9 @@ QTracking(model_forecasts,
 
 ```
 
-
-Development quarter 24 is impacted by the interactions for accident quarters>17.
-All models reflect this to different extents, with XGBoost and the LASSO doing the best.
-
+Development quarter 24 is impacted by the interactions for accident quarters\>17. All models reflect this to different extents, with XGBoost and the LASSO doing the best.
 
 **Tracking for accident quarter when development quarter = 35**
-
 
 ```{r}
 #| fig-height: 8
@@ -1919,13 +1760,9 @@ QTracking(model_forecasts,
 
 ```
 
-
-
-This is quite hard for the models since most of the values are in the future. XGBoost (previously tuned) and the LASSO are the best here.
-
+This is quite hard for the models since most of the values are in the future. The LASSO is the best here - both XGBoost models over-estimate the payments for the later accident quarters.
 
 We can look at similar plots by development quarter for older and newer accident quarters
-
 
 **Tracking for development quarter when accident quarter = 5**
 
@@ -1942,8 +1779,6 @@ QTracking(model_forecasts,
 
 ```
 
-
-
 **Tracking for development quarter when accident quarter = 20**
 
 ```{r}
@@ -1959,20 +1794,15 @@ QTracking(model_forecasts,
 
 ```
 
-
-
-
-
 ## Reserves
 
 Finally, we'll look at the reserve estimates from the different models. For convenience, here's the mapping of model name to model type again:
 
-* `regr.glm` - Chainladder 
-* `regr.cv_glmnet` - LASSO 
-* `regr.rpart` - decision tree
-* `regr.ranger` - random forest
-* `regr.xgboost` and `regr.xgboost_prev` - the two XGBoost models.
-
+-   `regr.glm` - Chainladder
+-   `regr.cv_glmnet` - LASSO
+-   `regr.rpart` - decision tree
+-   `regr.ranger` - random forest
+-   `regr.xgboost` and `regr.xgboost_prev` - the two XGBoost models.
 
 ```{r}
 #| fig-height: 5
@@ -1997,10 +1827,10 @@ setkey(os_acc, model, acc)
 
 # create a factor variable from model so we can order it in the plot as we wish
 g1 <- ggplot(data=os_acc, aes(x=acc, y=reserve, group=model)) +
-  geom_line(aes(linetype=model, colour=model, size=model, alpha=model))+
+  geom_line(aes(linetype=model, colour=model, linewidth=model, alpha=model))+
   scale_colour_manual(name="", values=c(dgrey, red, dgrey, fuscia, dgrey, mblue, gold))+
   scale_linetype_manual(name="", values=c("solid", "solid", "dotted", "dotdash", "dashed", "longdash", "solid"))+
-  scale_size_manual(name="", values=c(2.5, 2, 1, 1.25, 1, 1.25, 1.5))+
+  scale_linewidth_manual(name="", values=c(2.5, 2, 1, 1.25, 1, 1.25, 1.5))+
   scale_alpha_manual(name="", values=c(1, 0.9, 0.5, 0.7, 0.5, 0.7, 0.9))+
   coord_cartesian(ylim=c(0, 100), xlim=c(0, 40))+
   theme_classic() +
@@ -2012,10 +1842,7 @@ g1
 
 ```
 
-
-
 Let's look at a zoomed in version of this plot.
-
 
 ```{r}
 #| fig-height: 5
@@ -2025,8 +1852,6 @@ Let's look at a zoomed in version of this plot.
 g1 + coord_cartesian(ylim=c(0, 40), xlim=c(10, 40))
 
 ```
-
-
 
 Finally, here are the overall reserves, summed over all accident quarters
 
@@ -2051,11 +1876,7 @@ os |>
 
 ```
 
-
-The best performers are the LASSO and the previously tuned XGBoost model.
-The overall reserve for the Chainladder model (regr.glm) hides the fact that this result is actually significant under-estimation in most accident quarters balanced by significant over-estimation in the last.
-
-
+The best performer is the LASSO, followed by the XGBoost model using the hyper-parameters from 500 evaluations (`regr.xgboost`). The overall reserve for the Chainladder model (regr.glm) hides the fact that this result is actually significant under-estimation in most accident quarters balanced by significant over-estimation in the last.
 
 ## Commentary
 
@@ -2063,17 +1884,16 @@ What's going on with the XGBoost results?
 
 As we noted when we fitted the XGBoost model, there are a few components of randomness from one run to another, with different seeds:
 
-1. The cross validation folds will be different
-2. The random search parameters will be different.
+1.  The cross validation folds will be different
+2.  The random search parameters will be different.
 
 For a small data set like this one, this has the potential to alter the results - afterall, getting a good result on the future data depends on whether the tuning gets lucky in terms of estimating the magnitude of the interaction.
 
 We could reduce the variability by uisng a grid-search over a fixed set of parameters but - full disclosure - that led to even worse results.
 
-So what's going on?
-It might be helpful to have another look at the folds used in the cross-validation.
-These are shown below - the yellow dots represent training data points in each fold, the blue dots are the test data.
-The grey rectangle marks the interaction.
+There is another source of variation: the version of the **xgboost** package. When this article was first written, the previously tuned XGBoost model (`regr.xgboost_prev`) gave the best XGBoost results, close to the LASSO. The **xgboost** package has changed a lot since then - for example, since version 2.0 it estimates the starting value of the model (`base_score`) from the data rather than using a fixed value of 0.5. Re-running this article with a current version of **xgboost** and the same hyper-parameters, both XGBoost models over-estimate the reserves, and the previously tuned model no longer does better than the one using the 500-evaluation hyper-parameters. The hyper-parameters were tuned with the old version, so they are not necessarily the best ones now - another illustration of how sensitive the XGBoost results are for this data.
+
+So what's going on? It might be helpful to have another look at the folds used in the cross-validation. These are shown below - the yellow dots represent training data points in each fold, the blue dots are the test data. The grey rectangle marks the interaction.
 
 ```{r}
 #| echo: false
@@ -2117,7 +1937,6 @@ folds <- melt(xydat,
 
 ```
 
-
 ```{r}
 #| fig-height: 6
 #| echo: false
@@ -2136,42 +1955,31 @@ ggplot(data=folds, aes(x=dev, y=acc, colour=value)) +
 
 ```
 
-The first thing that is apparent is that the interaction only applies to a very small number of points (10) in the past data.
-So in that sense, it's quite remarkable that the models perform as well as they actually do - they all detect the interaction.
-Where they start to slip up is that they do not necessarily follow the development quarter shape in the tail.
+The first thing that is apparent is that the interaction only applies to a very small number of points (10) in the past data. So in that sense, it's quite remarkable that the models perform as well as they actually do - they all detect the interaction. Where they start to slip up is that they do not necessarily follow the development quarter shape in the tail.
 
-With cross-validation, all points are in the test data set once and once only. 
-So it seems to be the case that the particular allocation of data into folds in this notebook leads to poorer results for the XGBoost model.
-In other words, in our previous tuning for XGBoost we got lucky.
+With cross-validation, all points are in the test data set once and once only. So it seems to be the case that the particular allocation of data into folds in this notebook leads to poorer results for the XGBoost model. In other words, in our previous tuning for XGBoost we got lucky (and, as noted above, with the current version of **xgboost** even those hyper-parameters no longer give good results).
 
 So far, XGBoost seems to be the only model impacted in this way. Based on looking at a few different sets of results, the LASSO model has generally been good for different folds and for 5-, 6- and 8-fold validation. The performance of the ranger model doesn't appear to change all that much.
 
-However, given XGBoost's popularity and flexibility, this result is not ideal.
-The question is: can we improve matters?
+However, given XGBoost's popularity and flexibility, this result is not ideal. The question is: can we improve matters?
 
 Success in machine learning often comes down to optimising the following:
 
-* What you model
-* How you model (i.e. what features you use)
-* Your performance measure
-* Your train/test split.
+-   What you model
+-   How you model (i.e. what features you use)
+-   Your performance measure
+-   Your train/test split.
 
-Reserving is a forecasting problem - we have a time series of payments and we want to forecast into the future.
-This suggests that cross-validation is not an ideal method for tuning reserving models - we would be better with a train/test split where the test data is in the future relative to the past data.
+Reserving is a forecasting problem - we have a time series of payments and we want to forecast into the future. This suggests that cross-validation is not an ideal method for tuning reserving models - we would be better with a train/test split where the test data is in the future relative to the past data.
 
-This problem has been discussed in the context of time series modelling, where the use of rolling window cross-validation techniques has been advocated. 
-We'll be discussing this in a future article.
-
+This problem has been discussed in the context of time series modelling, where the use of rolling window cross-validation techniques has been advocated. We'll be discussing this in a future article.
 
 ## Conclusion
 
-We set out to demonstrate how to fit a number of reserving models to a data set.
-Our results have been mixed - but we expected that in advance.
-This work lays a baseline for our upcoming articles where we will look at ways of improving the results through:
+We set out to demonstrate how to fit a number of reserving models to a data set. Our results have been mixed - but we expected that in advance. This work lays a baseline for our upcoming articles where we will look at ways of improving the results through:
 
-* expanding the range of models
-* considering more appropriate validation techniques.
-
+-   expanding the range of models
+-   considering more appropriate validation techniques.
 
 ### What next?
 
@@ -2179,10 +1987,10 @@ You can try running this code and changing some things - e.g. the hyper-paramete
 
 You can also try running the code for different data sets. It's best to initially work with data sets that are familiar to you, so your own data sets or other simulated data sets may be useful here. In the code block below, we've shared the code used to generate the data set we used. You can generate other data sets as described in the [LASSO paper](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3241906) using the code block below. More details are in the paper, but in brief:
 
-* Data set 1 = a Chainladder model
-* Data set 2 = a Chainladder model + calendar period effects
-* Data set 3 = the data set used here
-* Data set 4 = data set 2 but where the strength of the calendar period effect varies by development period.
+-   Data set 1 = a Chainladder model
+-   Data set 2 = a Chainladder model + calendar period effects
+-   Data set 3 = the data set used here
+-   Data set 4 = data set 2 but where the strength of the calendar period effect varies by development period.
 
 ```{r, eval=FALSE}
 #| eval: false
@@ -2282,18 +2090,10 @@ dat <- CreateSyntheticData(whichsim = 3, numperiods = 40)
 
 ```
 
-
-
-
-
 ## Session details
 
 The details of the R session used to generate the results are below.
 
-
 ```{r}
 sessionInfo()
 ```
-
-
-
