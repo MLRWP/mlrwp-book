@@ -12,6 +12,8 @@
 !.nojekyll
 !*.qmd
 !README.md
+!CLAUDE.md
+!CHANGELOG.md
 !_quarto.yaml
 !*.Rproj
 !DESCRIPTION
