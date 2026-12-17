@@ -7,7 +7,7 @@ The Project TVH `AGENTS.md` in `~/Documents` does not apply here (e.g. its `=` a
 # Source: the blog
 
 - Local copy of the blog: `../mlr-blog` (repo `institute-and-faculty-of-actuaries/mlr-blog`). Read its `CLAUDE.md` and `CHANGELOG-rerender.md` before syncing.
-- Take posts from the `smd-gru` branch for now, and switch to `main` once it is merged. `smd-gru` is `main` plus one commit that adds author links in the YAML, removes the "About the author(s)" sections and adds the draft GRU post. Read files with `git -C ../mlr-blog show smd-gru:<path>` or check the branch is checked out. Do not change the blog repo.
+- Take posts from the `smd-gru` branch for now, and switch to `main` once it is merged. `smd-gru` is `main` plus one commit that adds author links in the YAML, removes the "About the author(s)" sections and adds the draft GRU post. Read files with `git -C ../mlr-blog show smd-gru:<path>` or check the branch is checked out. Do not change the blog repo, except for a coordinated change to the links and data files listed under "Blog dependencies on the book", and then only when the user asks.
 - Skip posts with `draft: true` (currently `post/research/20261221-gru`). Add them once they are published.
 - The blog posts are the source of truth for text and code. They were re-run in Nov/Dec 2026 on R 4.5.3 with current packages, and the prose was updated to match the new results. Take the blog's current text and do not carry old book text forward. The only book-specific text is listed under "Book-specific edits" below.
 - Record the blog commit each sync was taken from in `CHANGELOG.md` (see below).
@@ -70,17 +70,63 @@ Agreed outline (Dec 2026). Parts are listed in reading order. A part's folder ne
 - The "ML in practice" part tells one story: the surveys find time and resources are the main barrier, the time and resource chapter discusses it, and the NFU Mutual case study shows one company addressing it. The part page should say so.
 - Links in posts that point at the book itself (`mlrwp.github.io/mlrwp-book/...`, e.g. in ml-journey and NFU Mutual) become `@sec-` cross-references. Text such as "Section 9 of the online book" becomes "@sec-mlr3example".
 - `Research/giro-2021-diagnostics.html` and `Survey/survey.html` disappear. The blog's source does not link to them (checked Dec 2026).
-- Do not move, rename or delete `Research/datwTestTrainSplit.csv` or `Research/data_origframework_nofills_nosttl.csv`. The blog's NN notebooks (`_SampleNN.ipynb`, `_CodeDataStructures.ipynb`, `_DiagnosticCode_SHAP.ipynb`, `_CodeGRU.ipynb` and others) download them from `https://raw.githubusercontent.com/MLRWP/mlrwp-book/main/Research/`. They stay in `Research/` even though the NN chapters live in `NeuralNetworks/`. Any new data file the blog needs goes there too.
-- The blog links to the book at `https://mlrwp.github.io/mlrwp-book/` (home page, foundations workstream, ml-journey, NFU Mutual, nnframework, 2025 Python post). Keep that URL and `Foundations/07_mlr3example.html` working.
+- The blog depends on this repo's data files and URLs. Read "Blog dependencies on the book" before moving, renaming or deleting any file.
 
-# Bibliography
+# Blog dependencies on the book
 
-- `references.bib` in the root, `bibliography: references.bib` in `_quarto.yaml`, and `references.qmd` (with `::: {#refs}`) as the last chapter. Whitelist `*.bib` in `.gitignore`.
-- Cite: papers, theses, books, working-party and conference papers, and articles in professional journals (e.g. The Actuary, Actuaries Digital, ASTIN Bulletin, Variance). Also R and Python packages that have a methods paper (e.g. SynthETIC, SPLICE): cite the paper. Do not cite blog posts, web pages, videos, talks or software without a paper.
-- In chapters, keep the author's existing link and add the citation after it (e.g. `[Avanzi et al, 2020.](https://arxiv.org/abs/2008.05693) [@avanzi2021synthetic]`). This is the one edit to author text that is allowed everywhere. In `.ipynb` chapters, add citations in the markdown cells.
-- Keys: first author's surname in lower case + year + first significant title word, e.g. `taylor2019lasso`.
-- Check every entry against a primary source: DOI, publisher page, arXiv, SSRN or the PDF. Never write an entry from memory. Prefer the published version over the preprint, and give the DOI when there is one. If an entry can't be checked, leave it out of the `.bib`, list it in `CHANGELOG.md` and ask the user.
-- Start with `Literature/history_nn_papers` (many papers), Baudry, Al-Mudafer, LASSO, model error, Data and the NN series.
+The blog uses the book in two ways: its notebooks download data files from this repo, and its pages link to the published book. Changing any of the paths below breaks the blog unless the blog is fixed at the same time. List checked against blog commit `405c31d` (`smd-gru`). Line numbers are for that commit.
+
+The fixed points:
+- The GitHub repo `MLRWP/mlrwp-book`, branch `main`, folder `Research/`, for the data files.
+- The GitHub Pages site `https://mlrwp.github.io/mlrwp-book/`, served from `docs/` on `main`, for the links.
+
+## Data files the blog downloads
+
+Each notebook sets `dirname` or `dirname_in` to `https://raw.githubusercontent.com/MLRWP/mlrwp-book/main/Research/` and reads the file named in `filename` or `filename_in`.
+
+| Book file | Blog file (line) |
+|---|---|
+| `Research/datwTestTrainSplit.csv` | `post/research/icnn-2024-01-explainer/_SampleNN.ipynb` (167) |
+| | `post/research/icnn-2024-03-diagnostics/_DiagnosticCode.ipynb` (183) (this post is not in the book but is still on the blog) |
+| | `post/research/icnn-2026-02-datastructures/_CodeDataStructures.ipynb` (277) |
+| | `post/research/icnn-2026-02-datastructures/_CodeDataSplitsGraphs.ipynb` (1117) |
+| | `post/research/icnn-2026-02-datastructures/R GLM Development Suite_gmg.pptx` (1117) (despite the name, an identical copy of `_CodeDataSplitsGraphs.ipynb`) |
+| | `post/research/icnn-2026-02-diagnostics-update/_DiagnosticCode_SHAP.ipynb` (1273) |
+| `Research/data_origframework_nofills_nosttl.csv` | `post/research/20261221-gru/_CodeGRU.ipynb` (135-138) (draft post) |
+
+- Never move, rename or delete these files in isolation. They stay in `Research/` even though the NN chapters live in `NeuralNetworks/`. Any new data file the blog needs goes in `Research/` too.
+- These files are tracked only because they were force-added: the `.gitignore` ignores them. Check with `git ls-files Research/` after any `.gitignore` change.
+
+## Links from the blog to the book
+
+| Blog file (line) | Target | Text that goes stale |
+|---|---|---|
+| `index.qmd` (60) | book home | "collects most of our blog posts from the last four years" |
+| `index.qmd` (19) | no link | "an online book" |
+| `workstreams/foundations/index.qmd` (50) | book home | "Currently this does not include our recent work on deep learning ... will be added in due course" |
+| `post/foundations/2025-02-python/index.qmd` (18) | book home | "We will be updating this later in the year to include our recent series of blogs on using deep learning" |
+| `post/foundations/ml-journey/index.qmd` (36) | book home | "living book" |
+| `post/foundations/ml-journey/index.qmd` (1109) | book home | "combines many of our blog posts, more will be added soon" |
+| `post/practical-considerations/20250525-nfumutual/index.qmd` (26) | `Foundations/07_mlr3example.html` | "Section 9 of the MLRWP Online Book" (the section number changes with the new structure) |
+| `post/practical-considerations/20250525-nfumutual/index.qmd` (24) | no link | "online book" |
+| `post/research/icnn-2026-02-nnframework/index.qmd` (42) | book home | "which has collated mo[st of our posts]" |
+| `_blog_training/draft1.qmd` (98, 108) | book home | internal training notes, not published; update only if convenient |
+
+The text about deep learning is out of date as soon as the NN part is published. Update it in the same piece of work.
+
+## The reverse direction
+
+The book's chapters link to blog pages by absolute URL (`https://institute-and-faculty-of-actuaries.github.io/mlr-blog/...`). A blog change that moves or renames a post breaks those links too.
+
+## Changing both together
+
+1. Re-run the search to refresh the lists above (the line numbers drift):
+   `git -C ../mlr-blog grep -n -i -E 'mlrwp-book|mlrwp\.github\.io|online book|living book' <branch> -- . ':(exclude)docs/**' ':(exclude)_freeze/**'`
+2. Make the book change on a book branch and the matching blog fixes on a blog branch. Use the same branch name in both repos.
+3. Data files: add the file at its new path first and keep the old one. Once the blog is published reading the new path, remove the old file in a later change.
+4. Links: for a page that moves, update the blog link in the same change. A blog post that will keep pointing at an old book URL needs that file kept, or a redirect page left at the old path.
+5. Publish the book first, then the blog, so the blog never points at something that doesn't exist yet. For the blog, follow its `CLAUDE.md`: changing a post's source re-runs its code under `freeze: auto`, so render it and check its results.
+6. Log the change in both repos: `CHANGELOG.md` here and `CHANGELOG-rerender.md` in the blog. Update the tables above.
 
 # Converting a blog post to a chapter
 
