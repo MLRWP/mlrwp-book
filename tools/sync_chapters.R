@@ -114,6 +114,41 @@ DataPart = function() {
 # ---- Literature review ----
 
 LiteraturePart = function() {
+  # Baudry parts 1-3 merged. The posts repeat the same Introduction, Suggested pre-reading and Video
+  # sections word for word; only "R Code Notebook" differs. Keep one copy of the shared sections and a
+  # section per notebook.
+  f = "Literature/baudry.qmd"
+  p = lapply(1:3, function(i) ConvertPost(sprintf("post/literature-review/baudry-part%d", i), f, sprintf("sec-baudry-part%d", i), write = FALSE))
+  Section = function(body, heading) {
+    s = which(body == paste("##", heading)); stopifnot(length(s) == 1)
+    e = c(which(startsWith(body, "## ") & seq_along(body) > s), length(body) + 1)[1]
+    body[(s + 1):(e - 1)]
+  }
+  shared = c("Introduction", "Suggested pre-reading", "Video")
+  Text = function(i, h) {
+    x = Section(p[[i]]$body, h)
+    x = sub("Details of suggested pre-reading and a link to the [a-z]+ notebook is given below.", "", x)
+    x[!grepl("^You should also read \\[Part 1\\]", x) & x != ""]  # part 3 points to parts 1 and 2, which are in this chapter
+  }
+  for (h in shared) for (i in 2:3) if (!identical(Text(i, h), Text(1, h))) stop("Baudry part ", i, ": section '", h, "' differs from part 1; merge it by hand")
+  att = sprintf("*This chapter combines three articles by %s: [Part 1](%spost/literature-review/baudry-part1/), [Part 2](%spost/literature-review/baudry-part2/) and [Part 3](%spost/literature-review/baudry-part3/), originally published on %s, %s and %s.*",
+                AuthorNames(p[[1]]$yaml), blog_url, blog_url, blog_url, LongDate(p[[1]]$yaml$date), LongDate(p[[2]]$yaml$date), LongDate(p[[3]]$yaml$date))
+  notebook = c("Notebook 1: simulating the data", "Notebook 2: creating the reserving database", "Notebook 3: applying machine learning reserving")
+  res = unique(unlist(lapply(p, function(x) x$env$resources)))
+  out = c("---", "resources:", paste0("  - ", res), "---", "",
+          "# Reserving using machine learning: an advanced example in R {#sec-baudry}", "", att, "",
+          "*The notebooks provide R code to replicate the central scenario in the paper of Maximilien Baudry \"NON-PARAMETRIC INDIVIDUAL CLAIM RESERVING IN INSURANCE\".*", "",
+          "## Introduction", Section(p[[1]]$body, "Introduction"),
+          "## Suggested pre-reading", Section(p[[1]]$body, "Suggested pre-reading"))
+  for (i in 1:3) out = c(out, sprintf("## %s {#sec-baudry-part%d}", notebook[i], i), Section(p[[i]]$body, "R Code Notebook"))
+  out = c(out, "## Video", Section(p[[1]]$body, "Video"))
+  writeLines(out, f)
+  env = new.env(); env$copies = do.call(c, lapply(p, function(x) x$env$copies))
+  CopyFiles(env)
+  Swap(f, "Details of suggested pre-reading and a link to the first notebook is given below.",
+       "Details of suggested pre-reading and links to the three notebooks are given below.")
+  Report(f, env)
+
   ConvertPost("post/literature-review/nn-cas2020", "Literature/history_nn_papers.qmd", "sec-history-nn-reserving")
   ConvertPost("post/literature-review/nn-al-mudafer", "Literature/al_mudafer.qmd", "sec-al-mudafer", title = "Probabilistic Forecasting with Neural Networks Applied to Loss Reserving")
 }

@@ -37,7 +37,7 @@ book:
 
     - part: Literature/literature.qmd
       chapters:
-        # - Literature/baudry.qmd   # not re-run yet: waiting on a decision
+        - Literature/baudry.qmd
         - Literature/history_nn_papers.qmd
         - Literature/al_mudafer.qmd
 

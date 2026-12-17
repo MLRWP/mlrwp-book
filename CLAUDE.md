@@ -11,6 +11,7 @@ The Project TVH `AGENTS.md` in `~/Documents` does not apply here (e.g. its `=` a
 - Skip posts with `draft: true` (currently `post/research/20261221-gru`). Add them once they are published.
 - The blog posts are the source of truth for text and code. They were re-run in Nov/Dec 2026 on R 4.5.3 with current packages, and the prose was updated to match the new results. Take the blog's current text and do not carry old book text forward. The only book-specific text is listed under "Book-specific edits" below.
 - Record the blog commit each sync was taken from in `CHANGELOG.md` (see below).
+- `BLOG-FIXES.md` lists problems found in the blog while building the book, to fix at the blog's next revision (including the unseeded `cv.glmnet()` in ml-journey). Add new findings there, not to the blog. When the blog is next revised, work through it, then re-sync the affected chapters and drop any work-rounds in `tools/sync_chapters.R` that the fixes make unnecessary.
 
 # How the book is built
 
@@ -28,7 +29,7 @@ The Project TVH `AGENTS.md` in `~/Documents` does not apply here (e.g. its `=` a
 
 # Structure and chapter map
 
-Agreed outline (Dec 2026), now in place apart from Baudry. Parts are listed in reading order. A part's folder need not match the part: existing files keep their paths even when they move to another part, because the blog and other sites link to book URLs (e.g. the NFU Mutual post links `Foundations/07_mlr3example.html`). New files get descriptive lower-case snake_case names without numbers.
+Agreed outline (Dec 2026), now in place. Parts are listed in reading order. A part's folder need not match the part: existing files keep their paths even when they move to another part, because the blog and other sites link to book URLs (e.g. the NFU Mutual post links `Foundations/07_mlr3example.html`). New files get descriptive lower-case snake_case names without numbers.
 
 | Part (part page) | Chapter file | Blog post(s) |
 |---|---|---|
@@ -47,7 +48,7 @@ Agreed outline (Dec 2026), now in place apart from Baudry. Parts are listed in r
 | | `Foundations/ml_journey` | foundations/ml-journey (last: it walks through the posts above) |
 | Data (`Data/data.qmd`) | `Data/simulationmachine` | data/simulationmachine |
 | | `Data/splice` | data/synthetic and data/splice merged: `# SynthETIC and SPLICE {#sec-splice}` with `## SynthETIC {#sec-synthetic}` and `## SPLICE` |
-| Literature review (`Literature/literature.qmd`, which absorbs literature-review/intro) | `Literature/baudry` | literature-review/baudry-part1, -part2, -part3 (merged) |
+| Literature review (`Literature/literature.qmd`, which absorbs literature-review/intro) | `Literature/baudry` | literature-review/baudry-part1, -part2, -part3 merged: shared sections once, a section per notebook. The old full-code chapter was dropped (it needs tidymodels and SHAPforxgboost and predates xgboost 3). |
 | | `Literature/history_nn_papers` | literature-review/nn-cas2020 |
 | | `Literature/al_mudafer` | literature-review/nn-al-mudafer |
 | Research: reserving on triangles (`Research/research.qmd`) | `Research/giro-2021-questions` | research/giro-2021-questions and research/giro-2021-diagnostics merged: Q&A first, then the diagnostics as `## Diagnostic appendices`. Delete `Research/giro-2021-diagnostics.qmd`. |
@@ -183,7 +184,6 @@ The editorial voice is the working party ("we"), plain and brief. Existing examp
 # Book-specific edits still to make in the 2026 update (delete this section once done)
 
 - `_quarto.yaml`: update `date`; add `bibliography:`. (Done: freeze, chapter list.)
-- `Literature/baudry.qmd` is out of the chapter list until the user decides what to do with it (see `CHANGELOG.md`).
 - `intro.qmd`: "Over the last four years" is out of date; fix typos ("reservint", "Ceratinly").
 - Part pages: fix typos ("evaluaiton" in Data, "reerving" in Literature). Fix the Practical part link, which points at the old `/project/practical_considerations/`; it should be `/workstreams/practical-considerations/` (and also link `/workstreams/survey/`). Write the new part pages (Foundations: methods, Neural networks, ML in practice) and rewrite Research for the triangle work only.
 - `summary.qmd`: currently says Windows 10 / R 4.3.1 and dumps `installed.packages()`. Replace it with a short summary and a description of the build environment.

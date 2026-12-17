@@ -40,7 +40,7 @@ Files removed: `Foundations/copy_03_top_ten_r_packages.qmd` (stray copy), `Resea
 
 URLs that no longer exist: `Research/giro-2021-diagnostics.html`, `Survey/survey.html`. Nothing on the blog links to them. Existing chapter file names are unchanged, so `Foundations/07_mlr3example.html` (linked from the blog) still works.
 
-**Not yet decided: `Literature/baudry.qmd`.** The blog's three Baudry posts are short: each introduces one of the R notebooks and links to it as HTML (`documents/html/`) and as a zip (`documents/zip/Baudry_1-3.zip`). The book chapter instead holds the notebooks' full code (62 live R chunks), which was never re-run on the blog. It uses data.table, DT, ggplot2, lubridate, patchwork, xgboost, tidymodels (`recipe()`) and SHAPforxgboost; tidymodels and SHAPforxgboost are not in the shared library, and the xgboost code was written for xgboost 1.x (e.g. `watchlist =` in `xgb.train()`), where the library has 3.2.1.1. The chapter is out of the chapter list until this is decided, so `Literature/baudry.html` is not in the rendered book.
+**Baudry: replaced by the three blog posts.** The old chapter, "Non-parametric individual claim reserving in insurance", held the full code of the three R notebooks (62 live R chunks). That code was never re-run on the blog and does not run on the current library: it needs tidymodels and SHAPforxgboost, which are not installed, and was written for xgboost 1.x (the library has 3.2.1.1). The chapter is now the blog's three short posts merged (same file, `Literature/baudry.qmd`, so its URL and the NN vs GBM chapter's link to it still work). The notebooks are linked on the blog as HTML, and their code is in `Literature/_Baudry_1-3.zip`. Removed: `Literature/Images/baudry_image_1-3.png`, `baudry_image_5a.png`, `baudry_image_6a.png`, `baudry_triangles.gif`, and a stray copy of the old source at `docs/Literature/baudry.qmd`.
 
 ### Book-specific text changes
 
@@ -98,6 +98,11 @@ Removed (the section is directly above): "Our previous article introducing Synth
 
 The Al-Mudafer thesis link points at the copy kept with the Literature chapter.
 
+**Reserving using machine learning: an advanced example in R** (Baudry; merged; new title, from the blog posts' series title). The three posts repeat their Introduction, Suggested pre-reading and Video sections word for word, so those appear once; each post's "R Code Notebook" section becomes its own section ("Notebook 1: simulating the data", "Notebook 2: creating the reserving database", "Notebook 3: applying machine learning reserving", named from the posts' description of the notebooks). Removed each post's opening line ("*This article introduces the first/second/final of a series of three R notebooks.*"), keeping the shared second sentence, and part 3's "You should also read [Part 1](../baudry-part1/) and [Part 2](../baudry-part2/) of this series of posts as well."
+
+Old: "Details of suggested pre-reading and a link to the first notebook is given below."
+New: "Details of suggested pre-reading and links to the three notebooks are given below."
+
 **GIRO 2021** (merged; new title "Reserving on triangles: questions and diagnostics from GIRO 2021"). The Q&A post's header image (`giro2021.jpg`) is dropped, as in the old book. The diagnostics post's headings are one level down, under "Diagnostic appendices".
 
 Old: "In this post we cover the Q&A session" New: "In this chapter we cover the Q&A session"
@@ -136,12 +141,4 @@ Checks are scripted: `tools/compare_results.R` compares each chapter's output wi
 
 ### Found while converting: worth fixing on the blog
 
-- research/giro-2021-diagnostics: `\url{...}` in markdown does not display.
-- research/icnn-2024-01-explainer: anchors `#Appendix` and `#inputparameters` do not exist (see above).
-- research/icnn-2026-02-diagnostics-update links `SHAP1.png` and `SHAP2.png`, but the files are `shap1.png` and `shap2.png`; research/icnn-2024-04-hyperparameters links `Learningrate_Loss.png` for `LearningRate_Loss.png`. They display on the live blog only because the site was rendered on a case-insensitive file system.
-- research/icnn-2026-02-datastructures: `R GLM Development Suite_gmg.pptx` is an identical copy of `_CodeDataSplitsGraphs.ipynb`.
-- foundations/ml-journey: no seed before `cv.glmnet`, so the LASSO results change on every run.
-- foundations/mlr3example: the chunk at line 2006 sets `eval=FALSE` in its header and `#| eval: false` (knitr warns).
-- practical-considerations/pc-considerations-p1: "expainability".
-- foundations/python-glms links the annotated heat map at an old blog path (`post/f-05-glms/...unnamed-chunk-23-1.png`) that no longer exists. In the book it points at the figure in the R GLM chapter (chunk 26).
-- foundations/scikitexample links the data at `mlr-blog/csv/lasso_simdata3.csv`, which does not exist (the file is under `documents/csv/`). In the book it points at the chapter's own copy.
+Listed in `BLOG-FIXES.md`, for the blog's next revision. The most important: the ML journey post sets no seed before `cv.glmnet()`, so its LASSO results change on every run.

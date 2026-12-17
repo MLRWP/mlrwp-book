@@ -26,9 +26,9 @@ post/data/simulationmachine,Data/simulationmachine.qmd,
 post/data/synthetic,Data/splice.qmd,#sec-synthetic
 post/data/splice,Data/splice.qmd,
 post/literature-review/intro,Literature/literature.qmd,
-post/literature-review/baudry-part1,Literature/baudry.qmd,
-post/literature-review/baudry-part2,Literature/baudry.qmd,
-post/literature-review/baudry-part3,Literature/baudry.qmd,
+post/literature-review/baudry-part1,Literature/baudry.qmd,#sec-baudry-part1
+post/literature-review/baudry-part2,Literature/baudry.qmd,#sec-baudry-part2
+post/literature-review/baudry-part3,Literature/baudry.qmd,#sec-baudry-part3
 post/literature-review/nn-cas2020,Literature/history_nn_papers.qmd,
 post/literature-review/nn-al-mudafer,Literature/al_mudafer.qmd,
 post/research/giro-2021-questions,Research/giro-2021-questions.qmd,
