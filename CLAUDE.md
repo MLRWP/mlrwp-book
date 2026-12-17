@@ -28,50 +28,59 @@ The Project TVH `AGENTS.md` in `~/Documents` does not apply here (e.g. its `=` a
 
 # Structure and chapter map
 
-Each blog workstream is a book part. A part has an intro page (`<Part>/<part>.qmd`) followed by chapters. Planned map (* = not yet in the book):
+Agreed outline (Dec 2026). Parts are listed in reading order. A part's folder need not match the part: existing files keep their paths even when they move to another part, because the blog and other sites link to book URLs (e.g. the NFU Mutual post links `Foundations/07_mlr3example.html`). New files get descriptive lower-case snake_case names without numbers. * = not yet in the book.
 
-| Part | Chapter file | Blog post(s) |
+| Part (part page) | Chapter file | Blog post(s) |
 |---|---|---|
-| Foundations | `01_getting_started` | foundations/intro-to-foundations-blog |
-| | `02_intro_to_r` | foundations/intro-to-r |
-| | `03_top_ten_r_packages` | foundations/topten-r-packages |
-| | `04_a_tidyverse` | foundations/tidyverse |
-| | `04_b_datatable` | foundations/datatable |
-| | * python for reserving | foundations/2025-02-python |
-| | `05_a_glms_r` | foundations/r-glms |
-| | `05_b_glms_python` (commented out) | foundations/python-glms |
-| | `06_lasso` | foundations/lasso |
-| | `07_mlr3example` | foundations/mlr3example |
-| | * scikit example | foundations/scikitexample |
-| | `08_intro_glm_gam_xgboost` | foundations/intro-glm-gam-xgboost |
-| | * ML journey | foundations/ml-journey |
-| Data | `simulationmachine` | data/simulationmachine |
-| | * SynthETIC | data/synthetic |
-| | `splice` | data/splice |
-| Literature | (part page) | literature-review/intro |
-| | `baudry` | literature-review/baudry-part1, -part2, -part3 (merged into one chapter) |
-| | `history_nn_papers` | literature-review/nn-cas2020 |
-| | `al_mudafer` | literature-review/nn-al-mudafer |
-| Research | `giro-2021-questions` | research/giro-2021-questions |
-| | `giro-2021-diagnostics` | research/giro-2021-diagnostics |
-| | * model error | research/20240811-model-error |
-| | `chainladder_to_individual_mdn` (now a link stub; replace with the notebook) | research/chain_ladder_to_individual_mdn (ipynb) |
-| | * NN intro | research/icnn-2024-02-covering (ipynb) |
-| | * NN code explainer | research/icnn-2024-01-explainer (ipynb) |
-| | * NN hyperparameters | research/icnn-2024-04-hyperparameters (ipynb) |
-| | * NN framework | research/icnn-2026-02-nnframework |
-| | * data structures | research/icnn-2026-02-datastructures (ipynb) |
-| | * NN diagnostics update | research/icnn-2026-02-diagnostics-update (ipynb) |
-| | * NN vs GBM | research/20261115-gbm-vs-nn |
-| Practical | `time_resource` | practical-considerations/pc-considerations-p1 |
-| | * NFU Mutual | practical-considerations/20250525-nfumutual |
-| Survey | `surveys2020` | survey/uk, survey/canada (merged into one chapter) |
-| | `surveyitaly` | survey/italy |
+| Preface, Introduction | `index.qmd`, `intro.qmd` | general/intro-to-blog (quote); add a "How to read this book" section with two routes: new to ML (Foundations, Data) and straight to the neural networks part |
+| Foundations: tools (`Foundations/foundations.qmd`) | `Foundations/01_getting_started` | foundations/intro-to-foundations-blog, plus foundations/2025-02-python as a short `## Python` section (drop its "we will be updating the book later in the year" sentence) |
+| | `Foundations/02_intro_to_r` | foundations/intro-to-r |
+| | `Foundations/03_top_ten_r_packages` | foundations/topten-r-packages (Editor's note: written 2019, packages have moved on) |
+| | `Foundations/04_a_tidyverse` | foundations/tidyverse |
+| | `Foundations/04_b_datatable` | foundations/datatable |
+| Foundations: methods (* `Foundations/foundations_methods.qmd`) | `Foundations/05_a_glms_r` | foundations/r-glms |
+| | `Foundations/05_b_glms_python` (now commented out) | foundations/python-glms |
+| | `Foundations/06_lasso` | foundations/lasso |
+| | `Foundations/07_mlr3example` | foundations/mlr3example (Editor's note: XGBoost results changed with xgboost 3.x) |
+| | * `Foundations/scikit_example.ipynb` or `.qmd` | foundations/scikitexample |
+| | `Foundations/08_intro_glm_gam_xgboost` | foundations/intro-glm-gam-xgboost |
+| | * `Foundations/ml_journey` | foundations/ml-journey (last: it walks through the posts above) |
+| Data (`Data/data.qmd`) | `Data/simulationmachine` | data/simulationmachine |
+| | `Data/splice` | data/synthetic and data/splice merged: `# SynthETIC and SPLICE {#sec-splice}` with `## SynthETIC {#sec-synthetic}` and `## SPLICE` |
+| Literature review (`Literature/literature.qmd`, which absorbs literature-review/intro) | `Literature/baudry` | literature-review/baudry-part1, -part2, -part3 (merged) |
+| | `Literature/history_nn_papers` | literature-review/nn-cas2020 |
+| | `Literature/al_mudafer` | literature-review/nn-al-mudafer |
+| Research: reserving on triangles (`Research/research.qmd`) | `Research/giro-2021-questions` | research/giro-2021-questions and research/giro-2021-diagnostics merged: Q&A first, then the diagnostics as `## Diagnostic appendices`. Delete `Research/giro-2021-diagnostics.qmd`. |
+| | * `Research/model_error` | research/20240811-model-error (builds on the LASSO chapter) |
+| Research: neural networks on individual claims (* `NeuralNetworks/neural_networks.qmd`) | `Research/chainladder_to_individual_mdn.ipynb` (replaces the link-stub `.qmd`; same folder and name so the URL holds) | research/chain_ladder_to_individual_mdn (the original model the series builds on) |
+| | * `NeuralNetworks/nn_framework` | research/icnn-2024-02-covering and research/icnn-2026-02-nnframework merged into one "Introduction and framework" chapter; they overlap heavily, so keep one copy of each point |
+| | * `NeuralNetworks/nn_explainer.ipynb` | research/icnn-2024-01-explainer |
+| | * `NeuralNetworks/nn_diagnostics.ipynb` | research/icnn-2026-02-diagnostics-update |
+| | * `NeuralNetworks/nn_hyperparameters.ipynb` | research/icnn-2024-04-hyperparameters |
+| | * `NeuralNetworks/nn_data_structures.ipynb` | research/icnn-2026-02-datastructures |
+| | * `NeuralNetworks/nn_vs_gbm` | research/20261115-gbm-vs-nn |
+| ML in practice (`Practical/practical.qmd`, rewritten; delete `Survey/survey.qmd`) | `Survey/surveys2020` | survey/uk, survey/canada (merged) |
+| | `Survey/surveyitaly` | survey/italy |
+| | `Practical/time_resource` | practical-considerations/pc-considerations-p1 |
+| | * `Practical/nfu_mutual` | practical-considerations/20250525-nfumutual |
+| Summary | `summary.qmd` | general/20251110-mlrwp-update and general/2020conferences as source: where we are, what's next, build environment |
+| References | `references.qmd` | bibliography, see below |
 
-- research/icnn-2024-03-diagnostics is left out because the 2026 diagnostics update replaces it. Links to it from other chapters should point to the update chapter.
-- Posts in `post/general/` (intro-to-blog, 2020conferences, 20251110-mlrwp-update) are not chapters. Use them as source material for the preface, introduction and summary.
-- Research is now much larger. Consider splitting it into two parts: triangle-based research, and the neural networks on individual claims series. Confirm the final order with the user before restructuring `_quarto.yaml`.
-- New file names: lower-case snake_case `.qmd`/`.ipynb` in the part folder, numbered where the part already numbers its chapters.
+- research/icnn-2024-03-diagnostics is left out because the 2026 diagnostics update replaces it. Links to it point to the diagnostics chapter.
+- The "ML in practice" part tells one story: the surveys find time and resources are the main barrier, the time and resource chapter discusses it, and the NFU Mutual case study shows one company addressing it. The part page should say so.
+- Links in posts that point at the book itself (`mlrwp.github.io/mlrwp-book/...`, e.g. in ml-journey and NFU Mutual) become `@sec-` cross-references. Text such as "Section 9 of the online book" becomes "@sec-mlr3example".
+- `Research/giro-2021-diagnostics.html` and `Survey/survey.html` disappear. The blog's source does not link to them (checked Dec 2026).
+- Do not move, rename or delete `Research/datwTestTrainSplit.csv` or `Research/data_origframework_nofills_nosttl.csv`. The blog's NN notebooks (`_SampleNN.ipynb`, `_CodeDataStructures.ipynb`, `_DiagnosticCode_SHAP.ipynb`, `_CodeGRU.ipynb` and others) download them from `https://raw.githubusercontent.com/MLRWP/mlrwp-book/main/Research/`. They stay in `Research/` even though the NN chapters live in `NeuralNetworks/`. Any new data file the blog needs goes there too.
+- The blog links to the book at `https://mlrwp.github.io/mlrwp-book/` (home page, foundations workstream, ml-journey, NFU Mutual, nnframework, 2025 Python post). Keep that URL and `Foundations/07_mlr3example.html` working.
+
+# Bibliography
+
+- `references.bib` in the root, `bibliography: references.bib` in `_quarto.yaml`, and `references.qmd` (with `::: {#refs}`) as the last chapter. Whitelist `*.bib` in `.gitignore`.
+- Cite: papers, theses, books, working-party and conference papers, and articles in professional journals (e.g. The Actuary, Actuaries Digital, ASTIN Bulletin, Variance). Also R and Python packages that have a methods paper (e.g. SynthETIC, SPLICE): cite the paper. Do not cite blog posts, web pages, videos, talks or software without a paper.
+- In chapters, keep the author's existing link and add the citation after it (e.g. `[Avanzi et al, 2020.](https://arxiv.org/abs/2008.05693) [@avanzi2021synthetic]`). This is the one edit to author text that is allowed everywhere. In `.ipynb` chapters, add citations in the markdown cells.
+- Keys: first author's surname in lower case + year + first significant title word, e.g. `taylor2019lasso`.
+- Check every entry against a primary source: DOI, publisher page, arXiv, SSRN or the PDF. Never write an entry from memory. Prefer the published version over the preprint, and give the DOI when there is one. If an entry can't be checked, leave it out of the `.bib`, list it in `CHANGELOG.md` and ask the user.
+- Start with `Literature/history_nn_papers` (many papers), Baudry, Al-Mudafer, LASSO, model error, Data and the NN series.
 
 # Converting a blog post to a chapter
 
@@ -88,7 +97,7 @@ Each blog workstream is a book part. A part has an intro page (`<Part>/<part>.qm
 6. Images: copy them to `<Part>/Images/<post-slug>/` and fix the paths. Use a folder per post because file names clash between posts (e.g. `Picture1.png` is in nn-cas2020 and pc-considerations-p1). Leave existing flat `Images/` files where they are. Drop blog-only `featured.*` images unless the text uses them.
 7. `.ipynb` chapters: edit the JSON with a script (R `jsonlite` or `python3 -I`), not by hand. Cut the YAML raw cell down to `resources:` only, and add the heading and attribution as the first markdown cell after it. Keep the stored outputs. Copy the helper notebooks (`_*.ipynb`) listed under `resources:`, because the chapter text links to them and `_` files only reach `docs/` through `resources:`.
    - Remove `embed-resources: true`, `engine: knitr`, `jupyter:`, `format:` and `crossref: prp-prefix` from the chapter YAML in both `.ipynb` and `.qmd` chapters. The `prp` prefixes are never referenced, and a book has a single crossref config.
-8. Merged chapters (Baudry, 2020 surveys): one heading and attribution covering all source posts, with `##` sections per post.
+8. Merged chapters (Baudry, 2020 surveys, GIRO 2021, SynthETIC and SPLICE, NN framework): one heading and attribution covering all source posts, with `##` sections per post.
 9. Keep the blog's "Session information" sections so a re-sync stays mechanical.
 
 # Editing rules
@@ -104,7 +113,7 @@ Each blog workstream is a book part. A part has an intro page (`<Part>/<part>.qm
 
 The editorial voice is the working party ("we"), plain and brief. Existing examples: `index.qmd` (preface), `intro.qmd` (introduction), the part pages, `summary.qmd`.
 
-- Part pages: 1-3 short paragraphs. Say what the workstream does, link to its blog workstream page (`.../mlr-blog/workstreams/<name>/`), then give a short reading guide: what each chapter covers and how they connect (e.g. GLM -> LASSO -> mlr3 example; the NN series builds from intro to framework to results).
+- Part pages: 1-3 short paragraphs. Say what the workstream does, link to its blog workstream page (`.../mlr-blog/workstreams/<name>/`), then give a short reading guide: what each chapter covers and how they connect (e.g. GLM -> LASSO -> mlr3 example; the NN part goes from the original MDN model to the framework, explainer, diagnostics, hyperparameters and results).
 - `intro.qmd` uses a `callout-note` with a quote from the opening blog post. Keep that device.
 - New overview text should say what has changed since the posts were first written where it matters to a reader (e.g. package changes in the mlr3 and xgboost results). Take this from `../mlr-blog/CHANGELOG-rerender.md`.
 - Do not invent facts, dates, numbers or claims. Every statement must come from the posts, the blog's About and workstream pages, or the user.
@@ -112,12 +121,12 @@ The editorial voice is the working party ("we"), plain and brief. Existing examp
 
 # Book-specific edits to make during the 2026 update (delete this section, and the `*` markers above, once done)
 
-- `_quarto.yaml`: update `date`; replace `freeze: true` with `execute: freeze: auto`; update the chapter list; uncomment `05_b_glms_python`.
+- `_quarto.yaml`: update `date`; replace `freeze: true` with `execute: freeze: auto`; set the chapter list to the outline above; add `bibliography:`.
 - `intro.qmd`: "Over the last four years" is out of date; fix typos ("reservint", "Ceratinly").
-- Part pages: fix typos ("evaluaiton" in Data, "reerving" in Literature). Fix the Practical part link, which points at the old `/project/practical_considerations/`; it should be `/workstreams/practical-considerations/`. Update Research and Survey for the new content (Survey still says only 2020).
+- Part pages: fix typos ("evaluaiton" in Data, "reerving" in Literature). Fix the Practical part link, which points at the old `/project/practical_considerations/`; it should be `/workstreams/practical-considerations/` (and also link `/workstreams/survey/`). Write the new part pages (Foundations: methods, Neural networks, ML in practice) and rewrite Research for the triangle work only.
 - `summary.qmd`: currently says Windows 10 / R 4.3.1 and dumps `installed.packages()`. Replace it with a short summary and a description of the build environment.
 - Delete the stray `Foundations/copy_03_top_ten_r_packages.qmd`.
-- `Literature/al_mudafer.qmd` refers to `@sec-synthetic`, which does not exist until the SynthETIC chapter is added.
+- `Literature/al_mudafer.qmd` refers to `@sec-synthetic`. The merged SynthETIC and SPLICE chapter provides it.
 - Missing files that the chapters need: `_glms_meyershi.csv`, `_lasso_simdata1-4.csv`, `_Al-Mudafer_Honours-thesis.pdf`, `Survey/Images/italy_flag.jpg`.
 
 # Workflow
