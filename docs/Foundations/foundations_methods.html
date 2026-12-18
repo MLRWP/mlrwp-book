@@ -130,8 +130,8 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../Foundations/foundations.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text" id="quarto-sidebar-section-1-label">Foundations</span></a>
-            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true" aria-label="Toggle section: Foundations">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Foundations: tools</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true" aria-label="Toggle section: Foundations: tools">
               <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
             </button> 
       </div>
@@ -276,8 +276,8 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../Research/research.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text" id="quarto-sidebar-section-5-label">Research</span></a>
-            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true" aria-label="Toggle section: Research">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Research: reserving on triangles</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true" aria-label="Toggle section: Research: reserving on triangles">
               <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
             </button> 
       </div>
@@ -352,8 +352,8 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../Practical/practical.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text" id="quarto-sidebar-section-7-label">Practical Considerations</span></a>
-            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true" aria-label="Toggle section: Practical Considerations">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">ML in practice</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true" aria-label="Toggle section: ML in practice">
               <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
             </button> 
       </div>
@@ -420,6 +420,9 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<p>This part continues the Foundations material with worked reserving examples, starting with familiar models and building up to machine learning. The GLM example and the worked example on triangles come in both R and Python.</p>
+<p>We begin with reserving using GLMs, first <a href="../Foundations/05_a_glms_r.html">in R</a> and then the same example <a href="../Foundations/05_b_glms_python.html">in Python</a>. The <a href="../Foundations/06_lasso.html">LASSO chapter</a> shows how regularised regression can build a reserving model for a triangle automatically. The <a href="../Foundations/07_mlr3example.html">worked example</a> then uses R’s mlr3 package to fit several models to a single triangle (the chain ladder, fitted as a GLM, the LASSO, a decision tree, a random forest and XGBoost) and compares them; the <a href="../Foundations/scikit_example.html">Python example</a> does the same with scikit-learn. <a href="../Foundations/08_intro_glm_gam_xgboost.html">Getting to grips with GLM, GAM and XGBoost</a> discusses a useful video tutorial. The part ends with <a href="../Foundations/ml_journey.html">My Machine Learning in Reserving Journey</a>, in which an ML beginner works through the earlier chapters, reproducing their models on a data set simulated with SPLICE (see the <a href="../Data/data.html">Data</a> part). It is a good place to see how the pieces fit together.</p>
+<p>The code in these chapters was re-run in 2026 with current versions of R, Python and their packages. Where the results moved, the text was updated to match. The largest change is in the worked example: changes to the mlr3 package required changes to the code, and the XGBoost results changed with version 3 of the xgboost package (see the Editor’s note in that chapter).</p>
 
 
 

@@ -1,5 +1,7 @@
-# Practical Considerations
+# ML in practice
 
+This part brings together the work of two workstreams. The [Survey workstream](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/workstreams/survey/) set out to find where the market is on using machine learning in reserving, and the [Practical Considerations workstream](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/workstreams/practical-considerations/) looks at the practical issues facing those who want to use ML techniques in their day-to-day reserving work.
 
+The chapters tell one story. Our [2020 surveys](../Survey/surveys2020.qmd) of the UK and Canada, and a later [survey of the Italian market](../Survey/surveyitaly.qmd), found enthusiasm for ML in reserving. In the UK only a very small number of companies had applied it, in Canada four insurers were using it in the reserving process, and in Italy companies were at very different stages but overall still at an early stage. The UK and Italian surveys both found time and resource constraints among the main barriers. The [time and resource chapter](time_resource.qmd) discusses that barrier, and the [NFU Mutual case study](nfu_mutual.qmd) shows how one company has addressed it by putting the right support in place for its actuaries.
 
-Members of the [Practical Considerations workstream](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/project/practical_considerations/) look at practical issues facing those wishing to use ML techniques in their day-to-day reserving work.
+Our [FAQ on practical advice for managers](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/faq/04-practicalities/) also covers these issues.

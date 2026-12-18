@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Practical Considerations – Machine Learning in Non-Life Reserving</title>
+<title>ML in practice – Machine Learning in Non-Life Reserving</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -90,7 +90,7 @@ ul.task-list li input[type="checkbox"] {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../Practical/practical.html">Practical Considerations</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../Practical/practical.html">ML in practice</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -130,8 +130,8 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../Foundations/foundations.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text" id="quarto-sidebar-section-1-label">Foundations</span></a>
-            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true" aria-label="Toggle section: Foundations">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Foundations: tools</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true" aria-label="Toggle section: Foundations: tools">
               <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
             </button> 
       </div>
@@ -276,8 +276,8 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../Research/research.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text" id="quarto-sidebar-section-5-label">Research</span></a>
-            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true" aria-label="Toggle section: Research">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Research: reserving on triangles</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true" aria-label="Toggle section: Research: reserving on triangles">
               <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
             </button> 
       </div>
@@ -352,8 +352,8 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../Practical/practical.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text" id="quarto-sidebar-section-7-label">Practical Considerations</span></a>
-            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true" aria-label="Toggle section: Practical Considerations">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">ML in practice</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true" aria-label="Toggle section: ML in practice">
               <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
             </button> 
       </div>
@@ -403,7 +403,7 @@ ul.task-list li input[type="checkbox"] {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Practical Considerations</h1>
+<h1 class="title">ML in practice</h1>
 </div>
 
 
@@ -420,7 +420,9 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Members of the <a href="https://institute-and-faculty-of-actuaries.github.io/mlr-blog/project/practical_considerations/">Practical Considerations workstream</a> look at practical issues facing those wishing to use ML techniques in their day-to-day reserving work.</p>
+<p>This part brings together the work of two workstreams. The <a href="https://institute-and-faculty-of-actuaries.github.io/mlr-blog/workstreams/survey/">Survey workstream</a> set out to find where the market is on using machine learning in reserving, and the <a href="https://institute-and-faculty-of-actuaries.github.io/mlr-blog/workstreams/practical-considerations/">Practical Considerations workstream</a> looks at the practical issues facing those who want to use ML techniques in their day-to-day reserving work.</p>
+<p>The chapters tell one story. Our <a href="../Survey/surveys2020.html">2020 surveys</a> of the UK and Canada, and a later <a href="../Survey/surveyitaly.html">survey of the Italian market</a>, found enthusiasm for ML in reserving. In the UK only a very small number of companies had applied it, in Canada four insurers were using it in the reserving process, and in Italy companies were at very different stages but overall still at an early stage. The UK and Italian surveys both found time and resource constraints among the main barriers. The <a href="../Practical/time_resource.html">time and resource chapter</a> discusses that barrier, and the <a href="../Practical/nfu_mutual.html">NFU Mutual case study</a> shows how one company has addressed it by putting the right support in place for its actuaries.</p>
+<p>Our <a href="https://institute-and-faculty-of-actuaries.github.io/mlr-blog/faq/04-practicalities/">FAQ on practical advice for managers</a> also covers these issues.</p>
 
 
 

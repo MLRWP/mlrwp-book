@@ -1,4 +1,4 @@
-# Data 
+# Data
 
 The aims of the [Data Workstream](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/workstreams/data/) are to:
 
@@ -6,4 +6,6 @@ The aims of the [Data Workstream](https://institute-and-faculty-of-actuaries.git
 - Provide a summary of the features available in each dataset.
 - Provide notebook examples of how to generate simulated datasets.
 
-In this section we will cover some data simulation tools which have been created both to meet the need for data given the lack of publicly available data and to have data with known features available to evaluaiton new techniques.
+In this part we cover some data simulation tools which have been created both to meet the need for data given the lack of publicly available data and to have data with known features available to evaluate new techniques.
+
+The [simulationmachine](simulationmachine.qmd) package implements the Gabrielli and Wüthrich claims simulation methodology. [SynthETIC and SPLICE](splice.qmd) introduces the SynthETIC package and its successor, SPLICE. SPLICE data is used in several later chapters, including the [ML journey](../Foundations/ml_journey.qmd) and the research on [neural networks on individual claims](../NeuralNetworks/neural_networks.qmd).

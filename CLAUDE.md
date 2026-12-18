@@ -183,7 +183,7 @@ The editorial voice is the working party ("we"), plain and brief. Existing examp
 
 # Book-specific edits still to make in the 2026 update (delete this section once done)
 
-- `_quarto.yaml`: update `date`; add `bibliography:`. (Done: freeze, chapter list.)
+- `_quarto.yaml`: add `bibliography:`. (Done: freeze, chapter list, date.) Update `date` whenever the book is republished.
 - `intro.qmd`: "Over the last four years" is out of date; fix typos ("reservint", "Ceratinly").
 - Part pages: fix typos ("evaluaiton" in Data, "reerving" in Literature). Fix the Practical part link, which points at the old `/project/practical_considerations/`; it should be `/workstreams/practical-considerations/` (and also link `/workstreams/survey/`). Write the new part pages (Foundations: methods, Neural networks, ML in practice) and rewrite Research for the triangle work only.
 - `summary.qmd`: currently says Windows 10 / R 4.3.1 and dumps `installed.packages()`. Replace it with a short summary and a description of the build environment.

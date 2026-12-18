@@ -130,8 +130,8 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="./Foundations/foundations.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text" id="quarto-sidebar-section-1-label">Foundations</span></a>
-            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true" aria-label="Toggle section: Foundations">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Foundations: tools</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true" aria-label="Toggle section: Foundations: tools">
               <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
             </button> 
       </div>
@@ -276,8 +276,8 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="./Research/research.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text" id="quarto-sidebar-section-5-label">Research</span></a>
-            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true" aria-label="Toggle section: Research">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Research: reserving on triangles</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true" aria-label="Toggle section: Research: reserving on triangles">
               <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
             </button> 
       </div>
@@ -352,8 +352,8 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="./Practical/practical.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text" id="quarto-sidebar-section-7-label">Practical Considerations</span></a>
-            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true" aria-label="Toggle section: Practical Considerations">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">ML in practice</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true" aria-label="Toggle section: ML in practice">
               <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
             </button> 
       </div>
@@ -395,8 +395,14 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#how-to-read-this-book" id="toc-how-to-read-this-book" class="nav-link active" data-scroll-target="#how-to-read-this-book"><span class="header-section-number">1.1</span> How to read this book</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -435,21 +441,27 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <p>This was true in 2020 when Sarah MacDonnell (chair of the MLRWP) launched our website and blog in her <a href="https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/general/intro-to-blog/">first post</a> and in the years since, advances in neural networks, and the recent explosion in large language models have put AI and ML firmly front and centre.</p>
 <p>In the actuarial world machine learning (ML) has certainly made inroads into personal lines pricing - tight margins and high competitiveness create a large incentive to extract as much value and insight from data as possible.</p>
-<p>However, there has been less use of machine learning in reserving, possibly due to less obvious or immediate competitive advantages. Additionally practical challenges in implementing ML, from actually using the models, to finding the time in a busy reservint team to develop the necessary skills have limited use of ML.</p>
-<p>But while reserving may not make extensive use of ML yet, there is recognition of its potential and a lot of interest. Ceratinly, we have observed high engagement with our material at the various conferences we have presented at.</p>
+<p>However, there has been less use of machine learning in reserving, possibly due to less obvious or immediate competitive advantages. Additionally practical challenges in implementing ML, from actually using the models, to finding the time in a busy reserving team to develop the necessary skills have limited use of ML.</p>
+<p>But while reserving may not make extensive use of ML yet, there is recognition of its potential and a lot of interest. Certainly, we have observed high engagement with our material at the various conferences we have presented at.</p>
 <p>ML techniques applied to richer, more detailed and broader datasets may allow us to gain insights we have not been able to conceive of before; be it as new segmentations, operational improvements, early warning systems, cost efficiencies, or revelations into claim life cycles, settlement patterns or consumer behaviour.</p>
 <p>There may also be operational efficiencies to be gained; freeing time for targeted deep dives, allowing more frequent updates, or benefitting those with very large numbers of diverse classes.</p>
-<p>Over the last four years we have published material in a number of areas. We gather much of this material together in this book, organised by workstream:</p>
+<p>Since 2020 we have published material in a number of areas. We gather much of this material together in this book, in parts that broadly follow our workstreams:</p>
 <ul>
-<li>Foundations: to provide useful educational resources, including sharing of code</li>
-<li>Data: to collate and promote sources of data that are available to help further research</li>
-<li>Literature Review: to review and promote relevant papers (and help us bring together the best ideas that are out there)</li>
-<li>Research: to undertake our own research projects</li>
-<li>Practical Considerations: to understand practical issues facing reserving actuaries implementing ML in their work</li>
-<li>Survey: to understand what is currently being done on the ground, and identify any barriers</li>
+<li><a href="./Foundations/foundations.html">Foundations: tools</a> and <a href="./Foundations/foundations_methods.html">Foundations: methods</a>: useful educational resources, including sharing of code</li>
+<li><a href="./Data/data.html">Data</a>: sources of data, in particular simulators, to help further research</li>
+<li><a href="./Literature/literature.html">Literature review</a>: relevant papers, and the best ideas that are out there</li>
+<li><a href="./Research/research.html">Research: reserving on triangles</a> and <a href="./NeuralNetworks/neural_networks.html">Research: neural networks on individual claims</a>: our own research projects</li>
+<li><a href="./Practical/practical.html">ML in practice</a>: what is being done on the ground, the barriers to using ML in reserving, and how they can be overcome</li>
 </ul>
+<section id="how-to-read-this-book" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="how-to-read-this-book"><span class="header-section-number">1.1</span> How to read this book</h2>
+<p>The parts can be read in any order, and each part page gives a short guide to its chapters.</p>
+<p>If you are new to machine learning, start with the Foundations parts. <a href="./Foundations/01_getting_started.html">Getting started</a> sets out a roadmap for learning, the tools chapters introduce R, and the methods chapters work through reserving examples from GLMs to XGBoost. The <a href="./Data/data.html">Data</a> part then introduces the simulators that create the data used in later chapters.</p>
+<p>If you are already familiar with machine learning and want to see our current research, go straight to the <a href="./NeuralNetworks/neural_networks.html">neural networks</a> part. Its first chapter starts from the chain ladder and builds up to a deep learning individual claims model, and the chapters that follow describe our neural network framework and what we have learned using it.</p>
+<p>Each chapter started as a post on our blog. The line under each chapter title gives its authors and the date it was first published, and links to the original post. Most chapters with code were re-run in 2026 with current versions of R, Python and their packages; the neural network notebooks show the outputs published on the blog. Where we have added to an author’s text, we say so in an Editor’s note.</p>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -935,8 +947,8 @@ ul.task-list li input[type="checkbox"] {
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./Foundations/foundations.html" class="pagination-link" aria-label="Foundations">
-        <span class="nav-page-text">Foundations</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./Foundations/foundations.html" class="pagination-link" aria-label="Foundations: tools">
+        <span class="nav-page-text">Foundations: tools</span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

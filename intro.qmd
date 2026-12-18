@@ -13,20 +13,28 @@ This was true in 2020 when Sarah MacDonnell (chair of the MLRWP) launched our we
 
 In the actuarial world machine learning (ML) has certainly made inroads into personal lines pricing - tight margins and high competitiveness create a large incentive to extract as much value and insight from data as possible. 
 
-However, there has been less use of machine learning in reserving, possibly due to less obvious or immediate competitive advantages. Additionally practical challenges in implementing ML, from actually using the models, to finding the time in a busy reservint team to develop the necessary skills have limited use of ML. 
+However, there has been less use of machine learning in reserving, possibly due to less obvious or immediate competitive advantages. Additionally practical challenges in implementing ML, from actually using the models, to finding the time in a busy reserving team to develop the necessary skills have limited use of ML. 
 
-But while reserving may not make extensive use of ML yet, there is recognition of its potential and a lot of interest. Ceratinly, we have observed high engagement with our material at the various conferences we have presented at.
+But while reserving may not make extensive use of ML yet, there is recognition of its potential and a lot of interest. Certainly, we have observed high engagement with our material at the various conferences we have presented at.
 
 ML techniques applied to richer, more detailed and broader datasets may allow us to gain insights we have not been able to conceive of before; be it as new segmentations, operational improvements, early warning systems, cost efficiencies, or revelations into claim life cycles, settlement patterns or consumer behaviour.
 
 There may also be operational efficiencies to be gained; freeing time for targeted deep dives, allowing more frequent updates, or benefitting those with very large numbers of diverse classes.
 
-Over the last four years we have published material in a number of areas. We gather much of this material together in this book, organised by workstream:
+Since 2020 we have published material in a number of areas. We gather much of this material together in this book, in parts that broadly follow our workstreams:
 
-- Foundations: to provide useful educational resources, including sharing of code
-- Data: to collate and promote sources of data that are available to help further research
-- Literature Review: to review and promote relevant papers (and help us bring together the best ideas that are out there)
-- Research: to undertake our own research projects
-- Practical Considerations: to understand practical issues facing reserving actuaries implementing ML in their work
-- Survey: to understand what is currently being done on the ground, and identify any barriers
+- [Foundations: tools](Foundations/foundations.qmd) and [Foundations: methods](Foundations/foundations_methods.qmd): useful educational resources, including sharing of code
+- [Data](Data/data.qmd): sources of data, in particular simulators, to help further research
+- [Literature review](Literature/literature.qmd): relevant papers, and the best ideas that are out there
+- [Research: reserving on triangles](Research/research.qmd) and [Research: neural networks on individual claims](NeuralNetworks/neural_networks.qmd): our own research projects
+- [ML in practice](Practical/practical.qmd): what is being done on the ground, the barriers to using ML in reserving, and how they can be overcome
 
+## How to read this book
+
+The parts can be read in any order, and each part page gives a short guide to its chapters.
+
+If you are new to machine learning, start with the Foundations parts. [Getting started](Foundations/01_getting_started.qmd) sets out a roadmap for learning, the tools chapters introduce R, and the methods chapters work through reserving examples from GLMs to XGBoost. The [Data](Data/data.qmd) part then introduces the simulators that create the data used in later chapters.
+
+If you are already familiar with machine learning and want to see our current research, go straight to the [neural networks](NeuralNetworks/neural_networks.qmd) part. Its first chapter starts from the chain ladder and builds up to a deep learning individual claims model, and the chapters that follow describe our neural network framework and what we have learned using it.
+
+Each chapter started as a post on our blog. The line under each chapter title gives its authors and the date it was first published, and links to the original post. Most chapters with code were re-run in 2026 with current versions of R, Python and their packages; the neural network notebooks show the outputs published on the blog. Where we have added to an author's text, we say so in an Editor's note.

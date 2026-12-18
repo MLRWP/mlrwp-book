@@ -1,2 +1,7 @@
 # Foundations: methods
 
+This part continues the Foundations material with worked reserving examples, starting with familiar models and building up to machine learning. The GLM example and the worked example on triangles come in both R and Python.
+
+We begin with reserving using GLMs, first [in R](05_a_glms_r.qmd) and then the same example [in Python](05_b_glms_python.qmd). The [LASSO chapter](06_lasso.qmd) shows how regularised regression can build a reserving model for a triangle automatically. The [worked example](07_mlr3example.qmd) then uses R's mlr3 package to fit several models to a single triangle (the chain ladder, fitted as a GLM, the LASSO, a decision tree, a random forest and XGBoost) and compares them; the [Python example](scikit_example.qmd) does the same with scikit-learn. [Getting to grips with GLM, GAM and XGBoost](08_intro_glm_gam_xgboost.qmd) discusses a useful video tutorial. The part ends with [My Machine Learning in Reserving Journey](ml_journey.qmd), in which an ML beginner works through the earlier chapters, reproducing their models on a data set simulated with SPLICE (see the [Data](../Data/data.qmd) part). It is a good place to see how the pieces fit together.
+
+The code in these chapters was re-run in 2026 with current versions of R, Python and their packages. Where the results moved, the text was updated to match. The largest change is in the worked example: changes to the mlr3 package required changes to the code, and the XGBoost results changed with version 3 of the xgboost package (see the Editor's note in that chapter).

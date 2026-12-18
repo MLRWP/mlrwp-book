@@ -1,4 +1,5 @@
-# Research
+# Research: reserving on triangles
 
-The [Research workstream](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/workstreams/research/) carries out research in a number of different areas. In the past we have looked at the performance of different ML models for aggregate claims reserving. We are currently investigating individual claims reserving and the use of deep learning.
+The [Research workstream](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/workstreams/research/) carries out research in a number of different areas. In the past we have looked at the performance of different ML models for aggregate claims reserving. We are currently investigating individual claims reserving and the use of deep learning, which is covered in the [next part](../NeuralNetworks/neural_networks.qmd).
 
+This part covers our research on triangles. In 2021 we presented the results of using machine learning on a number of triangular data sets at GIRO. The [first chapter](giro-2021-questions.qmd) covers the questions from that session, followed by the diagnostic plots we used to explain the models. The [second](model_error.qmd) builds on the [LASSO chapter](../Foundations/06_lasso.qmd) to measure the uncertainty in loss reserves, combining the Bayesian interpretation of the LASSO with bootstrapping and Monte Carlo simulation.

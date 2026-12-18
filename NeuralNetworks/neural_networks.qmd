@@ -1,2 +1,7 @@
 # Research: neural networks on individual claims
 
+Much of the [Research workstream](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/workstreams/research/)'s recent work applies neural networks to individual claims data. The data is simulated with [SPLICE](../Data/splice.qmd), and the code is in Python notebooks that you can download and run, on our data or your own.
+
+The chapters are in the order we suggest reading them. [From Chain Ladder to Individual Mixture Density Networks](../Research/chainladder_to_individual_mdn.ipynb), from our 2023 Spring Conference talk, builds a deep learning individual claims model step by step, starting from the chain ladder. The [introduction and framework](nn_framework.qmd) chapter describes the NN framework we then developed to make results consistent and comparable, built around a basic feedforward neural network. The following chapters cover the parts of that framework: a [code explainer](nn_explainer.ipynb) that steps through the base model, the [diagnostics](nn_diagnostics.ipynb) we use to assess and compare models, the main [hyperparameters](nn_hyperparameters.ipynb) and their effect, and [initial findings](nn_data_structures.ipynb) on how the way the data is structured affects a model. The last chapter [compares a neural network with a gradient boosting machine](nn_vs_gbm.qmd) on a SPLICE data set.
+
+These chapters were not re-run for the book: they show the outputs published on the blog. The diagnostics chapter is the 2026 update, which replaces the original 2024 post.
