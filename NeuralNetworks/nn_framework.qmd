@@ -1,0 +1,101 @@
+# Neural networks on individual claims: introduction and framework {#sec-nn-framework}
+
+*This chapter combines two articles written by Sarah MacDonnell: [A practical introduction to using neural networks in reserving on individual claims data](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/research/icnn-2024-02-covering/), originally published on 27 April 2024, and [Neural Network Framework](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/research/icnn-2026-02-nnframework/), originally published on 2 February 2026.*
+
+In our experience there is no substitute for ***doing*** – this resource allows you to get started implementing a neural network on individual claims data.
+
+We are sharing it more widely to:
+
+* Enable reserving actuaries to gain knowledge and skills. We know there is great enthusiasm for learning machine learning in the actuarial community, and this is designed to make it much easier for many to start implementing a neural network.
+
+* Speed up our collective knowledge of how to use machine learning for reserving. We hope this will encourage ‘open source research’ where groups of us can share our findings to move things on more quickly. We are particularly keen that reserving actuaries try this out on their own data as we believe the real breakthroughs will come from insights learned on real rather than simulated data.
+
+To get the most out of it we encourage experimenting. What happens when you try using different input variables, or altering various parameters of the model? In this way you can build up knowledge and judgement of how to use these models: What model works best on what data? Which hyperparameters are likely to work best in which situations?
+
+## Introduction to the framework
+
+We have developed a ‘NN framework’ to introduce consistency and allow us to compare results and assess the success of different models.
+
+A framework allows us to build up knowledge and compare aspects of the modelling process. For example, we can start to understand what aspects of a particular approach work better than others: Is it the type of Neural Network that has been used, or the way the data has been structured going into the model, or is it to do with the nature and characteristics of the data it has been applied to? We hope to build up our understanding of what models work best when, i.e. which approach to take under which circumstances.
+
+We also hope it provides an easy way in for reserving actuaries to learn how to use Neural Networks. The framework provides an off-the-shelf package which is ready to go, saving individuals time by not having to write everything from scratch.
+
+In addition, by providing all the code behind the models, it allows others to replicate our work and hopefully build on it. In fact, a key aim of the working party is to encourage reserving actuaries to try out these models on their own data.
+
+NB: The framework specifically focuses on applying Neural Networks to individual claims data. The working party as a whole does undertake other research looking at a broader range of machine learning applications for reserving. These and other outputs can be found elsewhere in this book and in our list of [previous posts](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/posts.html).
+
+### Why individual claims?
+
+The real advantage to using machine learning for reserving is likely to be in the ability to incorporate a wider range of data into the reserving process. Using individual claims allows us to use additional information about the claim, the exposure/policyholder or the wider environment.
+
+Aggregate triangles by definition limit us to a very small number of parameters. With individual claims, theoretically the model will be able to work out, for example, which claim types, or subsections of policyholders, have claims which develop in different ways; have different inflationary pressures, or different notification or settlement patterns.
+
+A known issue with using individual claims is that pure IBNR or IBNYR (Incurred But Not Yet Reported) claims will not be included in the projections. Hence models applied to individual claims will only project IBNER (Incurred But Not Enough Reported) as they will only project values for the claims that are in the model - claims not yet reported cannot by definition be in the data. We recognise this limitation but still think it is worth investigating techniques that estimate IBNER at this stage. There are techniques which can separately estimate IBNYR.
+
+### Why Neural Networks?
+
+Whilst we haven’t completely forgotten about GBMs and their like, the focus here is on Neural Networks. One reason is that because when we started investigating they were not being used as much by actuaries and we wanted to promote use of them - they can potentially provide greater flexibility than tree based methods. This article sets out this thinking [Data science lab – GBMs or neural networks? – Machine Learning in Reserving Working Party](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/publications/20240201_actuary/)
+
+### Points of note
+
+Although a theoretical understanding of the working of neural networks is assumed, links to a number of learning resources can be found in the [Explainer](nn_explainer.ipynb).
+
+The Python programming language was selected since it can leverage all the major machine learning and artificial intelligence libraries, while having one of the lowest learning curves and being the most popular. That said, a knowledge of Python is not a prerequisite, as the Explainer takes you right from the beginning of how to set up your Python environment.
+
+The examples make use of relatively simple simulated data, and arguably using a neural network on this data is overkill. This is an introduction and we hope you will start to use it on your own data where we think the real breakthroughs will occur. However simulated data is still useful as it allows one to experiment and find the relative strengths and weaknesses of a particular model.
+
+Learning about machine learning and artificial intelligence is very much a hands-on process, where one has to set aside time to code the models, experiment and study the topic.
+
+## The Framework
+
+### How to access the model
+
+We introduced the NN model in our 2024 IFoA Spring Conference Presentation [A practical introduction to using neural networks in reserving on individual claims data](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/talks/research/20240429_spring_conference/)
+
+Our base NN model is a basic FeedForward Neural Network applied to simulated data. The [code explainer](nn_explainer.ipynb) steps you through what is happening in the code that runs the model.
+
+### Diagnostics
+
+A significant part of the framework is diagnostics. When we started it seemed that the relative success of a particular ML model was based solely on the loss function; i.e. the best model was deemed to be the one with the lowest error term.
+
+We looked into other measures that could be used to assess how well a particular model is working compared to another model, but also to gain insight and build up knowledge about what the model is doing. These findings can be found in [Neural Network Diagnostics](nn_diagnostics.ipynb).
+
+We are continuing to update the diagnostics and tools we use.
+
+### Hyperparameters
+
+An important part of getting a NN to work optimally is in the tuning of the hyperparameters. This can seem daunting to the new user, and we investigated this on our base model in [Neural Network Hyperparameters](nn_hyperparameters.ipynb). It gave us an understanding of which are likely to be the most significant parameters and what impact they are likely to have on this model. Hopefully it goes a long way to demystify these for the new user, as well as giving clear instructions as to how to practically apply them.
+
+### Data
+
+We have started with simulated data - specifically SPLICE data which is parameterised to loosely resemble the experience of a specific (but anonymous) Auto Bodily Injury portfolio. It has been designed to give the user control of the mechanics of the evolution of an individual claim, hence the flexibility to create claims data of any level of complexity. For more details see [SynthETIC and SPLICE](../Data/splice.qmd).
+
+We very much encourage reserving actuaries to download our code and see how these models work on their own data.
+
+## Investigations/Research output
+
+We are building up our knowledge by testing out different scenarios, be it by seeing what happens with different data, models, or parameter selection. We have done much more than is published so far here - not everything is worthy of a writeup, and we continue to investigate in the background. For example, one area we are focussing on is to replicate models from existing papers in our framework. We need more manpower to achieve all we want to - please see the 'Get in touch' section below!
+
+### Data structures
+
+[Data Structures - Initial Findings](nn_data_structures.ipynb)
+
+How you structure your data going into a model matters. This explains what we mean by this and summarises some of our initial findings. It shows how we have found one structure that we think is the best for now. However we think it does not pick up development patterns well and can be seen to not work well on outstanding claims (i.e. claims still open at the valuation date). We suspect using time series based NNs might work better (and we have since seen this with a GRU model).
+
+### Models
+
+[Our basic FeedForward Neural Network](nn_explainer.ipynb)
+
+[Comparison of a Neural Network to a Gradient Boosting Machine](nn_vs_gbm.qmd) - This analysis compares the predictive power of a Feed-Forward Neural Network and a Gradient Boosting Machine against the industry-standard Chain Ladder model. The core of this work is to showcase how these modern algorithms can offer improvements in performance and to provide a clear understanding of their mechanics, thereby encouraging their wider adoption in actuarial science.
+
+## Get in touch
+
+We have a long ‘to do’ list but not enough manpower. All our outputs come with code you can download and apply to your own data. We would love to learn from you too.
+
+* See our **blog site**: [Machine Learning in Reserving Working Party](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/)
+
+* Find us on **Communities** (a great place to ask us questions): [MLR WP - General Insurance - IFoA Communities](https://communities.actuaries.org.uk/communities/general-insurance/f/general-insurance/365/machine-learning-in-reserving-working-party-mlr-wp)
+
+* **LinkedIn**: [IFoA General Insurance Machine Learning in Reserving | Groups | LinkedIn](https://www.linkedin.com/groups/12472426/)
+
+* To **join the working party** simply apply through the [IFoA’s volunteering page](https://actuaries.org.uk/volunteer-vacancies/) - scroll down and look for us under ‘On-going Vacancies’. All levels of experience are welcome, we just ask that you commit time and actively contribute to the working party.

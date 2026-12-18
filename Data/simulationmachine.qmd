@@ -1,49 +1,44 @@
 # simulationmachine engine for simulating data {#sec-simulationmachine}
 
-
 *This [article](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/data/simulationmachine/) was written by John McCarthy and originally published on 25 January 2021.*
 
 
+```{r}
+#| label = "setup",
+#| include = FALSE
+```
 
 ## The right time
 
-If you build a polygon from rods and hinges, what is the only shape to hold firm when you push on the edges? It is a triangle. Our three sided friend is everywhere in construction - look out the next time you walk past a pylon or bridge. We can think of the triangle as the shape's shape; irreducible, and good for approximating other shapes e.g. computer graphics represent complex surfaces by covering them in a mesh of small triangles and zooming out. In the world of insurance, if you zoom out far enough, individual claims data morphs into the familiar development triangle. The development triangle has the effect of watering claims data down into a thin porridge: any ten-year annual paid history - whether your portfolio contains dozens of claims or millions - is diluted to just 55 numbers for a reserve study. All fine for chain ladder methods, with a small appetite for bumps and edges, but machine learning algorithms are data hungry. If we want to test the full range of machine learning methods available then we need to start to zoom in on the triangle. 
-
+If you build a polygon from rods and hinges, what is the only shape to hold firm when you push on the edges? It is a triangle. Our three sided friend is everywhere in construction - look out the next time you walk past a pylon or bridge. We can think of the triangle as the shape's shape; irreducible, and good for approximating other shapes e.g. computer graphics represent complex surfaces by covering them in a mesh of small triangles and zooming out. In the world of insurance, if you zoom out far enough, individual claims data morphs into the familiar development triangle. The development triangle has the effect of watering claims data down into a thin porridge: any ten-year annual paid history - whether your portfolio contains dozens of claims or millions - is diluted to just 55 numbers for a reserve study. All fine for chain ladder methods, with a small appetite for bumps and edges, but machine learning algorithms are data hungry. If we want to test the full range of machine learning methods available then we need to start to zoom in on the triangle.
 
 Many actuaries can now source transactional data from tools managed by their employers, but this poses two problems:
 
-* Company data cannot be released into the public domain for others to use, so the company actuary is unable to share the details of her research with outsiders. 
+- Company data cannot be released into the public domain for others to use, so the company actuary is unable to share the details of her research with outsiders.
 
-* It is not unheard of for company data to contain errors. It is more difficult to probe the pros and cons of a data-driven technique if the input has missing values, accident dates that occur after reporting dates, large positive and negative dummy transactions that offset, or other fun and amusing diversions. Of course, reserving is chiefly a practical data exercise and at some point this means machine learning  cannot demand perfect data from the actuary. However, perhaps there are interesting questions to be answered first.
+- It is not unheard of for company data to contain errors. It is more difficult to probe the pros and cons of a data-driven technique if the input has missing values, accident dates that occur after reporting dates, large positive and negative dummy transactions that offset, or other fun and amusing diversions. Of course, reserving is chiefly a practical data exercise and at some point this means machine learning cannot demand perfect data from the actuary. However, perhaps there are interesting questions to be answered first.
 
-
-## Make along with me 
+## Make along with me
 
 Fortunately for those interested in applying machine learning to a reserving context, Gabrielli and Wüthrich (2018) have released an infinite supply of polished datasets using a simulation approach set out in a 2018 [paper.](https://people.math.ethz.ch/~wmario/simulation.html)
 
-Briefly, they have built a tool in the R environment which mimics a company dataset containing twelve years of history for about ten million claims. 
+Briefly, they have built a tool in the R environment which mimics a company dataset containing twelve years of history for about ten million claims.
 
 The data is generated at a claim level and includes the paid amount each year in addition to non-financial features. For example, the data includes factors for claim code and line of business, and the machine allows some assumptions to be varied at whim.
 
 Kuo (2019) has helpfully gift-wrapped the simulation machine in an [R package](https://github.com/kasaai/simulationmachine) that allows us to easily generate simulation outputs.
 
-
 Let's look at some example code below.
-
 
 First of all, the package is not on CRAN so it must be installed from github as follows:
 
 ```{r}
-#| eval: false
-# install.packages("remotes")   # uncomment to install the remotes package if you don't already have it
-remotes::install_github("kasaai/simulationmachine")   # install from github as not on CRAN
+#| eval = FALSE
 
-# or - if you are using renv for package management
-renv::install("kasaai/simulationmachine")
+# install.packages("remotes")
+remotes::install_github("kasaai/simulationmachine")
 
 ```
-
-
 
 ```{r}
 library(simulationmachine) #Kuo package
@@ -73,18 +68,16 @@ records$injured_part <- as.factor(records$injured_part)
 
 ```
 
-
 The paper describes the simulation approach in full mathematical detail. Here we just give a brief description of some of the less obvious fields:
 
-Field         | Description
-------------- | -------------
-report_delay | Difference between reporting date and occurence date in years
-lob  | Line of business (1 - 4)
-cc | Claim code factor
-age | ..of claimant (15 - 70)
-injured_part | Factor coding body part injured
-claim_status_open  | Is the claim open at the end of the development year?
-
+| Field | Description |
+|----|----|
+| report_delay | Difference between reporting date and occurence date in years |
+| lob | Line of business (1 - 4) |
+| cc | Claim code factor |
+| age | ..of claimant (15 - 70) |
+| injured_part | Factor coding body part injured |
+| claim_status_open | Is the claim open at the end of the development year? |
 
 Here is a quick look at some data snipped from the top of the table:
 
@@ -94,7 +87,6 @@ head(records)
 
 ```
 
-
 Pulling up a data summary is more useful and easy to do in R:
 
 ```{r}
@@ -103,15 +95,14 @@ summary(records)
 
 Observations:
 
-* There are 120,036 rows, close to the expected number (10,000 expected claims x 12 years of annual paid history = 120,000 rows)
-* Note - the simulation still generates an annual paid of 0 and sets claim_status_open = 1 for the years prior to the claim being reported
-* Claims are usually reported within a year of occurrence
-* Age ranges from 15 to 70 and averages 35
-* Accident year and development year have the ranges we expect
-* Paid is nil most of the time
-* The claims are evenly allocated to the four lines of business, as we expect
-* The most common injured_part and cc take up c. 10% - 15% of the data
-
+- There are 120,036 rows, close to the expected number (10,000 expected claims x 12 years of annual paid history = 120,000 rows)
+- Note - the simulation still generates an annual paid of 0 and sets claim_status_open = 1 for the years prior to the claim being reported
+- Claims are usually reported within a year of occurrence
+- Age ranges from 15 to 70 and averages 35
+- Accident year and development year have the ranges we expect
+- Paid is nil most of the time
+- The claims are evenly allocated to the four lines of business, as we expect
+- The most common injured_part and cc take up c. 10% - 15% of the data
 
 A glance at the classic paid development chart reveals a pattern that looks fairly typical:
 
@@ -132,7 +123,6 @@ ggplot(data = chart_data[accident_year + development_year<=2005],
 
 
 ```
-
 
 It is straightforward to go beyond the basic chart and plot the paid in finer detail - here by line of business:
 
@@ -159,8 +149,6 @@ ggplot(data = chart_data[accident_year + development_year<=2005],
 
 ```
 
-
-
 Next we can create a claim level summary of total paid, analyse the size distribution, and see how much average paid varies with LOB, age and reporting delay:
 
 ```{r}
@@ -178,12 +166,12 @@ summary(claim_summary)
 
 The paid by claim is characterised by lots of low value claims occasionally distorted by larger claims - the nil rate is around 28% and the third quartile is under half the value of the mean. Possibly we would want to consider modelling the nil claims and claims over 100k separately.
 
-
 ```{r}
 #Summarise the average paid by reporting delay
 claim_summary[,.(average_paid = mean(paid), claim_count = .N), by = report_delay][order(report_delay)]
 
 ```
+
 The relationship here is unclear as around 90% of claims have a reporting delay of 0.
 
 ```{r}
@@ -191,8 +179,8 @@ The relationship here is unclear as around 90% of claims have a reporting delay 
 claim_summary[, .(average_paid = mean(paid), num_claims = .N), by = lob][order(lob)]
 
 ```
-The average cost appears to vary by lob. This could be helpful information and lead to tracking the underlying lob mix, or possibly analysing the lobs separately.
 
+The average cost appears to vary by lob. This could be helpful information and lead to tracking the underlying lob mix, or possibly analysing the lobs separately.
 
 ```{r}
 #For positive paid only, how does average claim cost vary with claimant age?
@@ -206,9 +194,16 @@ ggplot(claim_summary[paid>0, .(average_paid = mean(paid)), by = age], aes(x = ag
 
 ```
 
-The average paid appears to increase up to around the age of 50. The values for ages around 55 may be worthy of further investigation, or just a small number of high value claims causing distortion.
-
+The average paid appears to increase up to around the age of 50. The high value at age `r claim_summary[paid>0, .(average_paid = mean(paid)), by = age][which.max(average_paid), age]` may be worthy of further investigation, or just a small number of high value claims causing distortion.
 
 ## Little by little
 
 This post has introduced an R package for accessing the Gabrielli and Wüthrich claims simulation machine and looked at one example simulation. The machine has obvious uses as a potential dartboard for comparing the accuracy of various machine learning and reserving methods, and as a playground for honing your R reserving skills. The charts and summaries presented here serve as a prompt for further analysis. Enjoy!
+
+## Session information
+
+To assist with reproducibility, here are the details of the R session used to run the code.
+
+```{r}
+sessionInfo()
+```

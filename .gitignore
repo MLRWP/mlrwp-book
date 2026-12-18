@@ -8,23 +8,34 @@
 
 # Don't ignore .gitignore and *.foo files
 !.gitignore
-!.Rprofile
 !.nojekyll
 !*.qmd
+!*.ipynb
+!tools/*.R
 !README.md
+!CLAUDE.md
+!CHANGELOG.md
+!BLOG-FIXES.md
+!*.bib
 !_quarto.yaml
 !*.Rproj
 !DESCRIPTION
 #!*.css
 #!*.scss
-!Foundations/Images/*
-!Data/Images/*
-!Literature/Images/*
-!Practical/Images/*
+!*/Images/**
 !Survey/*
-!renv/
-!renv/profiles/nov2023/renv.lock
+# data and documents copied from the blog: a leading _ means Quarto does not render them
+!_*.csv
+!_*.pdf
+!_*.zip
 #!wordmark.png
+
+# Committed so chapters with code only re-run when their source changes
+!_freeze/**
+
+# Quarto extensions (downloadthis buttons) and their style
+!_extensions/**
+!downloadthis.css
 
 # Don't ignore docs directory since this is how we publish the book - ** needed to match all files
 !docs/**
@@ -76,3 +87,8 @@
 ## R Environment Variables
 #.Renviron
 /.quarto/
+
+# Jupyter
+.ipynb_checkpoints/
+
+**/*.quarto_ipynb

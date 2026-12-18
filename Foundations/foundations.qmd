@@ -1,12 +1,11 @@
-# Foundations 
+# Foundations: tools
 
-
-The Foundations Workstream aims to provide a path to gaining competency in common statistical and machine learning techniques by:
+The [Foundations workstream](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/workstreams/foundations/) aims to provide a path to gaining competency in common statistical and machine learning techniques by:
 
 - creating a roadmap of methods to learn
 - gathering together relevant learning materials and,
 - developing notebooks in R and Python with example code, where the methods are applied to reserving data sets.
 
+Our workstream page also contains a list of useful resources, including online courses and textbooks.
 
-
-Our [workstream page](https://institute-and-faculty-of-actuaries.github.io/mlr-blog/workstreams/foundations/) contains a list of useful resources as well as links to our posts, which are reproduced here.
+The Foundations material is split across two parts of this book. This part covers the tools. [Getting started](01_getting_started.qmd) sets out our suggested roadmap for learning machine learning, with a section on resources for Python users. The remaining chapters are about R: an [introduction to R](02_intro_to_r.qmd), a personal selection of [ten useful R packages](03_top_ten_r_packages.qmd), and two chapters on data manipulation, one on the [tidyverse](04_a_tidyverse.qmd) and one on [data.table](04_b_datatable.qmd). The [next part](foundations_methods.qmd) applies these tools to reserving problems.

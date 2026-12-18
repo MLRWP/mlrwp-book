@@ -1,0 +1,2037 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>8&nbsp; Reserving with GLMs in Python – Machine Learning in Non-Life Reserving</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../Foundations/06_lasso.html" rel="next">
+<link href="../Foundations/05_a_glms_r.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-01a495efc5497ac6e3f5457e7ed18e65.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../downloadthis.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../Foundations/foundations_methods.html">Foundations: methods</a></li><li class="breadcrumb-item"><a href="../Foundations/05_b_glms_python.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Reserving with GLMs in Python</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Machine Learning in Non-Life Reserving</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Foundations/foundations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Foundations: tools</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true" aria-label="Toggle section: Foundations: tools">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/01_getting_started.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Getting started</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/02_intro_to_r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Introduction to R</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/03_top_ten_r_packages.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">My Top 10 R Packages for Data Analysis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/04_a_tidyverse.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">The tidyverse for actuaries</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/04_b_datatable.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">R’s data.table - a useful package for actuaries</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Foundations/foundations_methods.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Foundations: methods</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true" aria-label="Toggle section: Foundations: methods">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/05_a_glms_r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Reserving with GLMs in R</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/05_b_glms_python.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Reserving with GLMs in Python</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/06_lasso.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Self-assembling claim reserving models using the LASSO</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/07_mlr3example.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">ML modelling on triangles - a worked example</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/scikit_example.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">ML modelling on triangles - a Python example</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/08_intro_glm_gam_xgboost.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Getting to grips with GLM, GAM and XGBoost</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/ml_journey.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">My Machine Learning in Reserving Journey</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Data/data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Data</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true" aria-label="Toggle section: Data">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Data/simulationmachine.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">simulationmachine engine for simulating data</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Data/splice.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">SynthETIC and SPLICE</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Literature/literature.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Literature review</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true" aria-label="Toggle section: Literature review">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Literature/baudry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Reserving using machine learning: an advanced example in R</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Literature/history_nn_papers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">A brief history of papers looking at using neural networks in reserving</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Literature/al_mudafer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Probabilistic Forecasting with Neural Networks Applied to Loss Reserving</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Research/research.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Research: reserving on triangles</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true" aria-label="Toggle section: Research: reserving on triangles">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Research/giro-2021-questions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Reserving on triangles: questions and diagnostics from GIRO 2021</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Research/model_error.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Measuring loss reserving uncertainty with machine learning models</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../NeuralNetworks/neural_networks.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Research: neural networks on individual claims</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true" aria-label="Toggle section: Research: neural networks on individual claims">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Research/chainladder_to_individual_mdn.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">From Chain Ladder to Individual Mixture Density Networks on SPLICE Data</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../NeuralNetworks/nn_framework.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Neural networks on individual claims: introduction and framework</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../NeuralNetworks/nn_explainer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">How to run a basic neural network in Python: code explainer</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../NeuralNetworks/nn_diagnostics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Neural Network Diagnostics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../NeuralNetworks/nn_hyperparameters.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Neural Network Hyperparameters</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../NeuralNetworks/nn_data_structures.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Data Structures: Initial Findings</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../NeuralNetworks/nn_vs_gbm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">A Neural Network vs a Gradient Boosting Machines in Reserving - on a SPLICE dataset</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Practical/practical.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">ML in practice</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true" aria-label="Toggle section: ML in practice">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Survey/surveys2020.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">2020 surveys of the use of ML in reserving</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Survey/surveyitaly.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Survey of the 2023 Italian Market</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Practical/time_resource.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Practical Considerations: Time &amp; Resource Limitations</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Practical/nfu_mutual.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">How One Company is Empowering its Reserving Actuaries to Learn Machine Learning</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../summary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Summary</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction"><span class="header-section-number">8.1</span> Introduction</a></li>
+  <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data"><span class="header-section-number">8.2</span> Data</a></li>
+  <li><a href="#chain-ladder-model" id="toc-chain-ladder-model" class="nav-link" data-scroll-target="#chain-ladder-model"><span class="header-section-number">8.3</span> Chain ladder model</a>
+  <ul class="collapse">
+  <li><a href="#fitting-the-model" id="toc-fitting-the-model" class="nav-link" data-scroll-target="#fitting-the-model"><span class="header-section-number">8.3.1</span> Fitting the model</a></li>
+  <li><a href="#loss-reserve" id="toc-loss-reserve" class="nav-link" data-scroll-target="#loss-reserve"><span class="header-section-number">8.3.2</span> Loss reserve</a></li>
+  <li><a href="#model-diagnostics" id="toc-model-diagnostics" class="nav-link" data-scroll-target="#model-diagnostics"><span class="header-section-number">8.3.3</span> Model diagnostics</a></li>
+  </ul></li>
+  <li><a href="#refining-the-model" id="toc-refining-the-model" class="nav-link" data-scroll-target="#refining-the-model"><span class="header-section-number">8.4</span> Refining the model</a>
+  <ul class="collapse">
+  <li><a href="#simplifying-the-model" id="toc-simplifying-the-model" class="nav-link" data-scroll-target="#simplifying-the-model"><span class="header-section-number">8.4.1</span> Simplifying the model</a></li>
+  <li><a href="#identifying-missing-structure" id="toc-identifying-missing-structure" class="nav-link" data-scroll-target="#identifying-missing-structure"><span class="header-section-number">8.4.2</span> Identifying missing structure</a></li>
+  <li><a href="#loss-reserve-1" id="toc-loss-reserve-1" class="nav-link" data-scroll-target="#loss-reserve-1"><span class="header-section-number">8.4.3</span> Loss reserve</a></li>
+  </ul></li>
+  <li><a href="#reviewing-this-example" id="toc-reviewing-this-example" class="nav-link" data-scroll-target="#reviewing-this-example"><span class="header-section-number">8.5</span> Reviewing this example</a></li>
+  <li><a href="#practical-use-of-glms-in-traditional-reserving" id="toc-practical-use-of-glms-in-traditional-reserving" class="nav-link" data-scroll-target="#practical-use-of-glms-in-traditional-reserving"><span class="header-section-number">8.6</span> Practical use of GLMs in traditional reserving</a>
+  <ul class="collapse">
+  <li><a href="#modelling" id="toc-modelling" class="nav-link" data-scroll-target="#modelling"><span class="header-section-number">8.6.1</span> Modelling</a></li>
+  <li><a href="#setting-reserves" id="toc-setting-reserves" class="nav-link" data-scroll-target="#setting-reserves"><span class="header-section-number">8.6.2</span> Setting reserves</a></li>
+  <li><a href="#additional-references" id="toc-additional-references" class="nav-link" data-scroll-target="#additional-references"><span class="header-section-number">8.6.3</span> Additional References</a></li>
+  </ul></li>
+  <li><a href="#session-information" id="toc-session-information" class="nav-link" data-scroll-target="#session-information"><span class="header-section-number">8.7</span> Session information</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../Foundations/foundations_methods.html">Foundations: methods</a></li><li class="breadcrumb-item"><a href="../Foundations/05_b_glms_python.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Reserving with GLMs in Python</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-glms-python" class="quarto-section-identifier"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Reserving with GLMs in Python</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><em>This <a href="https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/foundations/python-glms/">article</a> was written by Grainne McGuire and Gabriele Pittarello and originally published on 3 February 2022.</em></p>
+<p><em>This is a repost of our previous <a href="../Foundations/05_a_glms_r.html">Reserving with GLMs article</a> with all code in Python rather than in R. There are some minor edits due to the language swap, but essentially the article is unchanged. If this is your first time seeing this article, and you are an R user, then you may prefer to read the original article.</em></p>
+<section id="introduction" class="level2" data-number="8.1">
+<h2 data-number="8.1" class="anchored" data-anchor-id="introduction"><span class="header-section-number">8.1</span> Introduction</h2>
+<p>An aim of the MLR working party is to promote the use of machine learning (ML) in reserving. So why then are we talking about using GLMs for reserving? Well, as noted in our <a href="../Foundations/01_getting_started.html">introductory post</a>, we consider that getting familiar with using GLMs for reserving is a good place to begin your ML journey - GLMs should already be familiar from pricing so making the switch to reserving with GLMs is a useful first step.</p>
+<p>The first time I did a reserving job (back in 2001) I used GLMs. Coming from a statistical background and being new to the actuarial workplace at the time, this didn’t seem unusual to me. Since then, most of my reserving jobs have used GLMs - personally I find it a lot easier and less error-prone than working with excel. Also, once you know what you are doing, you can do everything with a GLM that you can do with an excel-based model, and then more.</p>
+<p>However, some people reading this article may be new to the idea of using GLMs in reserving. So I’m going to use an example where we start with a chain ladder model, fitted as a GLM and then explore the additional features that we can add using a GLM. All the Python code will be shared here.</p>
+<p>The material is mostly based on a 2016 CAS monograph <a href="https://www.casact.org/monograph/cas-monograph-no-3">Stochastic Loss Reserving Using Generalized Linear Models</a> that I co-authored with Greg Taylor.</p>
+<p>Before we begin, let’s import the Python packages that we need.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np <span class="co">#deal with arrays in python</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd <span class="co">#python data frames</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> statsmodels.api <span class="im">as</span> sm  <span class="co"># GLM</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> statsmodels.formula.api <span class="im">as</span> smf  <span class="co"># formula based GLM</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt <span class="co">#standard pythonic approach for plots</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns <span class="co">#nice library for plots</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="data" class="level2" data-number="8.2">
+<h2 data-number="8.2" class="anchored" data-anchor-id="data"><span class="header-section-number">8.2</span> Data</h2>
+<p>The data used here were sourced from the Meyers and Shi (2011) database, and are the workers compensation triangle of the New Jersey Manufacturers Group. They are displayed in Section 1.3 of the monograph. We’ve made a CSV file of the data (in long format) available here for convenience.</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>    acc_year  dev_year  cumulative  incremental
+0          1         1     41821.0      41821.0
+1          1         2     76550.0      34729.0
+2          1         3     96697.0      20147.0
+3          1         4    112662.0      15965.0
+4          1         5    123947.0      11285.0
+5          1         6    129871.0       5924.0
+6          1         7    134646.0       4775.0
+7          1         8    138388.0       3742.0
+8          1         9    141823.0       3435.0
+9          1        10    144781.0       2958.0
+10         2         1     48167.0      48167.0
+11         2         2     87662.0      39495.0
+12         2         3    112106.0      24444.0
+13         2         4    130284.0      18178.0
+14         2         5    141124.0      10840.0
+15         2         6    148503.0       7379.0
+16         2         7    154186.0       5683.0
+17         2         8    158944.0       4758.0
+18         2         9    162903.0       3959.0
+19         3         1     52058.0      52058.0
+20         3         2     99517.0      47459.0
+21         3         3    126876.0      27359.0
+22         3         4    144792.0      17916.0
+23         3         5    156240.0      11448.0
+24         3         6    165086.0       8846.0
+25         3         7    170955.0       5869.0
+26         3         8    176346.0       5391.0
+27         4         1     57251.0      57251.0
+28         4         2    106761.0      49510.0
+29         4         3    133797.0      27036.0
+30         4         4    154668.0      20871.0
+31         4         5    168972.0      14304.0
+32         4         6    179524.0      10552.0
+33         4         7    187266.0       7742.0
+34         5         1     59213.0      59213.0
+35         5         2    113342.0      54129.0
+36         5         3    142908.0      29566.0
+37         5         4    165392.0      22484.0
+38         5         5    179506.0      14114.0
+39         5         6    189506.0      10000.0
+40         6         1     59475.0      59475.0
+41         6         2    111551.0      52076.0
+42         6         3    138387.0      26836.0
+43         6         4    160719.0      22332.0
+44         6         5    175475.0      14756.0
+45         7         1     65607.0      65607.0
+46         7         2    110255.0      44648.0
+47         7         3    137317.0      27062.0
+48         7         4    159972.0      22655.0
+49         8         1     56748.0      56748.0
+50         8         2     96063.0      39315.0
+51         8         3    122811.0      26748.0
+52         9         1     52212.0      52212.0
+53         9         2     92242.0      40030.0
+54        10         1     43962.0      43962.0</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>msdata <span class="op">=</span> pd.read_csv(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"https://institute-and-faculty-of-actuaries.github.io/mlr-blog/documents/csv/glms_meyershi.csv"</span>,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    dtype <span class="op">=</span> {</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>        <span class="st">'acc_year'</span>: <span class="bu">int</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>        <span class="st">'dev_year'</span>: <span class="bu">int</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>        <span class="st">'incremental'</span>: <span class="bu">float</span>,</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>        <span class="st">'cumulative'</span>: <span class="bu">float</span>}</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(msdata)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>So we have four columns:</p>
+<ul>
+<li>‘acc_year’: accident year, numbered from 1 to 10</li>
+<li>‘dev_year’: development year, also numbered from 1 to 10</li>
+<li>‘cumulative’: cumulative payments to date</li>
+<li>‘incremental’: incremental payments for that accident year, development year combination.</li>
+</ul>
+<p>We can also plot the data</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>fig, axs <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>plt.subplots_adjust(wspace<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>g<span class="op">=</span>sns.lineplot(x<span class="op">=</span><span class="st">'dev_year'</span>,y<span class="op">=</span><span class="st">'cumulative'</span>,data<span class="op">=</span>msdata,hue<span class="op">=</span><span class="st">'acc_year'</span>,palette<span class="op">=</span>sns.color_palette(<span class="st">"deep"</span>), ax<span class="op">=</span>axs[<span class="dv">0</span>])</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>g.legend(loc<span class="op">=</span><span class="st">'center left'</span>, bbox_to_anchor<span class="op">=</span>(<span class="dv">1</span>, <span class="fl">0.5</span>),fontsize <span class="op">=</span> <span class="dv">6</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>g.set_title(<span class="st">"Cumulative payments"</span>)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>g1<span class="op">=</span>sns.lineplot(x<span class="op">=</span><span class="st">'dev_year'</span>,y<span class="op">=</span><span class="st">'incremental'</span>,data<span class="op">=</span>msdata,hue<span class="op">=</span><span class="st">'acc_year'</span>,palette<span class="op">=</span>sns.color_palette(<span class="st">"deep"</span>), ax<span class="op">=</span>axs[<span class="dv">1</span>])</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>g1.legend(loc<span class="op">=</span><span class="st">'center left'</span>, bbox_to_anchor<span class="op">=</span>(<span class="dv">1</span>, <span class="fl">0.5</span>),fontsize <span class="op">=</span> <span class="dv">6</span>)</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>g1.set_title(<span class="st">"Incremental payments"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="05_b_glms_python_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The data look quite well behaved - each year seems to have a similar development pattern.</p>
+<p>Before we go further, we’ll add some additional variables to the data set:</p>
+<ul>
+<li>Categorical (or factor) versions of ‘acc_year’ and ‘dev_year’ - these will be needed later for modelling</li>
+<li>A calendar year variable, ‘cal_year’</li>
+</ul>
+<p>Later on we’ll need to be able to apply the same categorical structure to subsets of ‘acc_year’ and ‘dev_year’ so we make an object to hold the categorisation, ‘cat_type’.</p>
+<p>We’ll have a look at the data and check the variable types to ensure everything is as it should be.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>cat_type <span class="op">=</span> pd.api.types.CategoricalDtype(categories<span class="op">=</span><span class="bu">list</span>(<span class="bu">range</span>(<span class="dv">1</span>,<span class="dv">11</span>)), ordered<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>msdata[<span class="st">"acc_year_factor"</span>] <span class="op">=</span> msdata[<span class="st">"acc_year"</span>].astype(cat_type)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>msdata[<span class="st">"dev_year_factor"</span>] <span class="op">=</span> msdata[<span class="st">"dev_year"</span>].astype(cat_type)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>msdata[<span class="st">"cal_year"</span>] <span class="op">=</span> msdata[<span class="st">"acc_year"</span>] <span class="op">+</span> msdata[<span class="st">"dev_year"</span>] <span class="op">-</span> <span class="dv">1</span>  <span class="co"># subtract 1 so that first cal_year is 1 not 2</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(msdata.head(<span class="dv">6</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   acc_year  dev_year  ... dev_year_factor  cal_year
+0         1         1  ...               1         1
+1         1         2  ...               2         2
+2         1         3  ...               3         3
+3         1         4  ...               4         4
+4         1         5  ...               5         5
+5         1         6  ...               6         6
+
+[6 rows x 7 columns]</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(msdata.dtypes)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>acc_year              int64
+dev_year              int64
+cumulative          float64
+incremental         float64
+acc_year_factor    category
+dev_year_factor    category
+cal_year              int64
+dtype: object</code></pre>
+</div>
+</div>
+</section>
+<section id="chain-ladder-model" class="level2" data-number="8.3">
+<h2 data-number="8.3" class="anchored" data-anchor-id="chain-ladder-model"><span class="header-section-number">8.3</span> Chain ladder model</h2>
+<section id="fitting-the-model" class="level3" data-number="8.3.1">
+<h3 data-number="8.3.1" class="anchored" data-anchor-id="fitting-the-model"><span class="header-section-number">8.3.1</span> Fitting the model</h3>
+<p>Our first model will be the familiar chain ladder (volume all) model. The monograph (and references therein) note that certain types of GLM gives exactly the same result as the chain ladder so I’m going to use that to get the chain ladder result.</p>
+<p>The specific model I’m using that replicates the chain ladder result is the Over-dispersed Poisson (ODP) cross classified (cc) model (Sections 3.3.2 and 3.3.3 of the monograph).</p>
+<p>To apply the model, we will use the <code>glm()</code> function from the <strong>statsmodels.formula.api</strong> package. The cross-classified model requires separate levels for each of accident and development year so we use the categorical versions of these variates.</p>
+<p>To fit an ODP model, we use the <code>scale='X2'</code> argument to <code>fit()</code> - the <code>X2</code> stands for chi-squared and tells <code>glm()</code> to use a Pearson chi-squared estimate for the scale parameter.</p>
+<p>The <code>-1</code> in the model formula instructs <code>glm()</code> to fit without an intercept. Doing this will allow us to recover parameter estimates similar to those in the monograph.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>glm_fit1 <span class="op">=</span> smf.glm(<span class="st">'incremental~ -1 + acc_year_factor + dev_year_factor'</span>,</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>                   data <span class="op">=</span> msdata,</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>                   family <span class="op">=</span> sm.families.Poisson() ).fit(scale<span class="op">=</span><span class="st">'X2'</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(glm_fit1.summary())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                 Generalized Linear Model Regression Results                  
+==============================================================================
+Dep. Variable:            incremental   No. Observations:                   55
+Model:                            GLM   Df Residuals:                       36
+Model Family:                 Poisson   Df Model:                           18
+Link Function:                    Log   Scale:                          114.54
+Method:                          IRLS   Log-Likelihood:                -20.828
+Date:                Thu, 17 Dec 2026   Deviance:                       4128.1
+Time:                        23:48:31   Pearson chi2:                 4.12e+03
+No. Iterations:                     7   Pseudo R-squ. (CS):              1.000
+Covariance Type:            nonrobust                                         
+=========================================================================================
+                            coef    std err          z      P&gt;|z|      [0.025      0.975]
+-----------------------------------------------------------------------------------------
+acc_year_factor[1]       10.6568      0.032    336.795      0.000      10.595      10.719
+acc_year_factor[2]       10.7953      0.030    360.507      0.000      10.737      10.854
+acc_year_factor[3]       10.8992      0.029    377.465      0.000      10.843      10.956
+acc_year_factor[4]       10.9890      0.028    391.327      0.000      10.934      11.044
+acc_year_factor[5]       11.0388      0.028    396.654      0.000      10.984      11.093
+acc_year_factor[6]       11.0159      0.029    385.868      0.000      10.960      11.072
+acc_year_factor[7]       11.0081      0.029    373.734      0.000      10.950      11.066
+acc_year_factor[8]       10.8905      0.033    333.463      0.000      10.826      10.955
+acc_year_factor[9]       10.8361      0.037    295.349      0.000      10.764      10.908
+acc_year_factor[10]      10.6911      0.051    209.454      0.000      10.591      10.791
+dev_year_factor[T.2]     -0.2047      0.023     -8.993      0.000      -0.249      -0.160
+dev_year_factor[T.3]     -0.7474      0.028    -26.512      0.000      -0.803      -0.692
+dev_year_factor[T.4]     -1.0167      0.033    -30.954      0.000      -1.081      -0.952
+dev_year_factor[T.5]     -1.4516      0.042    -34.446      0.000      -1.534      -1.369
+dev_year_factor[T.6]     -1.8325      0.055    -33.495      0.000      -1.940      -1.725
+dev_year_factor[T.7]     -2.1403      0.072    -29.933      0.000      -2.280      -2.000
+dev_year_factor[T.8]     -2.3483      0.093    -25.218      0.000      -2.531      -2.166
+dev_year_factor[T.9]     -2.5132      0.127    -19.831      0.000      -2.762      -2.265
+dev_year_factor[T.10]    -2.6645      0.199    -13.369      0.000      -3.055      -2.274
+=========================================================================================</code></pre>
+</div>
+</div>
+</section>
+<section id="loss-reserve" class="level3" data-number="8.3.2">
+<h3 data-number="8.3.2" class="anchored" data-anchor-id="loss-reserve"><span class="header-section-number">8.3.2</span> Loss reserve</h3>
+<p>Now we’ll have a look at the loss reserve. If you’ve done the chain ladder calculations, you should find this gives the same answer.</p>
+<p>Before we get there, we’ll write a function to produce a data set from a vectors of <code>acc_year</code> and <code>dev_year</code> variables - this will be useful later on as well.</p>
+<p>The function below takes in numpy 1-d arrays of acc and dev and the categorisation we created above and produces a pandas dataframe with the various covariates that we have created so far.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Write a function to create part of a triangle</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> CreateData(acc, dev, cat_type):</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">'''</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="co">    Creates a data set to apply predict function to</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="co">    Parameters</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="co">    -------------------------</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="co">    acc: np 1-d array of acc values</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="co">    dev: np 1-d array of dev values</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="co">    It is possible for one of these to be length 1 and this gets repeated</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="co">    -------------------------</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a><span class="co">    df with all the various terms that we need:</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a><span class="co">      acc_year</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a><span class="co">      dev_year</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a><span class="co">      acc_year_factor</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a><span class="co">      dev_year_factor</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a><span class="co">      cal_year</span></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a><span class="co">    </span></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a><span class="co">    '''</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> acc.size <span class="op">==</span> dev.size:</span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>        df <span class="op">=</span> pd.DataFrame({<span class="st">'acc_year'</span>: acc, <span class="st">'dev_year'</span>: dev})</span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">elif</span> acc.size <span class="op">==</span> <span class="dv">1</span>:</span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>        df <span class="op">=</span> pd.DataFrame({<span class="st">'acc_year'</span>: np.repeat(acc, dev.size), <span class="st">'dev_year'</span>: dev})</span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">elif</span> dev.size <span class="op">==</span> <span class="dv">1</span>:</span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>        df <span class="op">=</span> pd.DataFrame({<span class="st">'acc_year'</span>: acc, <span class="st">'dev_year'</span>: np.repeat(dev, acc.size)})</span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">"Length of acc and dev must be equal or one must contain one element only"</span>)</span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>    <span class="co"># add the other variables and fix types</span></span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>    df[<span class="st">'cal_year'</span>] <span class="op">=</span> df[<span class="st">'acc_year'</span>] <span class="op">+</span> df[<span class="st">'dev_year'</span>] <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a>    df[<span class="st">'acc_year_factor'</span>] <span class="op">=</span> df[<span class="st">'acc_year'</span>].astype(cat_type)</span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a>    df[<span class="st">'dev_year_factor'</span>] <span class="op">=</span> df[<span class="st">'dev_year'</span>].astype(cat_type)</span>
+<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a>    df<span class="op">=</span> df.astype(dtype<span class="op">=</span>{<span class="st">'acc_year'</span>: <span class="bu">int</span>,</span>
+<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a>                         <span class="st">'dev_year'</span>: <span class="bu">int</span>,</span>
+<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1"></a>                         <span class="st">'cal_year'</span>: <span class="bu">int</span></span>
+<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1"></a>                                   })</span>
+<span id="cb11-44"><a href="#cb11-44" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb11-45"><a href="#cb11-45" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> df</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>We now use this function and give it:</p>
+<ul>
+<li>An accident array that repeats the numbers 1-10 10 times each</li>
+<li>A development array that repeats the sequence 1-10 10 times</li>
+<li>Our previously defined <code>cat_type</code></li>
+</ul>
+<p>This outputs the full reserving data set (upper and lower triangles) in long form.</p>
+<p>We then subset this to keep only the future (lower triangle) data and reindex (number the rows). Finally we create a column that holds the fitted values from our first model.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>fulltr <span class="op">=</span> CreateData(acc <span class="op">=</span> np.repeat(np.arange(<span class="dv">1</span>,<span class="dv">11</span>), <span class="dv">10</span>), </span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>                    dev <span class="op">=</span> np.tile(np.arange(<span class="dv">1</span>,<span class="dv">11</span>), <span class="dv">10</span>),</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>                    cat_type <span class="op">=</span> cat_type)</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="co"># extract lower tri - make a deep copy so it exists independently of </span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="co"># fulltr rather than being a slice</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>futdata <span class="op">=</span> fulltr[fulltr[<span class="st">'cal_year'</span>]<span class="op">&gt;</span><span class="dv">10</span>].copy(deep<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="co"># reindex this</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>futdata.index <span class="op">=</span> np.arange(<span class="dv">0</span>, <span class="dv">45</span>, dtype<span class="op">=</span><span class="bu">int</span>)</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>futdata[<span class="st">'fitted1'</span>] <span class="op">=</span> glm_fit1.predict(futdata)</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(futdata.head())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   acc_year  dev_year  cal_year acc_year_factor dev_year_factor      fitted1
+0         2        10        11               2              10  3397.665217
+1         3         9        11               3               9  4385.341383
+2         3        10        12               3              10  3769.510642
+3         4         8        11               4               8  5657.645836
+4         4         9        12               4               9  4797.591370</code></pre>
+</div>
+</div>
+<p>Now we can look at the OCL by accident year and in total.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># now get ocl by accident year</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>ocl_year <span class="op">=</span> futdata.groupby(by<span class="op">=</span><span class="st">"acc_year"</span>).<span class="bu">sum</span>(numeric_only<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(ocl_year[<span class="st">'fitted1'</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>acc_year
+2       3397.665217
+3       8154.852025
+4      14579.105829
+5      22645.065096
+6      31865.349506
+7      45753.129496
+8      60093.456331
+9      80983.200079
+10    105874.473778
+Name: fitted1, dtype: float64</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>ocl_total <span class="op">=</span> ocl_year[<span class="st">'fitted1'</span>].<span class="bu">sum</span>()</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(ocl_total)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>373346.29735591693</code></pre>
+</div>
+</div>
+</section>
+<section id="model-diagnostics" class="level3" data-number="8.3.3">
+<h3 data-number="8.3.3" class="anchored" data-anchor-id="model-diagnostics"><span class="header-section-number">8.3.3</span> Model diagnostics</h3>
+<section id="calculations" class="level4" data-number="8.3.3.1">
+<h4 data-number="8.3.3.1" class="anchored" data-anchor-id="calculations"><span class="header-section-number">8.3.3.1</span> Calculations</h4>
+<p>So far, we’ve fitted a model and have calculated the loss reserve. We can do all this with the chain ladder algorithm. Now we start looking at some of the extras that using a GLM gives us - for a start the statistical model structure means that we can calculate residuals with known properties, assuming the assumptions underlying the model are valid.</p>
+<p>If the model assumptions are satisfied by the data, then the residuals should not have any remaining structure. Plots of residuals can therefore be useful to detect violations of model assumptions. Note that we need to be careful to use the right types of residuals - in many cases we want to use standardised deviance residuals:</p>
+<ul>
+<li>Deviance residuals because the more recognisable Pearson residuals (based on actual - fitted) are difficult to interpret for non-normal models.</li>
+<li>Standardised because the raw residuals are on different scales depending on the scale of the underlying values.</li>
+</ul>
+<p>Some more details may be found in Chapter 6 of the monograph and also in Chapter 5 of <a href="http://mages.github.io/PSRWP/IFoA_PSRWP-PDF.pdf">A Practitioner’s Introduction to Stochastic Reserving</a>.</p>
+<p>Here we look at the following:</p>
+<ul>
+<li>Residual Scatterplots
+<ul>
+<li>by linear predictor</li>
+<li>by accident, development and calendar years</li>
+<li>if the model assumptions are satisfied then the residuals should look homogeneous (or in layperson’s language, like a random cloud), centred around zero)</li>
+</ul></li>
+<li>Heat map of actual vs fitted laid out in triangular form
+<ul>
+<li>In this we get the actual/fitted ratio in each (acc, dev) cell (subject to lower and upper bounds of [0.5, 2]) and then plot the colour-coded triangle of the actual/fitted values</li>
+<li>heat maps are helpful to check for model fit and may help to identify missing interactions.</li>
+</ul></li>
+</ul>
+<p>We have to prepare the data by adding the fitted values and residuals.</p>
+<ul>
+<li><p>Because this model has a lot of parameters, there are two observations where the fitted is exactly equal to the actual – (acc_year=1, dev_year=10) and (acc_year=10, dev_year=1). This is because these observations have a unique parameter.</p></li>
+<li><p><strong>statsmodels</strong> returns unstandardised deviance residuals, so we’ve included a function to calculate the standardised versions.</p></li>
+<li><p>The deviance calculations below return <code>nan</code> (not a number) and <code>inf</code> for these points, but the residual should really be 0 so this adjustment is made manually.</p></li>
+<li><p>Also add actual/fitted ratios and the log of these (restricted to the range [log(0.5), log(2)]) - these will be used for a heatmap later.</p>
+<ul>
+<li>The restricted range is used to generate easier to read shadings in the heat-map, while the conversion to log means that the shading scales will be similar intensity for <span class="math inline">\(x\)</span>% and <span class="math inline">\(1/x\)</span> %</li>
+</ul></li>
+</ul>
+<p>First, here’s a function to calculate standardised deviance residuals.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Write a function to calculate std deviance residuals</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="co"># statsmodels just gives deviance residuals, but we want standardised.</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="co"># For definitions of these residuals consult (e.g) http://documentation.sas.com/doc/en/pgmsascdc/9.4_3.4/statug/statug_genmod_details25.htm</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="co">#</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="co"># to calculate standardised deviance residuals:</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="co">#  - resid_deviance from statsmodels = sqrt(di) sign(y-mu)</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="co">#  - std_resid_deviance = sqrt(di) sign(y-mu) / sqrt(phi (1-hat matrix))</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> StdDevResids(df, glm_obj, resid_colname <span class="op">=</span> <span class="st">'std_dev_resid'</span>):</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>    <span class="co">'''</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a><span class="co">    Calculates the standardised deviance residuals.</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a><span class="co">    Parameters</span></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a><span class="co">    -------------------------</span></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a><span class="co">    df: Pandas dataframe to which we add the residuals - should have dimensions of training/model data</span></span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a><span class="co">    glm_obj: Statsmodel glm object containing results of fit</span></span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a><span class="co">    resid_colname = name of residual column name</span></span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns</span></span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a><span class="co">    -------------------------</span></span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a><span class="co">    df updated with std resids column, called resid_colname</span></span>
+<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a><span class="co">    </span></span>
+<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a><span class="co">    resid_deviance = sqrt(di) sign(y-mu) - stored in glm_obj</span></span>
+<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a><span class="co">    std_resid_deviance = sqrt(di) sign(y-mu) / sqrt(phi (1-hat matrix)) - calculated</span></span>
+<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a><span class="co">    For definitions of these residuals consult http://documentation.sas.com/doc/en/pgmsascdc/9.4_3.4/statug/statug_genmod_details25.htm</span></span>
+<span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-28"><a href="#cb18-28" aria-hidden="true" tabindex="-1"></a><span class="co">    </span></span>
+<span id="cb18-29"><a href="#cb18-29" aria-hidden="true" tabindex="-1"></a><span class="co">    '''</span></span>
+<span id="cb18-30"><a href="#cb18-30" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb18-31"><a href="#cb18-31" aria-hidden="true" tabindex="-1"></a>    <span class="co"># calculate residuals</span></span>
+<span id="cb18-32"><a href="#cb18-32" aria-hidden="true" tabindex="-1"></a>    df[resid_colname] <span class="op">=</span> glm_obj.resid_deviance <span class="op">/</span> (np.sqrt(glm_obj.scale <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> glm_obj.get_hat_matrix_diag())))</span>
+<span id="cb18-33"><a href="#cb18-33" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb18-34"><a href="#cb18-34" aria-hidden="true" tabindex="-1"></a>    <span class="co"># when actual=fitted can get nans and infs in results so replace these with zero</span></span>
+<span id="cb18-35"><a href="#cb18-35" aria-hidden="true" tabindex="-1"></a>    df[resid_colname] <span class="op">=</span> df[resid_colname].replace(np.nan, <span class="dv">0</span>)</span>
+<span id="cb18-36"><a href="#cb18-36" aria-hidden="true" tabindex="-1"></a>    df[resid_colname] <span class="op">=</span> df[resid_colname].replace(np.inf, <span class="dv">0</span>)</span>
+<span id="cb18-37"><a href="#cb18-37" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb18-38"><a href="#cb18-38" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span>(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Now calculate the residuals, and add fitted values and the AvsF values as well.</p>
+<p>There will be a warning message from the residual calculation function - this relates to the cells where actual == fitted and can be ignored.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>msdata <span class="op">=</span> StdDevResids(msdata, glm_fit1, <span class="st">'residuals1'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>&lt;string&gt;:32: RuntimeWarning: invalid value encountered in sqrt</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>msdata[<span class="st">'fitted1'</span>] <span class="op">=</span> glm_fit1.predict(msdata)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>msdata[<span class="st">'linear_predictor1'</span>] <span class="op">=</span> glm_fit1.predict(msdata, which<span class="op">=</span><span class="st">"linear"</span>)</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>msdata[<span class="st">'AvsF1'</span>] <span class="op">=</span> msdata[<span class="st">'incremental'</span>] <span class="op">/</span> msdata[<span class="st">'fitted1'</span>]</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>msdata[<span class="st">'AvsF_restricted1'</span>] <span class="op">=</span> np.log(np.maximum(<span class="fl">0.5</span>, np.minimum(<span class="dv">2</span>, msdata[<span class="st">'AvsF1'</span>])))</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>msdata.head(<span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   acc_year  dev_year  ...     AvsF1  AvsF_restricted1
+0         1         1  ...  0.984516     -1.560475e-02
+1         1         2  ...  1.003241      3.235741e-03
+2         1         3  ...  1.001466      1.464611e-03
+3         1         4  ...  1.038796      3.806213e-02
+4         1         5  ...  1.134358      1.260672e-01
+5         1         6  ...  0.871577     -1.374512e-01
+6         1         7  ...  0.955659     -4.535425e-02
+7         1         8  ...  0.922093     -8.110930e-02
+8         1         9  ...  0.998183     -1.818724e-03
+9         1        10  ...  1.000000      3.264056e-14
+
+[10 rows x 12 columns]</code></pre>
+</div>
+</div>
+</section>
+<section id="plotting" class="level4" data-number="8.3.3.2">
+<h4 data-number="8.3.3.2" class="anchored" data-anchor-id="plotting"><span class="header-section-number">8.3.3.2</span> Plotting</h4>
+<p>Now let’s look at the residual scatterplots. In the linear predictor scatterplot, the points are colour coded by development year.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>fig, axs <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">2</span>)</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>plt.subplots_adjust(wspace<span class="op">=</span><span class="dv">1</span>, hspace<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>g<span class="op">=</span>sns.scatterplot(x<span class="op">=</span><span class="st">'linear_predictor1'</span>, y<span class="op">=</span><span class="st">'residuals1'</span>,hue<span class="op">=</span>msdata.dev_year, data<span class="op">=</span>msdata, palette<span class="op">=</span>sns.color_palette(<span class="st">"deep"</span>), ax<span class="op">=</span>axs[<span class="dv">0</span>,<span class="dv">1</span>])</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>g.set_title(<span class="st">"Linear Predictor"</span>)</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>g.legend(loc<span class="op">=</span><span class="st">'center left'</span>, bbox_to_anchor<span class="op">=</span>(<span class="dv">1</span>, <span class="fl">0.5</span>),fontsize <span class="op">=</span> <span class="dv">6</span>)</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>sns.scatterplot(x<span class="op">=</span><span class="st">'acc_year'</span>, y<span class="op">=</span><span class="st">'residuals1'</span>, data<span class="op">=</span>msdata,palette<span class="op">=</span>sns.color_palette(<span class="st">"deep"</span>), ax<span class="op">=</span>axs[<span class="dv">0</span>,<span class="dv">0</span>]).set_title(<span class="st">"Accident Year"</span>)</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>sns.scatterplot(x<span class="op">=</span><span class="st">'dev_year'</span>, y<span class="op">=</span><span class="st">'residuals1'</span>, data<span class="op">=</span>msdata,palette<span class="op">=</span>sns.color_palette(<span class="st">"deep"</span>), ax<span class="op">=</span>axs[<span class="dv">1</span>,<span class="dv">0</span>]).set_title(<span class="st">"Development Year"</span>)</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>sns.scatterplot(x<span class="op">=</span><span class="st">'cal_year'</span>, y<span class="op">=</span><span class="st">'residuals1'</span>, data<span class="op">=</span>msdata,palette<span class="op">=</span>sns.color_palette(<span class="st">"deep"</span>), ax<span class="op">=</span>axs[<span class="dv">1</span>,<span class="dv">1</span>]).set_title(<span class="st">"Calendar Year"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="05_b_glms_python_files/figure-html/unnamed-chunk-14-3.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>These results are quite good - bear in mind there are only a small number of points so plots must be interpreted in relation to this. In particular:</p>
+<ul>
+<li>The residuals do not appear to fan out or fan in (once you take into account that later development years have small number of points)</li>
+<li>They appear centred around 0</li>
+</ul>
+<p>Now construct and draw the heat map. Note that the colours are:</p>
+<ul>
+<li>blue (A/F = 50%)</li>
+<li>white (A/F = 100%)</li>
+<li>red (A/F = 200%)</li>
+</ul>
+<p>with shading for in-between values</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>fig, axs <span class="op">=</span> plt.subplots(<span class="dv">1</span>)</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>cmap <span class="op">=</span> sns.diverging_palette(<span class="dv">255</span>,<span class="dv">0</span>,sep<span class="op">=</span><span class="dv">16</span>, as_cmap<span class="op">=</span><span class="va">True</span>)  </span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>sns.heatmap(data <span class="op">=</span> msdata.pivot(index<span class="op">=</span><span class="st">'acc_year'</span>, columns<span class="op">=</span><span class="st">'dev_year'</span>, values<span class="op">=</span><span class="st">'AvsF_restricted1'</span>),</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>            linewidths <span class="op">=</span> <span class="fl">.5</span>, </span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>            cmap <span class="op">=</span> cmap, </span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>            center<span class="op">=</span><span class="dv">0</span>,</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>            cbar <span class="op">=</span> <span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="05_b_glms_python_files/figure-html/unnamed-chunk-15-5.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>In a heat map for a reserving triangle, we look for a random scattering of red and blue points. This plot looks quite good (though we’ll revisit this shortly).</p>
+</section>
+</section>
+</section>
+<section id="refining-the-model" class="level2" data-number="8.4">
+<h2 data-number="8.4" class="anchored" data-anchor-id="refining-the-model"><span class="header-section-number">8.4</span> Refining the model</h2>
+<p>We could stop here - and just use the results from this model, which match those produced by the chain ladder. The diagnostics suggest that the model fits quite well. However, because this is a GLM, we have more options than just replicating the chain ladder.</p>
+<p>In particular, can we:</p>
+<ul>
+<li>identify simplifications to the model to make it more parsimonious (i.e.&nbsp;reduce the number of parameters)?</li>
+<li>identify any areas of poorer fit that may suggest missing model terms including interactions?</li>
+</ul>
+<section id="simplifying-the-model" class="level3" data-number="8.4.1">
+<h3 data-number="8.4.1" class="anchored" data-anchor-id="simplifying-the-model"><span class="header-section-number">8.4.1</span> Simplifying the model</h3>
+<p>First we consider if we can use a parametric shape for the accident and development year parameters. The end result should be something similar to the chain ladder approach but with far fewer parameters.</p>
+<section id="accident-year" class="level4" data-number="8.4.1.1">
+<h4 data-number="8.4.1.1" class="anchored" data-anchor-id="accident-year"><span class="header-section-number">8.4.1.1</span> Accident year</h4>
+<p>First plot the accident year parameters. We could access the parameters directly and plot these, but an alternative way of doing this is to make a data set where we have all values of <code>acc_year</code> and a single value of <code>dev_year</code> - the base level which is a parameter estimate of 0 - and then get the linear predicted values for this. This latter method will be useful later when we refine the model so we’ll use it here too.</p>
+<p>We therefore use the <code>CreateData()</code> function we wrote earlier to make a data set in suitable form and then add the linear predicted values to this.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>acc_fit <span class="op">=</span> CreateData(acc <span class="op">=</span> np.arange(<span class="dv">1</span>,<span class="dv">11</span>), dev<span class="op">=</span>np.array(<span class="dv">1</span>), cat_type <span class="op">=</span> cat_type)</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>acc_fit[<span class="st">'fitted1'</span>] <span class="op">=</span> glm_fit1.predict(acc_fit, which<span class="op">=</span><span class="st">"linear"</span>)</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(acc_fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   acc_year  dev_year  cal_year acc_year_factor dev_year_factor    fitted1
+0         1         1         1               1               1  10.656759
+1         2         1         2               2               1  10.795334
+2         3         1         3               3               1  10.899190
+3         4         1         4               4               1  10.989037
+4         5         1         5               5               1  11.038835
+5         6         1         6               6               1  11.015898
+6         7         1         7               7               1  11.008077
+7         8         1         8               8               1  10.890500
+8         9         1         9               9               1  10.836129
+9        10         1        10              10               1  10.691081</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>sns.lineplot(x <span class="op">=</span> <span class="st">'acc_year'</span>, y <span class="op">=</span> <span class="st">'fitted1'</span>, marker <span class="op">=</span> <span class="st">'o'</span>, data<span class="op">=</span>acc_fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="05_b_glms_python_files/figure-html/unnamed-chunk-17-7.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Note that the shape of the accident parameters closely resembles that of a parabola.</p>
+<p>This suggests that we can replace the 10 accident year parameters by</p>
+<ul>
+<li>the overall intercept</li>
+<li>an <code>acc_year</code> term</li>
+<li>an <code>acc_year</code> squared term (we’ll need to add this to the dataframe)</li>
+</ul>
+<p>So refit the model on this basis:</p>
+<ul>
+<li>Drop the -1 from the <code>glm_fit1</code> formula to allow the model to have an intercept</li>
+<li>Replace the <code>acc_year_factor</code> term with the parabola terms.</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>msdata[<span class="st">"acc_year_2"</span>] <span class="op">=</span> np.power(msdata[<span class="st">"acc_year"</span>], <span class="dv">2</span>)</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>glm_fit2 <span class="op">=</span> smf.glm(<span class="st">'incremental ~ acc_year + acc_year_2 + dev_year_factor'</span>,</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>                   data <span class="op">=</span> msdata,</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>                   family <span class="op">=</span> sm.families.Poisson() ).fit(scale<span class="op">=</span><span class="st">'X2'</span>)</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(glm_fit2.summary())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                 Generalized Linear Model Regression Results                  
+==============================================================================
+Dep. Variable:            incremental   No. Observations:                   55
+Model:                            GLM   Df Residuals:                       43
+Model Family:                 Poisson   Df Model:                           11
+Link Function:                    Log   Scale:                          102.58
+Method:                          IRLS   Log-Likelihood:                -24.714
+Date:                Thu, 17 Dec 2026   Deviance:                       4427.0
+Time:                        23:48:31   Pearson chi2:                 4.41e+03
+No. Iterations:                     7   Pseudo R-squ. (CS):              1.000
+Covariance Type:            nonrobust                                         
+=========================================================================================
+                            coef    std err          z      P&gt;|z|      [0.025      0.975]
+-----------------------------------------------------------------------------------------
+Intercept                10.4710      0.034    304.264      0.000      10.404      10.538
+dev_year_factor[T.2]     -0.2056      0.021     -9.661      0.000      -0.247      -0.164
+dev_year_factor[T.3]     -0.7501      0.026    -28.314      0.000      -0.802      -0.698
+dev_year_factor[T.4]     -1.0148      0.031    -32.755      0.000      -1.076      -0.954
+dev_year_factor[T.5]     -1.4520      0.040    -36.484      0.000      -1.530      -1.374
+dev_year_factor[T.6]     -1.8305      0.052    -35.432      0.000      -1.932      -1.729
+dev_year_factor[T.7]     -2.1422      0.068    -31.734      0.000      -2.274      -2.010
+dev_year_factor[T.8]     -2.3527      0.088    -26.758      0.000      -2.525      -2.180
+dev_year_factor[T.9]     -2.5137      0.120    -21.011      0.000      -2.748      -2.279
+dev_year_factor[T.10]    -2.6609      0.188    -14.167      0.000      -3.029      -2.293
+acc_year                  0.2001      0.014     14.071      0.000       0.172       0.228
+acc_year_2               -0.0179      0.001    -13.210      0.000      -0.021      -0.015
+=========================================================================================</code></pre>
+</div>
+</div>
+<p>Now let’s compare the previous and current fit. We go back to the <code>acc_fit</code> dataframe and add the linear predicted values from the <code>glm_fit2</code> model (and hopefully it now becomes clearer why it can be convenient to use a data set with the <code>predict()</code> method rather than accessing parameter estimates directly.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot the values before and after</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="co"># first add acc_year_2 to acc_fit</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>acc_fit[<span class="st">"acc_year_2"</span>] <span class="op">=</span> np.power(acc_fit[<span class="st">"acc_year"</span>], <span class="dv">2</span>)</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a><span class="co"># add glm_fit2 linpred</span></span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>acc_fit[<span class="st">'fitted2'</span>] <span class="op">=</span> glm_fit2.predict(acc_fit, which<span class="op">=</span><span class="st">"linear"</span>)</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(acc_fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   acc_year  dev_year  cal_year  ...    fitted1  acc_year_2    fitted2
+0         1         1         1  ...  10.656759           1  10.653146
+1         2         1         2  ...  10.795334           4  10.799501
+2         3         1         3  ...  10.899190           9  10.910041
+3         4         1         4  ...  10.989037          16  10.984768
+4         5         1         5  ...  11.038835          25  11.023682
+5         6         1         6  ...  11.015898          36  11.026781
+6         7         1         7  ...  11.008077          49  10.994067
+7         8         1         8  ...  10.890500          64  10.925539
+8         9         1         9  ...  10.836129          81  10.821197
+9        10         1        10  ...  10.691081         100  10.681042
+
+[10 rows x 8 columns]</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>sns.lineplot(x <span class="op">=</span> <span class="st">'acc_year'</span>, </span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>             y <span class="op">=</span> <span class="st">'value'</span>, </span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>             hue <span class="op">=</span> <span class="st">'variable'</span>,</span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>             marker <span class="op">=</span> <span class="st">'o'</span>,</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>             data<span class="op">=</span>pd.melt(acc_fit[[<span class="st">'acc_year'</span>, <span class="st">'fitted1'</span>, <span class="st">'fitted2'</span>]], <span class="st">'acc_year'</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="05_b_glms_python_files/figure-html/unnamed-chunk-20-9.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>This looks very good - the fit is very similar, but we have 7 fewer parameters.</p>
+</section>
+<section id="development-year" class="level4" data-number="8.4.1.2">
+<h4 data-number="8.4.1.2" class="anchored" data-anchor-id="development-year"><span class="header-section-number">8.4.1.2</span> Development year</h4>
+<p>Now we do the same thing for development year - we build a dataset with all <code>dev_year</code> levels and <code>acc_year</code> set the the same value (I’ve chosen 1) and then we calculate the linear predicted values and plot these.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>dev_fit <span class="op">=</span> CreateData(acc <span class="op">=</span> np.array(<span class="dv">1</span>), dev<span class="op">=</span>np.arange(<span class="dv">1</span>,<span class="dv">11</span>), cat_type <span class="op">=</span> cat_type)</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>dev_fit[<span class="st">"acc_year_2"</span>] <span class="op">=</span> np.power(dev_fit[<span class="st">"acc_year"</span>] ,<span class="dv">2</span>)</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>dev_fit[<span class="st">'fitted2'</span>] <span class="op">=</span> glm_fit2.predict(dev_fit, which<span class="op">=</span><span class="st">"linear"</span>)</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>sns.lineplot(x <span class="op">=</span> <span class="st">'dev_year'</span>, y <span class="op">=</span> <span class="st">'fitted2'</span>, marker <span class="op">=</span> <span class="st">'o'</span>, data<span class="op">=</span>dev_fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="05_b_glms_python_files/figure-html/unnamed-chunk-21-11.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Looking at this plot, it appears that a straight line would fit quite well. However, this fit would be improved by allowing the straight line to bend (have a knot) at dev_year = 7. So let’s try this below.</p>
+<p>Note we actually fit <code>dev_year - 1</code> rather than <code>dev_year</code>. This means that the parameter estimate at <code>dev_year</code> = 1 is 0, just as it is in the <code>glm_fit2</code> model.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>msdata[<span class="st">'dev_year_m1'</span>] <span class="op">=</span> msdata[<span class="st">"dev_year"</span>] <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>msdata[<span class="st">'dev_year_ge_7'</span>] <span class="op">=</span> np.maximum(msdata[<span class="st">"dev_year"</span>] <span class="op">-</span> <span class="fl">7.5</span>, <span class="dv">0</span>)</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>glm_fit3 <span class="op">=</span> smf.glm(<span class="st">'incremental ~ acc_year + acc_year_2 + dev_year_m1 + dev_year_ge_7'</span>,</span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>                   data <span class="op">=</span> msdata,</span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>                   family <span class="op">=</span> sm.families.Poisson() ).fit(scale<span class="op">=</span><span class="st">'X2'</span>)</span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(glm_fit3.summary())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                 Generalized Linear Model Regression Results                  
+==============================================================================
+Dep. Variable:            incremental   No. Observations:                   55
+Model:                            GLM   Df Residuals:                       50
+Model Family:                 Poisson   Df Model:                            4
+Link Function:                    Log   Scale:                          242.06
+Method:                          IRLS   Log-Likelihood:                -25.865
+Date:                Thu, 17 Dec 2026   Deviance:                       11879.
+Time:                        23:48:32   Pearson chi2:                 1.21e+04
+No. Iterations:                     7   Pseudo R-squ. (CS):              1.000
+Covariance Type:            nonrobust                                         
+=================================================================================
+                    coef    std err          z      P&gt;|z|      [0.025      0.975]
+---------------------------------------------------------------------------------
+Intercept        10.5095      0.052    201.734      0.000      10.407      10.612
+acc_year          0.2042      0.022      9.451      0.000       0.162       0.247
+acc_year_2       -0.0183      0.002     -8.891      0.000      -0.022      -0.014
+dev_year_m1      -0.3641      0.009    -41.160      0.000      -0.381      -0.347
+dev_year_ge_7     0.2389      0.088      2.701      0.007       0.066       0.412
+=================================================================================</code></pre>
+</div>
+</div>
+<p>Assuming the fit is satisfactory, our original model with 19 parameters has now been simplified to 5 parameters - much more parsimonious and robust.</p>
+<p>Let’s check the fit by dev_year to see.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="co"># check fit by dev_year</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>dev_fit[<span class="st">'dev_year_m1'</span>] <span class="op">=</span> dev_fit[<span class="st">"dev_year"</span>] <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>dev_fit[<span class="st">'dev_year_ge_7'</span>] <span class="op">=</span> np.maximum(dev_fit[<span class="st">"dev_year"</span>] <span class="op">-</span> <span class="fl">7.5</span>, <span class="dv">0</span>)</span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>dev_fit[<span class="st">'fitted3'</span>] <span class="op">=</span> glm_fit3.predict(dev_fit, which<span class="op">=</span><span class="st">"linear"</span>)</span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a>sns.lineplot(x <span class="op">=</span> <span class="st">'dev_year'</span>, </span>
+<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a>             y <span class="op">=</span> <span class="st">'value'</span>, </span>
+<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a>             hue <span class="op">=</span> <span class="st">'variable'</span>,</span>
+<span id="cb36-11"><a href="#cb36-11" aria-hidden="true" tabindex="-1"></a>             marker <span class="op">=</span> <span class="st">'o'</span>,</span>
+<span id="cb36-12"><a href="#cb36-12" aria-hidden="true" tabindex="-1"></a>             data<span class="op">=</span>pd.melt(dev_fit[[<span class="st">'dev_year'</span>, <span class="st">'fitted2'</span>, <span class="st">'fitted3'</span>]], <span class="st">'dev_year'</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="05_b_glms_python_files/figure-html/unnamed-chunk-23-13.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>This looks good. However <code>dev_year</code> = 2 is a bit underfit in the latest model, so we can add something to improve this fit (a term at <code>dev_year</code>=2). Refit and replot.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="co"># add dq_eq_2 term</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>msdata[<span class="st">'dev_year_eq_2'</span>] <span class="op">=</span> <span class="dv">1</span> <span class="op">*</span> (msdata[<span class="st">"dev_year"</span>] <span class="op">==</span> <span class="dv">2</span>)</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>glm_fit4 <span class="op">=</span> smf.glm(<span class="st">'incremental ~ acc_year + acc_year_2 + dev_year_m1 + dev_year_ge_7 + dev_year_eq_2'</span>,</span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>                   data <span class="op">=</span> msdata,</span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a>                   family <span class="op">=</span> sm.families.Poisson() ).fit(scale<span class="op">=</span><span class="st">'X2'</span>)</span>
+<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(glm_fit4.summary())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                 Generalized Linear Model Regression Results                  
+==============================================================================
+Dep. Variable:            incremental   No. Observations:                   55
+Model:                            GLM   Df Residuals:                       49
+Model Family:                 Poisson   Df Model:                            5
+Link Function:                    Log   Scale:                          107.27
+Method:                          IRLS   Log-Likelihood:                -27.579
+Date:                Thu, 17 Dec 2026   Deviance:                       5273.8
+Time:                        23:48:32   Pearson chi2:                 5.26e+03
+No. Iterations:                     7   Pseudo R-squ. (CS):              1.000
+Covariance Type:            nonrobust                                         
+=================================================================================
+                    coef    std err          z      P&gt;|z|      [0.025      0.975]
+---------------------------------------------------------------------------------
+Intercept        10.4687      0.035    297.896      0.000      10.400      10.538
+acc_year          0.2001      0.014     13.867      0.000       0.172       0.228
+acc_year_2       -0.0179      0.001    -13.018      0.000      -0.021      -0.015
+dev_year_m1      -0.3577      0.006    -59.405      0.000      -0.370      -0.346
+dev_year_ge_7     0.2356      0.059      3.996      0.000       0.120       0.351
+dev_year_eq_2     0.1545      0.019      7.932      0.000       0.116       0.193
+=================================================================================</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="co"># check fit by dev_year</span></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>dev_fit[<span class="st">'dev_year_eq_2'</span>] <span class="op">=</span> <span class="dv">1</span> <span class="op">*</span> (dev_fit[<span class="st">"dev_year"</span>] <span class="op">==</span> <span class="dv">2</span>)</span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>dev_fit[<span class="st">'fitted4'</span>] <span class="op">=</span> glm_fit4.predict(dev_fit, which<span class="op">=</span><span class="st">"linear"</span>)</span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>sns.lineplot(x <span class="op">=</span> <span class="st">'dev_year'</span>, </span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>             y <span class="op">=</span> <span class="st">'value'</span>, </span>
+<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a>             hue <span class="op">=</span> <span class="st">'variable'</span>,</span>
+<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a>             marker <span class="op">=</span> <span class="st">'o'</span>,</span>
+<span id="cb39-12"><a href="#cb39-12" aria-hidden="true" tabindex="-1"></a>             data<span class="op">=</span>pd.melt(dev_fit[[<span class="st">'dev_year'</span>, <span class="st">'fitted2'</span>, <span class="st">'fitted3'</span>, <span class="st">'fitted4'</span>]], <span class="st">'dev_year'</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="05_b_glms_python_files/figure-html/unnamed-chunk-25-15.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Looks good! Fitting <code>dev_year</code>=2 better has also improved the tail fitting (<code>dev_year</code>&gt;7).</p>
+</section>
+</section>
+<section id="identifying-missing-structure" class="level3" data-number="8.4.2">
+<h3 data-number="8.4.2" class="anchored" data-anchor-id="identifying-missing-structure"><span class="header-section-number">8.4.2</span> Identifying missing structure</h3>
+<p>The second part of the model refining process involves checking for missing structure.</p>
+<p>Let’s have a better look at the heat map, as it stands after the model simplification process.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="co"># look at heat map again - remember log scale</span></span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>msdata[<span class="st">'fitted4'</span>] <span class="op">=</span> glm_fit4.predict(msdata)</span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>msdata[<span class="st">'AvsF4'</span>] <span class="op">=</span> msdata[<span class="st">'incremental'</span>] <span class="op">/</span> msdata[<span class="st">'fitted4'</span>]</span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>msdata[<span class="st">'AvsF_restricted4'</span>] <span class="op">=</span> np.log(np.maximum(<span class="fl">0.5</span>, np.minimum(<span class="dv">2</span>, msdata[<span class="st">'AvsF4'</span>])))</span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a>fig, axs <span class="op">=</span> plt.subplots(<span class="dv">1</span>)</span>
+<span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-10"><a href="#cb40-10" aria-hidden="true" tabindex="-1"></a>sns.heatmap(data <span class="op">=</span> msdata.pivot(index<span class="op">=</span><span class="st">'acc_year'</span>, columns<span class="op">=</span><span class="st">'dev_year'</span>, values<span class="op">=</span><span class="st">'AvsF_restricted4'</span>),</span>
+<span id="cb40-11"><a href="#cb40-11" aria-hidden="true" tabindex="-1"></a>            linewidths <span class="op">=</span> <span class="fl">.5</span>, </span>
+<span id="cb40-12"><a href="#cb40-12" aria-hidden="true" tabindex="-1"></a>            cmap <span class="op">=</span> cmap, </span>
+<span id="cb40-13"><a href="#cb40-13" aria-hidden="true" tabindex="-1"></a>            center<span class="op">=</span><span class="dv">0</span>,</span>
+<span id="cb40-14"><a href="#cb40-14" aria-hidden="true" tabindex="-1"></a>            cbar<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="05_b_glms_python_files/figure-html/unnamed-chunk-26-17.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Let’s refer to the annotated version of this plot from the previous version of this article in R. Note that the heatmap colours are a little different, but the underlying values are the same.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="Images/python-glms/heatmap_annotated.png" class="img-fluid figure-img"></p>
+<figcaption>annotated heat map</figcaption>
+</figure>
+</div>
+<p>We see:</p>
+<ul>
+<li>development year 1, a distinct area of blue in the earlier accident years (A &lt; F), followed by red (A &gt; F)</li>
+<li>development year 2, a distinct area of red in the earlier accident years (A &gt; F), followed by blue (A &lt; F)</li>
+<li>development year 3, a possible progression from red to blue with increasing accident year (F increasing relative to A)</li>
+<li>development year 4, nearly all red (A &gt; F)</li>
+</ul>
+<p>This suggests the payment pattern has altered and can be accommodated by (mostly) interaction terms within the GLM. Consider adding the following terms:</p>
+<ul>
+<li>(development year = 1) * (accident year is between 1 and 6)</li>
+<li>(development year = 2) * (accident year is between 1 and 6)</li>
+<li>(development year = 3) * (accident year linear trend)</li>
+<li>(development year = 4)</li>
+</ul>
+<p>So, let’s refit the model with terms to capture these and have a look at the heat map again</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="co"># fit model with interactions</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>msdata[<span class="st">'dev_year_eq_1'</span>] <span class="op">=</span> <span class="dv">1</span> <span class="op">*</span> (msdata[<span class="st">"dev_year"</span>] <span class="op">==</span> <span class="dv">1</span>)</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>msdata[<span class="st">'dev_year_eq_3'</span>] <span class="op">=</span> <span class="dv">1</span> <span class="op">*</span> (msdata[<span class="st">"dev_year"</span>] <span class="op">==</span> <span class="dv">3</span>)</span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>msdata[<span class="st">'dev_year_eq_4'</span>] <span class="op">=</span> <span class="dv">1</span> <span class="op">*</span> (msdata[<span class="st">"dev_year"</span>] <span class="op">==</span> <span class="dv">4</span>)</span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>msdata[<span class="st">'acc_year_1_6'</span>]  <span class="op">=</span> <span class="dv">1</span> <span class="op">*</span> (msdata[<span class="st">'acc_year'</span>] <span class="op">&gt;=</span> <span class="dv">1</span>)<span class="op">*</span>(msdata[<span class="st">'acc_year'</span>] <span class="op">&lt;=</span> <span class="dv">6</span>)</span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a>formula4 <span class="op">=</span> <span class="st">'incremental ~ acc_year + acc_year_2 + dev_year_m1 + dev_year_ge_7 + dev_year_eq_2'</span>  <span class="co"># previous model</span></span>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>formula5 <span class="op">=</span> formula4 <span class="op">+</span> <span class="st">' + dev_year_eq_4 + dev_year_eq_1:acc_year_1_6 +  dev_year_eq_2:acc_year_1_6 + dev_year_eq_3:acc_year'</span></span>
+<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a>glm_fit5 <span class="op">=</span> smf.glm(formula5,</span>
+<span id="cb41-12"><a href="#cb41-12" aria-hidden="true" tabindex="-1"></a>                   data <span class="op">=</span> msdata,</span>
+<span id="cb41-13"><a href="#cb41-13" aria-hidden="true" tabindex="-1"></a>                   family <span class="op">=</span> sm.families.Poisson() ).fit(scale<span class="op">=</span><span class="st">'X2'</span>)</span>
+<span id="cb41-14"><a href="#cb41-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(glm_fit5.summary())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                 Generalized Linear Model Regression Results                  
+==============================================================================
+Dep. Variable:            incremental   No. Observations:                   55
+Model:                            GLM   Df Residuals:                       45
+Model Family:                 Poisson   Df Model:                            9
+Link Function:                    Log   Scale:                          53.933
+Method:                          IRLS   Log-Likelihood:                -28.461
+Date:                Thu, 17 Dec 2026   Deviance:                       2426.9
+Time:                        23:48:32   Pearson chi2:                 2.43e+03
+No. Iterations:                     7   Pseudo R-squ. (CS):              1.000
+Covariance Type:            nonrobust                                         
+==============================================================================================
+                                 coef    std err          z      P&gt;|z|      [0.025      0.975]
+----------------------------------------------------------------------------------------------
+Intercept                     10.4904      0.032    327.787      0.000      10.428      10.553
+acc_year                       0.2066      0.011     19.007      0.000       0.185       0.228
+acc_year_2                    -0.0183      0.001    -16.078      0.000      -0.021      -0.016
+dev_year_m1                   -0.3685      0.007    -53.317      0.000      -0.382      -0.355
+dev_year_ge_7                  0.2720      0.044      6.145      0.000       0.185       0.359
+dev_year_eq_2                  0.0375      0.025      1.518      0.129      -0.011       0.086
+dev_year_eq_4                  0.0528      0.024      2.217      0.027       0.006       0.099
+dev_year_eq_1:acc_year_1_6    -0.0671      0.028     -2.392      0.017      -0.122      -0.012
+dev_year_eq_2:acc_year_1_6     0.1273      0.031      4.101      0.000       0.066       0.188
+dev_year_eq_3:acc_year        -0.0113      0.004     -2.913      0.004      -0.019      -0.004
+==============================================================================================</code></pre>
+</div>
+</div>
+<p>This model should match that displayed in Table 7-5 of the monograph - and indeed it does (some very minor differences in parameter values - the model in the monograph was fitted in SAS).</p>
+<p>Look at the updated heat map again - has the model resolved the identified issues?</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>msdata[<span class="st">'fitted5'</span>] <span class="op">=</span> glm_fit5.predict(msdata)</span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>msdata[<span class="st">'AvsF5'</span>] <span class="op">=</span> msdata[<span class="st">'incremental'</span>] <span class="op">/</span> msdata[<span class="st">'fitted5'</span>]</span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>msdata[<span class="st">'AvsF_restricted5'</span>] <span class="op">=</span> np.log(np.maximum(<span class="fl">0.5</span>, np.minimum(<span class="dv">2</span>, msdata[<span class="st">'AvsF5'</span>])))</span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a> </span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>fig, axs <span class="op">=</span> plt.subplots(<span class="dv">1</span>)</span>
+<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-10"><a href="#cb43-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-11"><a href="#cb43-11" aria-hidden="true" tabindex="-1"></a>sns.heatmap(data <span class="op">=</span> msdata.pivot(index<span class="op">=</span><span class="st">'acc_year'</span>, columns<span class="op">=</span><span class="st">'dev_year'</span>, values<span class="op">=</span><span class="st">'AvsF_restricted5'</span>),</span>
+<span id="cb43-12"><a href="#cb43-12" aria-hidden="true" tabindex="-1"></a>            linewidths <span class="op">=</span> <span class="fl">.5</span>, </span>
+<span id="cb43-13"><a href="#cb43-13" aria-hidden="true" tabindex="-1"></a>            cmap <span class="op">=</span> cmap,</span>
+<span id="cb43-14"><a href="#cb43-14" aria-hidden="true" tabindex="-1"></a>            center<span class="op">=</span><span class="dv">0</span>,</span>
+<span id="cb43-15"><a href="#cb43-15" aria-hidden="true" tabindex="-1"></a>            cbar<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="05_b_glms_python_files/figure-html/unnamed-chunk-28-19.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Here’s the annotated R plot which helps show the impact of the interactions</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="05_a_glms_r_files/figure-html/unnamed-chunk-26-1.png" class="img-fluid figure-img"></p>
+<figcaption>updated annotated heat map</figcaption>
+</figure>
+</div>
+<p>This looks much better.</p>
+<p>We should also look at the residual plots again</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a><span class="co"># look at residual plots again</span></span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>msdata <span class="op">=</span> StdDevResids(msdata, glm_fit5, <span class="st">'residuals5'</span>)</span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>msdata[<span class="st">'linear_predictor5'</span>] <span class="op">=</span> glm_fit5.predict(msdata, which<span class="op">=</span><span class="st">"linear"</span>)</span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a>fig, axs <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">2</span>)</span>
+<span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a>plt.subplots_adjust(wspace<span class="op">=</span><span class="dv">1</span>, hspace<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb44-9"><a href="#cb44-9" aria-hidden="true" tabindex="-1"></a>g<span class="op">=</span>sns.scatterplot(x<span class="op">=</span><span class="st">'linear_predictor5'</span>, y<span class="op">=</span><span class="st">'residuals5'</span>,hue<span class="op">=</span>msdata.dev_year, data<span class="op">=</span>msdata, palette<span class="op">=</span>sns.color_palette(<span class="st">"deep"</span>), ax<span class="op">=</span>axs[<span class="dv">0</span>,<span class="dv">1</span>])</span>
+<span id="cb44-10"><a href="#cb44-10" aria-hidden="true" tabindex="-1"></a>g.set_title(<span class="st">"Linear Predictor"</span>)</span>
+<span id="cb44-11"><a href="#cb44-11" aria-hidden="true" tabindex="-1"></a>g.legend(loc<span class="op">=</span><span class="st">'center left'</span>, bbox_to_anchor<span class="op">=</span>(<span class="dv">1</span>, <span class="fl">0.5</span>),fontsize <span class="op">=</span> <span class="dv">6</span>)</span>
+<span id="cb44-12"><a href="#cb44-12" aria-hidden="true" tabindex="-1"></a>sns.scatterplot(x<span class="op">=</span><span class="st">'acc_year'</span>, y<span class="op">=</span><span class="st">'residuals5'</span>, data<span class="op">=</span>msdata,palette<span class="op">=</span>sns.color_palette(<span class="st">"deep"</span>), ax<span class="op">=</span>axs[<span class="dv">0</span>,<span class="dv">0</span>]).set_title(<span class="st">"Accident Year"</span>)</span>
+<span id="cb44-13"><a href="#cb44-13" aria-hidden="true" tabindex="-1"></a>sns.scatterplot(x<span class="op">=</span><span class="st">'dev_year'</span>, y<span class="op">=</span><span class="st">'residuals5'</span>, data<span class="op">=</span>msdata,palette<span class="op">=</span>sns.color_palette(<span class="st">"deep"</span>), ax<span class="op">=</span>axs[<span class="dv">1</span>,<span class="dv">0</span>]).set_title(<span class="st">"Development Year"</span>)</span>
+<span id="cb44-14"><a href="#cb44-14" aria-hidden="true" tabindex="-1"></a>sns.scatterplot(x<span class="op">=</span><span class="st">'cal_year'</span>, y<span class="op">=</span><span class="st">'residuals5'</span>, data<span class="op">=</span>msdata,palette<span class="op">=</span>sns.color_palette(<span class="st">"deep"</span>), ax<span class="op">=</span>axs[<span class="dv">1</span>,<span class="dv">1</span>]).set_title(<span class="st">"Calendar Year"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="05_b_glms_python_files/figure-html/unnamed-chunk-29-21.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>These residuals do look better than those from the chain ladder model.</p>
+</section>
+<section id="loss-reserve-1" class="level3" data-number="8.4.3">
+<h3 data-number="8.4.3" class="anchored" data-anchor-id="loss-reserve-1"><span class="header-section-number">8.4.3</span> Loss reserve</h3>
+<p>Now that we have a model, let’s produce the estimate of the outstanding claims by accident year and in total.</p>
+<ul>
+<li>Take the lower triangle data [futdata] created above</li>
+<li>Add on the new variates we created</li>
+<li>Score the model on this data</li>
+<li>Summarise the results</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="co"># add all the new terms to futdata</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>futdata[<span class="st">'acc_year_2'</span>] <span class="op">=</span> np.power(futdata[<span class="st">'acc_year'</span>], <span class="dv">2</span>)</span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>futdata[<span class="st">'dev_year_m1'</span>] <span class="op">=</span> futdata[<span class="st">"dev_year"</span>] <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>futdata[<span class="st">'dev_year_ge_7'</span>] <span class="op">=</span> np.maximum(futdata[<span class="st">'dev_year'</span>] <span class="op">-</span> <span class="fl">7.5</span>, <span class="dv">0</span>)</span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>futdata[<span class="st">'dev_year_eq_2'</span>] <span class="op">=</span> <span class="dv">1</span><span class="op">*</span>(futdata[<span class="st">'dev_year'</span>] <span class="op">==</span> <span class="dv">2</span>)</span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>futdata[<span class="st">'dev_year_eq_1'</span>] <span class="op">=</span> <span class="dv">1</span><span class="op">*</span>(futdata[<span class="st">'dev_year'</span>] <span class="op">==</span> <span class="dv">1</span>)</span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>futdata[<span class="st">'dev_year_eq_3'</span>] <span class="op">=</span> <span class="dv">1</span><span class="op">*</span>(futdata[<span class="st">'dev_year'</span>] <span class="op">==</span> <span class="dv">3</span>)</span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>futdata[<span class="st">'dev_year_eq_4'</span>] <span class="op">=</span> <span class="dv">1</span><span class="op">*</span>(futdata[<span class="st">'dev_year'</span>] <span class="op">==</span> <span class="dv">4</span>)</span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>futdata[<span class="st">'acc_year_1_6'</span>]  <span class="op">=</span> <span class="dv">1</span><span class="op">*</span>(futdata[<span class="st">'acc_year'</span>] <span class="op">&gt;=</span> <span class="dv">1</span>)<span class="op">*</span>(futdata[<span class="st">'acc_year'</span>] <span class="op">&lt;=</span> <span class="dv">6</span>)</span>
+<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a>futdata[<span class="st">'fitted5'</span>] <span class="op">=</span> glm_fit5.predict(futdata)</span>
+<span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(futdata.head(<span class="dv">6</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   acc_year  dev_year  cal_year  ...  dev_year_eq_4  acc_year_1_6      fitted5
+0         2        10        11  ...              0             1  3618.769139
+1         3         9        11  ...              0             1  4470.907136
+2         3        10        12  ...              0             1  4059.634560
+3         4         8        11  ...              0             1  5324.840843
+4         4         9        12  ...              0             1  4835.016085
+5         4        10        13  ...              0             1  4390.249630
+
+[6 rows x 15 columns]</code></pre>
+</div>
+</div>
+<p><strong>Reserves by accident year</strong></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>ocl_year <span class="op">=</span> futdata.groupby(by<span class="op">=</span><span class="st">'acc_year'</span>).<span class="bu">sum</span>(numeric_only<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(ocl_year[<span class="st">'fitted5'</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>acc_year
+2       3618.769139
+3       8530.541696
+4      14550.106558
+5      22172.719479
+6      32458.174082
+7      45694.907228
+8      62955.431279
+9      79300.613414
+10    101211.917139
+Name: fitted5, dtype: float64</code></pre>
+</div>
+</div>
+<p><strong>Total reserves</strong></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>ocl_total <span class="op">=</span> ocl_year[<span class="st">'fitted5'</span>].<span class="bu">sum</span>()</span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(ocl_total)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>370493.1800137096</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="reviewing-this-example" class="level2" data-number="8.5">
+<h2 data-number="8.5" class="anchored" data-anchor-id="reviewing-this-example"><span class="header-section-number">8.5</span> Reviewing this example</h2>
+<p>Looking back over this example, what we have done is started with a chain ladder model and then shown how we can use a GLM to fit a more parsimonious model (i.e.&nbsp;fewer parameters). It may then be possible to reconcile the shape of the parametric fit by accident year to underlying experience in the book - here we saw higher payments in the middle accident years. Is this due to higher claims experience or higher premium volumes? Does this give us an insight that allows us to better extrapolate into the future when setting reserves?</p>
+<p>We have also used model diagnostics to identify areas of misfit and then used GLM interactions to capture these changes.</p>
+<p><br></p>
+</section>
+<section id="practical-use-of-glms-in-traditional-reserving" class="level2" data-number="8.6">
+<h2 data-number="8.6" class="anchored" data-anchor-id="practical-use-of-glms-in-traditional-reserving"><span class="header-section-number">8.6</span> Practical use of GLMs in traditional reserving</h2>
+<section id="modelling" class="level3" data-number="8.6.1">
+<h3 data-number="8.6.1" class="anchored" data-anchor-id="modelling"><span class="header-section-number">8.6.1</span> Modelling</h3>
+<p>The ideas in this simple example extend to more complex traditional scenarios. By traditional I mean that the data you have available to you are classified by accident (or underwriting), development and calendar periods only.</p>
+<p>First decide what you are going to model. Here we had a single model of incremental payments. However you could fit a <em>Payments Per Claim Finalised (PPCF)</em> model which consists of 3 submodels - numbers of claims incurred by accident period, number of claims finalised by (accident, development period) and payments per claim finalised by (accident, development period). Each of these could then be fitted by a GLM.</p>
+<p>For whatever you’re modelling, you then pick the two triangle directions that you think are most critical for that experience. You can’t include all 3 at the start since they are correlated.</p>
+<p>So, for PPCF submodels:</p>
+<ul>
+<li>for number of claims incurred models, accident and development period effects are likely to be where you start.</li>
+<li>numbers of claims finalised will usually depend on development period (type of claim) and calendar period (to take account of changes in claim settlement processes)</li>
+<li>for claim size models, you will probably want development and calendar period effects. For these models you could use operational time instead of development period to avoid changes in the timing of claims finalisations impacting your model.</li>
+</ul>
+<p>Then fit the models by starting with the modelled effects as factors and use methods such as those outlined above to reduce the number of parameters by using parametric shapes. Look for missing structure and consider adding interactions or (carefully) adding limited functions of the third triangular direction. Take advantage of GLM tools to refine your model. Use what you know about the portfolio to inform your model - if you know that there was a period of rapid claims inflation, then include that in your model.</p>
+</section>
+<section id="setting-reserves" class="level3" data-number="8.6.2">
+<h3 data-number="8.6.2" class="anchored" data-anchor-id="setting-reserves"><span class="header-section-number">8.6.2</span> Setting reserves</h3>
+<p>It is possible to overlay judgement onto a GLM’s predictions. At the end of the day, the predictions are just based on a mathematical formula. So, taking claims inflation as an example, if you’ve been seeing 5% p.a. over the last 3 years, but you think this is going to moderate going forward, then you can adjust the projections by removing the 5% p.a. rate into the future and replacing it with, say, 2% p.a. Once you get familiar with using GLMs, you might find it easier to incorporate judgement - the GLM can capture more granularity about past experience which in turn may make it easier to work out how things might change in future and how to numerically include these changes.</p>
+</section>
+<section id="additional-references" class="level3" data-number="8.6.3">
+<h3 data-number="8.6.3" class="anchored" data-anchor-id="additional-references"><span class="header-section-number">8.6.3</span> Additional References</h3>
+<p>The references below have further examples of fitting GLMs in this way, and show how to capture quite complex experience. Although both use individual data, the methodology can be used in a similar manner for aggregate data.</p>
+<ul>
+<li><a href="https://www.casact.org/sites/default/files/2021-02/pubs_dpp_dpp04_04dpp327.pdf">Loss Reserving with GLMs: A Case Study</a></li>
+<li><a href="https://actuaries.asn.au/Library/6.a_ACS07_paper_McGuire_Individual%20claim%20modellingof%20CTP%20data.pdf">Individual Claim modelling of CTP data</a></li>
+<li><a href="https://instruction.bus.wisc.edu/jfrees/jfreesbooks/PredictiveModelingVol1/index.htm">Predictive modeling applications in actuarial science, Frees and Derig, 2004</a> - in particular see Chapter 18 in Volume 1 and Chapter 3 in Volume 2.</li>
+</ul>
+<p>Please feel free to add references to other useful material in the comments.</p>
+</section>
+</section>
+<section id="session-information" class="level2" data-number="8.7">
+<h2 data-number="8.7" class="anchored" data-anchor-id="session-information"><span class="header-section-number">8.7</span> Session information</h2>
+<p>To assist with reproducibility, here are the versions of Python and the Python packages used to run the code.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys, matplotlib, seaborn, statsmodels</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Python"</span>, sys.version)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Python 3.12.13 (main, Mar 25 2026, 03:16:06) [Clang 22.1.1 ]</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> m <span class="kw">in</span> [np, pd, statsmodels, matplotlib, seaborn]:</span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(m.<span class="va">__name__</span>, m.__version__)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>numpy 2.5.5
+pandas 3.1.2
+statsmodels 0.15.0
+matplotlib 3.11.2
+seaborn 0.13.2</code></pre>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../Foundations/05_a_glms_r.html" class="pagination-link" aria-label="Reserving with GLMs in R">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Reserving with GLMs in R</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../Foundations/06_lasso.html" class="pagination-link" aria-label="Self-assembling claim reserving models using the LASSO">
+        <span class="nav-page-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Self-assembling claim reserving models using the LASSO</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

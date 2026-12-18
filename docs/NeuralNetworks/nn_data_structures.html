@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>26&nbsp; Data Structures: Initial Findings – Machine Learning in Non-Life Reserving</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../NeuralNetworks/nn_vs_gbm.html" rel="next">
+<link href="../NeuralNetworks/nn_hyperparameters.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-01a495efc5497ac6e3f5457e7ed18e65.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../downloadthis.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../NeuralNetworks/neural_networks.html">Research: neural networks on individual claims</a></li><li class="breadcrumb-item"><a href="../NeuralNetworks/nn_data_structures.html"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Data Structures: Initial Findings</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Machine Learning in Non-Life Reserving</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Foundations/foundations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Foundations: tools</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true" aria-label="Toggle section: Foundations: tools">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/01_getting_started.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Getting started</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/02_intro_to_r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Introduction to R</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/03_top_ten_r_packages.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">My Top 10 R Packages for Data Analysis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/04_a_tidyverse.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">The tidyverse for actuaries</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/04_b_datatable.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">R’s data.table - a useful package for actuaries</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Foundations/foundations_methods.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Foundations: methods</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true" aria-label="Toggle section: Foundations: methods">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/05_a_glms_r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Reserving with GLMs in R</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/05_b_glms_python.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Reserving with GLMs in Python</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/06_lasso.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Self-assembling claim reserving models using the LASSO</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/07_mlr3example.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">ML modelling on triangles - a worked example</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/scikit_example.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">ML modelling on triangles - a Python example</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/08_intro_glm_gam_xgboost.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Getting to grips with GLM, GAM and XGBoost</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Foundations/ml_journey.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">My Machine Learning in Reserving Journey</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Data/data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Data</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true" aria-label="Toggle section: Data">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Data/simulationmachine.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">simulationmachine engine for simulating data</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Data/splice.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">SynthETIC and SPLICE</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Literature/literature.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Literature review</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true" aria-label="Toggle section: Literature review">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Literature/baudry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Reserving using machine learning: an advanced example in R</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Literature/history_nn_papers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">A brief history of papers looking at using neural networks in reserving</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Literature/al_mudafer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Probabilistic Forecasting with Neural Networks Applied to Loss Reserving</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Research/research.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Research: reserving on triangles</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true" aria-label="Toggle section: Research: reserving on triangles">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Research/giro-2021-questions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Reserving on triangles: questions and diagnostics from GIRO 2021</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Research/model_error.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Measuring loss reserving uncertainty with machine learning models</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../NeuralNetworks/neural_networks.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Research: neural networks on individual claims</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true" aria-label="Toggle section: Research: neural networks on individual claims">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Research/chainladder_to_individual_mdn.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">From Chain Ladder to Individual Mixture Density Networks on SPLICE Data</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../NeuralNetworks/nn_framework.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Neural networks on individual claims: introduction and framework</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../NeuralNetworks/nn_explainer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">How to run a basic neural network in Python: code explainer</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../NeuralNetworks/nn_diagnostics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Neural Network Diagnostics</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../NeuralNetworks/nn_hyperparameters.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Neural Network Hyperparameters</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../NeuralNetworks/nn_data_structures.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Data Structures: Initial Findings</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../NeuralNetworks/nn_vs_gbm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">A Neural Network vs a Gradient Boosting Machines in Reserving - on a SPLICE dataset</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../Practical/practical.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">ML in practice</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true" aria-label="Toggle section: ML in practice">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Survey/surveys2020.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">2020 surveys of the use of ML in reserving</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Survey/surveyitaly.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Survey of the 2023 Italian Market</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Practical/time_resource.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Practical Considerations: Time &amp; Resource Limitations</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../Practical/nfu_mutual.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">How One Company is Empowering its Reserving Actuaries to Learn Machine Learning</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../summary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Summary</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction"><span class="header-section-number">26.1</span> Introduction</a></li>
+  <li><a href="#summary-of-findings" id="toc-summary-of-findings" class="nav-link" data-scroll-target="#summary-of-findings"><span class="header-section-number">26.2</span> Summary of findings</a></li>
+  <li><a href="#the-dataset" id="toc-the-dataset" class="nav-link" data-scroll-target="#the-dataset"><span class="header-section-number">26.3</span> The dataset</a>
+  <ul class="collapse">
+  <li><a href="#variables" id="toc-variables" class="nav-link" data-scroll-target="#variables"><span class="header-section-number">26.3.1</span> Variables</a></li>
+  <li><a href="#testtrain-splits" id="toc-testtrain-splits" class="nav-link" data-scroll-target="#testtrain-splits"><span class="header-section-number">26.3.2</span> Test/train splits</a></li>
+  </ul></li>
+  <li><a href="#data-structures-investigated" id="toc-data-structures-investigated" class="nav-link" data-scroll-target="#data-structures-investigated"><span class="header-section-number">26.4</span> Data Structures Investigated</a></li>
+  <li><a href="#findings" id="toc-findings" class="nav-link" data-scroll-target="#findings"><span class="header-section-number">26.5</span> Findings</a>
+  <ul class="collapse">
+  <li><a href="#other-observations" id="toc-other-observations" class="nav-link" data-scroll-target="#other-observations"><span class="header-section-number">26.5.1</span> Other observations:</a></li>
+  </ul></li>
+  <li><a href="#how-to-run-the-code-for-yourself" id="toc-how-to-run-the-code-for-yourself" class="nav-link" data-scroll-target="#how-to-run-the-code-for-yourself"><span class="header-section-number">26.6</span> How to run the code for yourself</a></li>
+  <li><a href="#additional-comments" id="toc-additional-comments" class="nav-link" data-scroll-target="#additional-comments"><span class="header-section-number">26.7</span> Additional comments</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../NeuralNetworks/neural_networks.html">Research: neural networks on individual claims</a></li><li class="breadcrumb-item"><a href="../NeuralNetworks/nn_data_structures.html"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Data Structures: Initial Findings</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-nn-data-structures" class="quarto-section-identifier"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Data Structures: Initial Findings</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><em>This <a href="https://institute-and-faculty-of-actuaries.github.io/mlr-blog/post/research/icnn-2026-02-datastructures/">article</a> was written by Sarah MacDonnell and originally published on 3 February 2026.</em></p>
+<section id="introduction" class="level2" data-number="26.1">
+<h2 data-number="26.1" class="anchored" data-anchor-id="introduction"><span class="header-section-number">26.1</span> Introduction</h2>
+<p>A significant question to answer with individual claims modelling is how to structure the data going into the model. For example, what should the y variate be; ultimate, incremental payments, cumulative payments or something else? Which variables should you include? How to split the data between training and test datasets?</p>
+<p>This sets out a summary of some of our initial findings, which were undertaken a year or so ago, using the basic Feedforward Neural Network, as defined in our <a href="../NeuralNetworks/nn_framework.html">NN framework</a>, on a well behaved and stable dataset. We looked at a variety of different options, but it was not an exhaustive list, and we continue to investigate other alternatives.</p>
+<p>NB: Use of different datasets and model approaches may well lead to different conclusions.</p>
+</section>
+<section id="summary-of-findings" class="level2" data-number="26.2">
+<h2 data-number="26.2" class="anchored" data-anchor-id="summary-of-findings"><span class="header-section-number">26.2</span> Summary of findings</h2>
+<ul>
+<li>The test/train split that seems to be the best so far is the one that we define as ‘S3’ (ie data up to the valuation date only, with settled claims as at the valuation date in the training dataset, and open claims as at the valuation date in the test dataset) along with a Y variate of the ultimate claim value. However it still underestimates outstanding claims</li>
+<li>It seems that the model is not picking up development period patterns over time, it would be interesting to see if times series based NNs, such as RNNs, LSTMs or GRUs would work better</li>
+<li>Whilst the ‘rectangular’ test/train split produced the best results, this is not a practical option in a real life reserving situation where these predictions would be undertaken as at a particular valuation date, and where the details of future claims are not yet known. (NB: splits like the rectangular one can be of value; the practicality of the split ultimately depends on the model’s purpose and the features used.)</li>
+</ul>
+<p>There is much more that we could investigate - indeed this exercise led to many more questions. However we decided the best next step would be to move onto looking at time series based NNs to see if they would work better on the outstanding claims in the S3 test dataset and at picking up any development period trends.</p>
+<p>We did look at more scenarios than are listed here, including additional test and train splits. We have set out the more pertinent findings from this initital look here. We would encourage anyone to run the code for themselves to see the full range of diagnostics and to try out their own range of scenarios.</p>
+</section>
+<section id="the-dataset" class="level2" data-number="26.3">
+<h2 data-number="26.3" class="anchored" data-anchor-id="the-dataset"><span class="header-section-number">26.3</span> The dataset</h2>
+<p>The dataset used is simulated <a href="../Data/splice.html">SPLICE</a> data. More information on the structure and character of the dataset can be found <a href="../NeuralNetworks/nn_explainer.html#section2">here</a>.<br>
+The code used to produce the dataset can be downloaded <a href="_Dataprep.ipynb">here</a> which allows replication of this work, as well as providing a clear definition of how the dataset is structured.</p>
+<p><strong>SPLICE 1</strong><br>
+* Stable, short tail claims<br>
+* One row per transaction<br>
+* A transaction for every development period</p>
+<section id="variables" class="level3" data-number="26.3.1">
+<h3 data-number="26.3.1" class="anchored" data-anchor-id="variables"><span class="header-section-number">26.3.1</span> Variables</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 47%">
+<col style="width: 52%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variables included</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>claim_no</td>
+<td>claim ID</td>
+</tr>
+<tr class="even">
+<td>occurrence_time</td>
+<td>Time of accident</td>
+</tr>
+<tr class="odd">
+<td>Notidel</td>
+<td>Reporting delay from occurrence</td>
+</tr>
+<tr class="even">
+<td>development_period</td>
+<td>Time of payment from occurrence, rounded up to the nearest integer</td>
+</tr>
+<tr class="odd">
+<td>pmt_no</td>
+<td>Transaction number, ie 1 for the first payment for a particular claim, 2 for the second etc</td>
+</tr>
+<tr class="even">
+<td>log1_paid_cumulative</td>
+<td>Natural logarithm of cumulative paid amount</td>
+</tr>
+<tr class="odd">
+<td>claim_size</td>
+<td>Ultimate settled claim size</td>
+</tr>
+<tr class="even">
+<td>max_paid_dev_factor</td>
+<td>Maximum development factor by the time of that development period for that claim</td>
+</tr>
+<tr class="odd">
+<td>min_paid_dev_factor</td>
+<td>Minimum development factor by the time of that development period for that claim</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="testtrain-splits" class="level3" data-number="26.3.2">
+<h3 data-number="26.3.2" class="anchored" data-anchor-id="testtrain-splits"><span class="header-section-number">26.3.2</span> Test/train splits</h3>
+<p>When modelling Neural Nerworks you split the data into training and test datasets. The training dataset is used to fit the model and then data that has been witheld from the training dataset, the test dataset, is used to test how well the model performs.</p>
+<p>We tried lots of combinations of different y variates and test/train data spits. The big limiting factor for choosing test/train splits was that for future claim transactions we are limited in what the test dataset can contain, eg it can’t use paid data as that would not be known at the time of the valuation. As stated earlier, these are some of our intial findings - there are other alternatives that we have not yet investigated.</p>
+<p>Here we set out 3 test/train splits. We looked at more splits than are shown here but these are the ones we found to be most useful/relevant.<br>
+* <a href="#split1"><strong>Rectangular</strong></a><br>
+* <a href="#split2"><strong>S3</strong></a><br>
+* <a href="#split3"><strong>S5</strong></a></p>
+<p>NB: The naming conventions S3 and S5 are just numbers 3 and 5 of the various test train splits we tested. A new naming convention would be helpful – suggestions welcome!</p>
+<p>The following 10 minute video provides some background to the SPLICE dataset and looks at the different test/train splits: <a href="https://www.youtube.com/watch?v=gLCoZYTbEgw">Diagnostics Demo - 1. Data</a> NB: It was created for internal use; ie for members of the working party.</p>
+<section id="split1" class="level4" data-number="26.3.2.1">
+<h4 data-number="26.3.2.1" class="anchored" data-anchor-id="split1"><span class="header-section-number">26.3.2.1</span> Rectangular split</h4>
+<p>In our NN explainer blog we simply split the datasets randomly by claim, with 60% of claims in the training dataset and the remaining 40% in the test dataset. The full history of a particular claim is included in each dataset, so you can think of this as akin to ‘rectangular data’.</p>
+<p>In traditional reserving practice we would tend to include development up to a particular calendar period in the training data, with data after that calendar period being the projected estimates; akin to the ‘triangular data’ we are used to in claims reserving.</p>
+<p>We have used this rectangular test/train split in the explainer blog as initially we were trying to start to understand what the models are doing and we thought using this type of train/test split would give the most stable results, even if it wasn’t practical when projecting claims in real life.</p>
+</section>
+<section id="split2" class="level4" data-number="26.3.2.2">
+<h4 data-number="26.3.2.2" class="anchored" data-anchor-id="split2"><span class="header-section-number">26.3.2.2</span> S3 split</h4>
+<p>The S3 split also randomly splits by claim (60/40) as the rectangular split does. However here we only include data that would be known as at the valuation date; only settled claims are in the training data, and only open claims are in the test dataset.</p>
+</section>
+<section id="split3" class="level4" data-number="26.3.2.3">
+<h4 data-number="26.3.2.3" class="anchored" data-anchor-id="split3"><span class="header-section-number">26.3.2.3</span> S5 split</h4>
+<p>The training dataset is identical to that in S3. The test dataset is also the same as S3 but in addition includes future claims, ie information about claim transactions that took place after the valuation date. This means that variables such as cumulative payments and the timing of future payments for open claims would not be known at the valuation date, so should not really be included in the test dataset. Other variables such as notification delay and occurrence period can still be included as they would not change in the future after the valuation date.</p>
+<p>The following shows how S3 and S5 are defined in the code:</p>
+<p><img src="Images/icnn-2026-02-datastructures/SplitDefns.png" class="img-fluid"></p>
+<p>The following graphs look into some of the differences between the rectangular and S3 splits. It can help to understand what each type of split looks like.<br>
+Code to reproduce these graphs can be found <a href="_CodeDataSplitsGraphs.ipynb">here</a>.</p>
+<p><img src="Images/icnn-2026-02-datastructures/Splits1.png" class="img-fluid"></p>
+<p>You can draw your own conclusions, but some initial observations are set out below:</p>
+<ul>
+<li><p>If we look by development period (the top row of graphs), the bar charts show numbers of claims; grey in the training dataset, and blue in the test dataset. The notification period is short and so with the rectangular data we can see the number of claims in each development period are pretty stable by about development period 4. We can also see the 60/40 split in the numbers of claims.</p></li>
+<li><p>With S3, only data before the valuation date is included, which is why there are fewer claims with data at later development periods. We can also see how few claims there are in the test dataset, this is because it only contains claims that are open as at the valuation date.</p></li>
+<li><p>The lines on these graphs show total cumulative paid amounts (black=train, blue=test). As the rectangular data contains the full history of each claim, we see the line increasing until it plateaus when all claims are settled. Again we can see the 60/40 split in the difference in size between the training and test datasets.</p></li>
+<li><p>The graphs on the bottom row are the same but with occurrence period on the x axis. The number and size of claims for the SPLICE 1 dataset will vary randomly by occurrence period but be roughly even over the whole dataset. Again we can clearly see the 60/40 split between the train and test datasets in the rectangular split. S3 again is dominated by the fact that we only are using data up to the valuation date, so there will be more claims at earlier occurrence periods (and vice versa) and in the test dataset (blue bars and lines), we only have claims that are outstanding at the valuation date, so claims in earlier occurrence periods will likely have settled by the valuation date</p></li>
+</ul>
+</section>
+</section>
+</section>
+<section id="data-structures-investigated" class="level2" data-number="26.4">
+<h2 data-number="26.4" class="anchored" data-anchor-id="data-structures-investigated"><span class="header-section-number">26.4</span> Data Structures Investigated</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 47%">
+<col style="width: 52%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Structure element</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Y variates</td>
+<td>Ultimate and Cumulative Paid</td>
+</tr>
+<tr class="even">
+<td>Test/train splits</td>
+<td>Rectangular, S3 and S5</td>
+</tr>
+<tr class="odd">
+<td>Data</td>
+<td>SPLICE 1 dataset</td>
+</tr>
+<tr class="even">
+<td>Format</td>
+<td>One row per transaction</td>
+</tr>
+<tr class="odd">
+<td>Format</td>
+<td>A transaction for every development period, even if there is no payment</td>
+</tr>
+</tbody>
+</table>
+<p><strong>List of variables in the datasets:</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 47%">
+<col style="width: 52%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>claim_no</td>
+<td>claim ID</td>
+</tr>
+<tr class="even">
+<td>occurrence_time</td>
+<td>Time of accident</td>
+</tr>
+<tr class="odd">
+<td>notidel</td>
+<td>Reporting delay from occurrence</td>
+</tr>
+<tr class="even">
+<td>development_period</td>
+<td>Time of payment from occurrence, rounded up to the nearest integer</td>
+</tr>
+<tr class="odd">
+<td>pmt_no</td>
+<td>Transaction number, ie 1 for the first payment for a particular claim, 2 for the second etc</td>
+</tr>
+<tr class="even">
+<td>log1_paid_cumulative</td>
+<td>Natural logarithm of 1 + cumulative paid amount</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="findings" class="level2" data-number="26.5">
+<h2 data-number="26.5" class="anchored" data-anchor-id="findings"><span class="header-section-number">26.5</span> Findings</h2>
+<p>The following graphs show how the <strong>rectangular</strong> test/train split works very well indeed. However it includes future claim information that would not be known as at the valuation date, so it would not be realistic to use in real life.</p>
+<p>It can be seen that using the ultimate value as the y variate provides a much better fit than using cumulative paid. It is also interesting to note that the model still works quite well with ultimate as the y variate, even if we don’t include cumulative paid as a vairable in the model. We see something like this again later on when looking at split S5, where including the timing (and not necessarily the size) of future payments makes a big difference to the performance of the Neural Network.</p>
+<p><img src="Images/icnn-2026-02-datastructures/Results1.png" class="img-fluid"></p>
+<section id="graph-descriptions" class="level4" data-number="26.5.0.1">
+<h4 data-number="26.5.0.1" class="anchored" data-anchor-id="graph-descriptions"><span class="header-section-number">26.5.0.1</span> Graph descriptions</h4>
+<p>For an introduction to the graphs shown here you might find this 10 minute demo useful <a href="https://www.youtube.com/watch?v=7wfu2IYolWY&amp;themeRefresh=1">Diagnostics Demo - 2. Tensorboard</a>. NB: It was originally intended for internal use, ie for working party members only. See also our <a href="../NeuralNetworks/nn_diagnostics.html">Diagnostics blog</a>.</p>
+<section id="logged-avse-ultimates-on-the-test-dataset-ultimates-only" class="level5" data-number="26.5.0.1.1">
+<h5 data-number="26.5.0.1.1" class="anchored" data-anchor-id="logged-avse-ultimates-on-the-test-dataset-ultimates-only"><span class="header-section-number">26.5.0.1.1</span> Logged AvsE Ultimates on the test dataset, ultimates only</h5>
+<p>This graph plots the logged actual ultimate against the logged ultimate prediction for each claim. ‘Ultimates only’ means that only one value is shown for each claim (from the last transaction in the dataset for that claim). Logging the values means that we can see smaller claims more clearly. There is a very skewed distribution of claims sizes with many more claims being small. The mean claim size of the dataset is around 225,000 which equates to a logged value of 12.3.</p>
+</section>
+<section id="qq-plot-of-the-test-dataset" class="level5" data-number="26.5.0.1.2">
+<h5 data-number="26.5.0.1.2" class="anchored" data-anchor-id="qq-plot-of-the-test-dataset"><span class="header-section-number">26.5.0.1.2</span> QQ plot of the test dataset</h5>
+<p>A QQ or quantile-quantile plot is a measure of the goodness of fit of a model. It orders the actual y values into (in this example) 5% quantiles. For each quantile it then calculates the mean of the expected, or predicted, values from the model. These actual and expected means are then plotted as a scatterplot. The closer the points are to a straight line the better the fit is.</p>
+<p>NB: for the predicted values there is an ultimate prediction for each row in the data, where each row represents a development period for a particular claim, so each claim will have multiple different expected ultimates dependent on the development period.</p>
+</section>
+<section id="avse-on-the-test-dataset-ultimates-only" class="level5" data-number="26.5.0.1.3">
+<h5 data-number="26.5.0.1.3" class="anchored" data-anchor-id="avse-on-the-test-dataset-ultimates-only"><span class="header-section-number">26.5.0.1.3</span> AvsE on the test dataset, ultimates only</h5>
+<p>This plots the actual ultimate against the ultimate prediction for each claim. Only one value is shown for each claim (from the last transaction in the dataset for that claim).</p>
+<p>We chose to use the S3 split with ultimate y variate going forward, as the best of the options we looked at, taking into account the practical realties of reserving at a valuation date. At the same time we also note that it underestimates outstanding claims. (We found similar results of underestimating outstanding claims using the chain ladder method on individual claims on a well behaved, stable triangle.)</p>
+<p><img src="Images/icnn-2026-02-datastructures/Results2.png" class="img-fluid"></p>
+<p>The above is a comparision of the S3 and S5 splits, and of ultimate and cumulative paid as ultimate.</p>
+<p>S5 was tempting to use as it uses future claim payment information in the test dataset. However in practice you cannot include variables such as cumulative paid and pmt_no as they would not be known as at the valuation date. It can be seen that excluding these variables makes the fit poorer.</p>
+<p>It was interesting to note that if we took out cumulative paid but included pmt_no, then S5 did produce results of a similar ilk to S3, which suggests the timing of future payments has a significant part to play in the model.</p>
+<p>For the S3 split we could not use cumulative paid as the y variate, as the structure of S3 means there are no claims with future cumulative payments to test it on.</p>
+<p>The following graphs show the total actual and predicted claim costs, split by training and test datasets for the S3 split. The first shows the totals by development period, and the second graph by occurrence period.</p>
+<p><img src="Images/icnn-2026-02-datastructures/Results3.png" class="img-fluid"></p>
+<p>We can see from these graphs how the actual versus expected (AvsE) for the training data is quite good, but here again, we see the model is underestimating the ultimate claim amounts in the test dataset, ie for claims open as at the valuation date. We can also see how the prediction is worse for the earlier development periods.</p>
+</section>
+</section>
+<section id="other-observations" class="level3" data-number="26.5.1">
+<h3 data-number="26.5.1" class="anchored" data-anchor-id="other-observations"><span class="header-section-number">26.5.1</span> Other observations:</h3>
+<ul>
+<li>There is some evidence that the model is not picking up development patterns over time
+<ul>
+<li>In the S3 test dataset, which only includes claims open as at the valuation date, performance is poor</li>
+<li>Claims with later development periods predict values closer to the ultimate value</li>
+<li>More recent accident periods show poorer performance</li>
+<li>If we include current paid, ie the paid value at the valuation date, then this dominates the predicted value</li>
+</ul></li>
+<li>As we set out in our <a href="../NeuralNetworks/nn_hyperparameters.html#initialisation">hyperparameters blog</a>, the initialization value used is very important (here it is the mean claim size). We noted that smaller claims do not tend to move away from the initial value very much (as can be seen in the Logged QQ plots)</li>
+<li>Even though the model has been logged, large claims may still be dominating the fitting</li>
+<li>In addition, small claims will probably have fewer transactions (ie pmt_nos), so less weight might be given to these claims?</li>
+<li>With the rectangular split, despite the fit of individual claims looking good, the total expected value is too high. This might also be related to the small claims which are not moving away from the initial values enough.</li>
+</ul>
+</section>
+</section>
+<section id="how-to-run-the-code-for-yourself" class="level2" data-number="26.6">
+<h2 data-number="26.6" class="anchored" data-anchor-id="how-to-run-the-code-for-yourself"><span class="header-section-number">26.6</span> How to run the code for yourself</h2>
+<p>You can look at the full output of graphs in Tensorboard yourself. To do so, download code <a href="_CodeDataStructures.ipynb">here</a> and run your own scenarios to see for yourself and draw your own conclusions.</p>
+</section>
+<section id="additional-comments" class="level2" data-number="26.7">
+<h2 data-number="26.7" class="anchored" data-anchor-id="additional-comments"><span class="header-section-number">26.7</span> Additional comments</h2>
+<ul>
+<li>The inclusion of claim_no as a variable could distort the model, as later occurrence periods have higher claim numbers. However when we reran the model without claim_no it did not change these results, probably because in the SPLICE 1 dataset there is no trend by occurrence period.</li>
+<li>The data included rows (transactions) for every development period up to period 40, so this meant that the cumulative paid value was included in the data for settled claims. It would be interesting to see if not including a cumulative paid value for settled claims would improve the prediction on the test data.</li>
+<li>There are lots more investigations that could be done, eg including case estimates, including additional covariates such as age of claimant or injury severity, or looking at less well behaved data, ie longer tailed claims, or data which includes trends or shocks. These alternatives are available in other SPLICE datasets.</li>
+</ul>
+<p>With thanks to Matthew Lambrianidis for his feedback and advice, and to Jacky Poon for the original NN model <a href="../Research/chainladder_to_individual_mdn.html">NN model code</a></p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../NeuralNetworks/nn_hyperparameters.html" class="pagination-link" aria-label="Neural Network Hyperparameters">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Neural Network Hyperparameters</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../NeuralNetworks/nn_vs_gbm.html" class="pagination-link" aria-label="A Neural Network vs a Gradient Boosting Machines in Reserving - on a SPLICE dataset">
+        <span class="nav-page-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">A Neural Network vs a Gradient Boosting Machines in Reserving - on a SPLICE dataset</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
